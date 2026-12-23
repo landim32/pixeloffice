@@ -1,0 +1,20 @@
+namespace PixelOffice.Tests;
+
+public class LaunchModeTests
+{
+    [Theory]
+    [InlineData("/s", LaunchMode.ScreenSaver)]
+    [InlineData("/S", LaunchMode.ScreenSaver)]
+    [InlineData("-s", LaunchMode.ScreenSaver)]
+    [InlineData("/c", LaunchMode.Settings)]
+    [InlineData("/c:12345", LaunchMode.Settings)]
+    [InlineData("/p", LaunchMode.Preview)]
+    [InlineData("/P:12345", LaunchMode.Preview)]
+    [InlineData("/w", LaunchMode.Window)]
+    [InlineData("/desconhecido", LaunchMode.Settings)]
+    public void Parses_first_argument(string argument, LaunchMode expected) =>
+        Assert.Equal(expected, LaunchArguments.Parse([argument, "12345"]));
+
+    [Fact]
+    public void No_arguments_opens_settings() => Assert.Equal(LaunchMode.Settings, LaunchArguments.Parse([]));
+}
