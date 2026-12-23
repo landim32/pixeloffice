@@ -1,0 +1,22 @@
+﻿PixelOffice
+===========
+
+Mostra, em um escritório em pixel art, o que os agentes do Claude Code estão fazendo neste computador.
+Requer Windows 11 (x64) e o Claude Code instalado. Não é preciso instalar o .NET.
+
+Extraia todos os arquivos para uma pasta definitiva antes de usar.
+
+JANELA
+  Abra o PixelOffice.exe e responda "Sim".
+  Para abrir direto, crie um atalho para o PixelOffice.exe e acrescente /w ao final do campo "Destino".
+
+PROTEÇÃO DE TELA
+  Clique com o botão direito no PixelOffice.scr e escolha "Instalar".
+  Mantenha o arquivo no mesmo lugar depois disso.
+
+AVISO DO WINDOWS
+  O programa não tem assinatura digital, e o Windows pode exibir um aviso do SmartScreen na primeira vez.
+
+PRIVACIDADE
+  O nome do projeto e o nome de cada sessão ficam visíveis na tela, inclusive na proteção de tela.
+  O PixelOffice só lê dados locais: não controla os agentes e não acessa a internet.
