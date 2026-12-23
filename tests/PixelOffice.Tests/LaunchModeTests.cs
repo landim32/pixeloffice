@@ -15,6 +15,15 @@ public class LaunchModeTests
     public void Parses_first_argument(string argument, LaunchMode expected) =>
         Assert.Equal(expected, LaunchArguments.Parse([argument, "12345"]));
 
+    [Theory]
+    [InlineData(true, "/w", "/top")]
+    [InlineData(true, "-W", "-TOP")]
+    [InlineData(false, "/w")]
+    [InlineData(false, "/s", "/top")]
+    [InlineData(false, "/top")]
+    public void Only_the_window_can_stay_on_top(bool expected, params string[] arguments) =>
+        Assert.Equal(expected, LaunchArguments.IsTopMost(arguments));
+
     [Fact]
     public void No_arguments_opens_settings() => Assert.Equal(LaunchMode.Settings, LaunchArguments.Parse([]));
 }

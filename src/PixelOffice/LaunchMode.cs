@@ -21,4 +21,9 @@ public static class LaunchArguments
             _ => LaunchMode.Settings,
         };
     }
+
+    /// <summary>Indica se a janela deve ficar à frente das outras (<c>/w /top</c>).</summary>
+    public static bool IsTopMost(IReadOnlyList<string> args) =>
+        Parse(args) == LaunchMode.Window
+        && args.Skip(1).Any(arg => arg.Trim().ToLowerInvariant() is "/top" or "-top");
 }

@@ -21,7 +21,7 @@ internal static class Program
             {
                 case LaunchMode.ScreenSaver:
                 case LaunchMode.Window:
-                    Run(mode == LaunchMode.ScreenSaver);
+                    Run(mode == LaunchMode.ScreenSaver, LaunchArguments.IsTopMost(args));
                     break;
                 case LaunchMode.Settings:
                     OfferWindow();
@@ -44,11 +44,11 @@ internal static class Program
         }
     }
 
-    private static void Run(bool screenSaver)
+    private static void Run(bool screenSaver, bool topMost)
     {
         using var monitor = new AgentMonitor(
             AgentMonitor.DefaultClaudeDirectory, SessionSource.ReadAsync, TimeProvider.System);
-        using var game = new OfficeGame(monitor, screenSaver);
+        using var game = new OfficeGame(monitor, screenSaver, topMost);
         monitor.Start();
         game.Run();
     }
