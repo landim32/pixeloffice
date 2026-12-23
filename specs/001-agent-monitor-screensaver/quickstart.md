@@ -22,6 +22,8 @@ Clique com o botão direito em `publish/PixelOffice.scr`, escolha **Instalar** e
 Execute `publish/PixelOffice.exe /w`, ou crie um atalho para o `.exe` com o argumento `/w`. **Não** use o
 `.scr` para isso: o Windows sempre o abre com `/S`, em tela cheia, e ignora o `/w`.
 
+Para manter a janela sempre à frente das outras, use `/w /top`.
+
 ## Conferência
 
 1. Abra duas sessões do Claude Code: as duas aparecem, com projeto e nome.

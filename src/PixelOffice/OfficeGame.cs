@@ -12,14 +12,16 @@ internal sealed class OfficeGame : Game
     private readonly GraphicsDeviceManager _graphics;
     private readonly AgentMonitor _monitor;
     private readonly bool _screenSaver;
+    private readonly bool _topMost;
     private ScreenSaverExit? _exit;
     private SpriteBatch? _batch;
     private Scene? _scene;
 
-    public OfficeGame(AgentMonitor monitor, bool screenSaver)
+    public OfficeGame(AgentMonitor monitor, bool screenSaver, bool topMost)
     {
         _monitor = monitor;
         _screenSaver = screenSaver;
+        _topMost = topMost;
         _graphics = new GraphicsDeviceManager(this) { HardwareModeSwitch = false };
         TargetElapsedTime = TimeSpan.FromSeconds(1.0 / FramesPerSecond);
         InactiveSleepTime = TimeSpan.Zero;
@@ -45,6 +47,7 @@ internal sealed class OfficeGame : Game
             var scale = form.DeviceDpi / 96f;
             Window.AllowUserResizing = true;
             Resize((int)(Scene.Width * scale), (int)(Scene.Height * scale));
+            form.TopMost = _topMost;
         }
 
         base.Initialize();

@@ -9,6 +9,7 @@ Extraia todos os arquivos para uma pasta definitiva antes de usar.
 JANELA
   Abra o PixelOffice.exe e responda "Sim".
   Para abrir direto, crie um atalho para o PixelOffice.exe e acrescente /w ao final do campo "Destino".
+  Para manter a janela sempre à frente das outras, use /w /top.
 
 PROTEÇÃO DE TELA
   Clique com o botão direito no PixelOffice.scr e escolha "Instalar".

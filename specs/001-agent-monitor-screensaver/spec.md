@@ -165,7 +165,7 @@ depender de cor e sem expor conteúdo.
 ## Assumptions
 
 - A feature atende um único usuário do Windows e observa apenas o Claude Code instalado nativamente; sessões no WSL, na nuvem ou em outras máquinas ficam fora do escopo.
-- A janela abre com cerca de 480×270 pixels e se comporta como uma janela comum, sem ficar sempre à frente das outras nem lembrar tamanho e posição.
+- A janela abre com cerca de 480×270 pixels e se comporta como uma janela comum, sem lembrar tamanho e posição. Por padrão, não fica à frente das outras; um parâmetro opcional ativa isso.
 - Os modos são escolhidos ao abrir o programa; não há troca entre eles durante a execução.
 - Não há opções configuráveis nesta versão, e a miniatura do Windows pode ficar vazia.
 - O Claude Code informa oficialmente, por sessão, quando ela aguarda o usuário e o motivo (documentação consultada em 2026-12-23). Falta validar com um pedido de permissão real.
