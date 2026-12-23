@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Os nomes de WinForms e System.Drawing colidem com os do MonoGame. -->
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+    <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.6.1" />
+    <ProjectReference Include="..\PixelOffice.Core\PixelOffice.Core.csproj" />
+  </ItemGroup>
+</Project>

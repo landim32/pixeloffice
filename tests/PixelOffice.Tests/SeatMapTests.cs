@@ -1,0 +1,53 @@
+using PixelOffice.Core.Office;
+
+namespace PixelOffice.Tests;
+
+public class SeatMapTests
+{
+    private readonly SeatMap _seats = new();
+
+    [Fact]
+    public void Agent_keeps_seat_when_others_leave()
+    {
+        Assign(Session(1), Session(2), Session(3));
+
+        var office = Assign(Session(3), Session(4));
+
+        Assert.Equal("3", office.Seats[2]?.Key);
+        Assert.Equal("4", office.Seats[0]?.Key);
+        Assert.Null(office.Seats[1]);
+    }
+
+    [Fact]
+    public void Sessions_come_before_subagents_and_the_rest_is_counted()
+    {
+        var subagents = Enumerable.Range(1, 6).Select(i => Session(i) with { IsSubagent = true });
+        var sessions = Enumerable.Range(7, 6).Select(i => Session(i));
+
+        var office = Assign([.. subagents, .. sessions]);
+
+        Assert.Equal(6, office.Seats.Count(agent => agent is { IsSubagent: false }));
+        Assert.Equal(3, office.Seats.Count(agent => agent is { IsSubagent: true }));
+        Assert.Equal(3, office.Overflow);
+    }
+
+    [Fact]
+    public void Waiting_session_takes_a_seat_without_moving_the_others()
+    {
+        var agents = Enumerable.Range(1, 10).Select(i => Session(i)).ToArray();
+        var before = Assign(agents);
+        Assert.DoesNotContain(before.Seats, agent => agent?.Key == "10");
+
+        agents[9] = agents[9] with { State = AgentState.WaitingPermission };
+        var after = Assign(agents);
+
+        Assert.Contains(after.Seats, agent => agent?.Key == "10");
+        Assert.Equal(8, before.Seats.Zip(after.Seats).Count(pair => pair.First?.Key == pair.Second?.Key));
+        Assert.Equal(1, after.Overflow);
+    }
+
+    private static Agent Session(int id) => new(
+        id.ToString(), "projeto", "sessão", false, AgentState.Working, DateTimeOffset.UnixEpoch.AddMinutes(id));
+
+    private OfficeSnapshot Assign(params Agent[] agents) => _seats.Assign(agents, DataStatus.Ready);
+}
