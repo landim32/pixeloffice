@@ -191,7 +191,7 @@ public class CommandoTests
     {
         var seats = new Agent?[9];
         seats[Seat] = agent;
-        _painter.Paint(seats, [.. seats.Select(_ => seconds)], frame + FrameOffset, []);
+        _painter.Paint(seats, [.. seats.Select(_ => seconds)], frame + FrameOffset, [], cat: null);
         return [.. _painter.Pixels];
     }
 }

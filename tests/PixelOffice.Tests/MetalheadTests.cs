@@ -153,7 +153,7 @@ public class MetalheadTests
         // A pintura adianta cinco quadros por lugar; aqui o quadro é o do próprio lugar.
         var seats = new Agent?[9];
         seats[Seat] = agent;
-        _painter.Paint(seats, [.. seats.Select(_ => seconds)], frame + (72 - (Seat * 5)), []);
+        _painter.Paint(seats, [.. seats.Select(_ => seconds)], frame + (72 - (Seat * 5)), [], cat: null);
         return [.. _painter.Pixels];
     }
 }

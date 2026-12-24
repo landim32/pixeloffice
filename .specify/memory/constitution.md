@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Versão: 1.8.0 → 1.9.0 (MINOR: Combatente)
+- Versão: 1.9.0 → 1.10.0 (MINOR: gato animado)
 - Princípios modificados: nenhum
-- Seções modificadas: Visão do Produto; Agente → personagem
+- Seções modificadas: regra do gato
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
 - Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: ✅ specs/015-commando-character/
+- Specs: ✅ specs/017-animated-cat/
 - TODOs: nenhum
 -->
 
@@ -121,7 +121,9 @@ estilo é o pixel art minimalista aprovado em `docs/design/`.
 - O escritório tem o mesmo número de fileiras e colunas, no mínimo 3, cresce
   quando falta lugar e só encolhe depois de 30 segundos com lugares sobrando.
 - Quando o tamanho muda, cada agente mantém fileira, coluna e visual, exceto se o lugar deixar de existir.
-- O gato dorme quando está tudo calmo e acorda quando algum agente aguarda o usuário.
+- O gato passeia devagar sobre as mesas, pula entre mesas e fileiras vizinhas e dorme em lugares
+  diferentes, mas nunca enquanto algum agente aguarda o usuário. Só quem está ocioso ou dormindo faz
+  carinho nele. Quando um agente passa a ter erro, ele se assusta e foge correndo, uma vez por erro.
 - Uma plaquinha por mesa mostra o nome do projeto e o da sessão.
 
 ### Etapas da arte
@@ -274,4 +276,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.9.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
+**Version**: 1.10.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
