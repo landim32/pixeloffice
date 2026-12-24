@@ -166,7 +166,7 @@ internal sealed class OfficePainter
         }
         else
         {
-            CharacterOf(agent).DrawEffect(_canvas, x, desk, agent.State, frame);
+            CharacterOf(agent).DrawEffect(_canvas, x, desk, agent.State, frame, poseFrame);
         }
     }
 }

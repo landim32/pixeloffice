@@ -138,11 +138,11 @@ internal sealed class Santa(Look look) : Character(look)
         }
     }
 
-    public override void DrawEffect(Canvas canvas, int x, int desk, AgentState state, int frame)
+    public override void DrawEffect(Canvas canvas, int x, int desk, AgentState state, int frame, int poseFrame)
     {
         if (state is not (AgentState.Idle or AgentState.Sleeping))
         {
-            base.DrawEffect(canvas, x, desk, state, frame);
+            base.DrawEffect(canvas, x, desk, state, frame, poseFrame);
             return;
         }
 

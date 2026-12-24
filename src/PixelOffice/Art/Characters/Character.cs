@@ -37,6 +37,7 @@ internal abstract class Character(Look look)
         Create(Hoodie.Looks, look => new Hoodie(look)),
         Create(Santa.Looks, look => new Santa(look)),
         Create(Metalhead.Looks, look => new Metalhead(look)),
+        Create(Commando.Looks, look => new Commando(look)),
     ];
 
     protected Color Skin => look.Skin;
@@ -56,6 +57,9 @@ internal abstract class Character(Look look)
     protected virtual char Eyelid => 'L';
 
     protected virtual Color TrousersColor => Canvas.Hex(0x4a4a72);
+
+    /// <summary>Se balança os braços ao caminhar; não, para quem leva algo nas mãos.</summary>
+    protected virtual bool SwingsArms => true;
 
     protected virtual bool ShortSleeves => false;
 
@@ -151,12 +155,19 @@ internal abstract class Character(Look look)
     {
         var stride = step switch { 0 => 2, 2 => -2, _ => 0 };
         var hip = floor - LegLength - (stride == 0 ? 1 : 0);
-        DrawArm(canvas, true, (x + 9, hip - 4), (x + 9 - stride, hip - 1));
+        if (SwingsArms)
+        {
+            DrawArm(canvas, true, (x + 9, hip - 4), (x + 9 - stride, hip - 1));
+        }
+
         DrawLeg(canvas, x + 7, hip, x + 7 - stride, floor, Canvas.Scale(TrousersColor, 0.75));
         DrawLeg(canvas, x + 4, hip, x + 4 + stride, floor, TrousersColor);
         DrawTorso(canvas, x, hip);
         DrawMovingHead(canvas, x, hip - 5, frame);
-        DrawArm(canvas, true, (x + 3, hip - 4), (x + 3 + stride, hip - 1));
+        if (SwingsArms)
+        {
+            DrawArm(canvas, true, (x + 3, hip - 4), (x + 3 + stride, hip - 1));
+        }
     }
 
     /// <summary>Desenha a pessoa sentada, parada e com as mãos na mesa.</summary>
@@ -180,7 +191,7 @@ internal abstract class Character(Look look)
     public virtual int MonitorShift(AgentState state, int frame) => 0;
 
     /// <summary>Desenha o que aparece em volta da pessoa: o ronco ou as gotas de susto.</summary>
-    public virtual void DrawEffect(Canvas canvas, int x, int desk, AgentState state, int frame)
+    public virtual void DrawEffect(Canvas canvas, int x, int desk, AgentState state, int frame, int poseFrame)
     {
         if (state == AgentState.Sleeping)
         {
