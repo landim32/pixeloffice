@@ -69,10 +69,9 @@ internal static class Program
         languageCheck.Change(LanguageInterval, LanguageInterval);
 
         var history = new AgentHistory(DataFolder.Default, TimeProvider.System);
-        using var monitor = new AgentMonitor(
-            AgentMonitor.DefaultClaudeDirectory, SessionSource.ReadAsync, history, TimeProvider.System);
-        using var game = new OfficeGame(monitor, screenSaver, topMost);
-        monitor.Start();
+        using var source = new OfficeSource(() => new AgentMonitor(
+            AgentMonitor.DefaultClaudeDirectory, SessionSource.ReadAsync, history, TimeProvider.System));
+        using var game = new OfficeGame(source, screenSaver, topMost);
         game.Run();
     }
 }
