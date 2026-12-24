@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Versão: 1.9.0 → 1.10.0 (MINOR: gato animado)
+- Versão: 1.10.0 → 1.11.0 (MINOR: Jogador Veterano, de posição única)
 - Princípios modificados: nenhum
-- Seções modificadas: regra do gato
+- Seções modificadas: Visão do Produto; Agente → personagem; Regras de arte
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
 - Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: ✅ specs/017-animated-cat/
+- Specs: ✅ specs/019-gamer-character/
 - TODOs: nenhum
 -->
 
@@ -22,8 +22,8 @@ os agentes do Claude Code estão fazendo na máquina. Cada agente (sessão ou su
 personagem, e a pose do personagem reflete a ação do agente.
 
 A aparência dos 9 primeiros personagens, do gato e do escritório vem de `docs/pixeloffice-conceito.png`;
-as do Papai Noel, do Metaleiro e do Combatente, do décimo ao décimo segundo, estão em `docs/design/`. O
-estilo é o pixel art minimalista aprovado em `docs/design/`.
+as do Papai Noel, do Metaleiro, do Combatente e do Jogador Veterano, do décimo ao décimo terceiro, estão
+em `docs/design/`. O estilo é o pixel art minimalista aprovado em `docs/design/`.
 
 ## Princípios Fundamentais
 
@@ -110,6 +110,10 @@ estilo é o pixel art minimalista aprovado em `docs/design/`.
 | Parado há muito tempo | Dorme, com "Zzz"; o Papai Noel ri, com "HO HO HO", também quando ocioso; o Metaleiro ouve música com fone; o Combatente às vezes acorda assustado, com a faca na mão |
 | Sem agente | Cadeira vazia e monitor apagado |
 
+- O Jogador Veterano **DEVE** manter a mesma posição, recostado na almofada com as mãos no mouse e no teclado,
+  em todos os estados, inclusive erro e sono; só mudam as mãos, o rosto e os avisos em volta dele. Ele
+  chega e sai sempre por baixo da mesa, também como agente principal.
+
 - O personagem pertence ao agente: subagentes são identificados pelo tipo, em qualquer projeto, e
   sessões principais, pelo projeto. O personagem é sorteado na primeira execução e guardado no
   histórico até o usuário escolher outro ou excluir o agente.
@@ -139,7 +143,7 @@ estilo é o pixel art minimalista aprovado em `docs/design/`.
   textos e etiquetas usam a resolução da tela.
 - Cada personagem é uma classe em `Art/Characters/`, com aparência e passatempo; as poses ficam na
   classe base. Um personagem **PODE** ter animação própria de caminhada, de aparição como subagente, de
-  erro e de repouso; quem não tem usa o padrão da classe base. Personagens **NÃO** dependem do lugar
+  erro e de repouso, ou uma posição única para todos os estados; quem não tem usa o padrão da classe base. Personagens **NÃO** dependem do lugar
   que ocupam e aparecem sem pernas.
 - Cada personagem tem três visuais, que mudam só as cores de pele, cabelo e roupa.
 - Agentes **NÃO** compram nem geram imagens sem pedido explícito.
@@ -276,4 +280,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.10.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
+**Version**: 1.11.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24

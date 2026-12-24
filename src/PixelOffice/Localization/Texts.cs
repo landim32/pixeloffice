@@ -140,6 +140,8 @@ internal static class Texts
 
     public static string CharacterCommando => Get();
 
+    public static string CharacterVeteranPlayer => Get();
+
     public static string CharacterOf(string agent) => Format(agent);
 
     /// <summary>
