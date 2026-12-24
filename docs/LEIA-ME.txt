@@ -17,7 +17,8 @@ PROTEÇÃO DE TELA
 
 CONFIGURAÇÕES
   Na janela, use o menu Configurações. Na proteção de tela, use o botão Configurações do Windows.
-  Escolha o idioma (português ou inglês) e exclua agentes para que recebam outro personagem.
+  Escolha o idioma (português ou inglês) e o personagem de cada agente.
+  Um agente excluído recebe um personagem sorteado na próxima execução.
 
 AVISO DO WINDOWS
   O programa não tem assinatura digital, e o Windows pode exibir um aviso do SmartScreen na primeira vez.

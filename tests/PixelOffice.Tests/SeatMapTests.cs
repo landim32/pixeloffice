@@ -63,6 +63,19 @@ public class SeatMapTests
         Assert.Equal([1, 2, 0], VariantsOf(Assign(Session(2), Session(3), Session(4)), "2", "3", "4"));
     }
 
+    [Fact]
+    public void Instances_that_change_character_use_the_free_variants()
+    {
+        var other = Session(3) with { Character = 1 };
+        Assign(Session(1), Session(2), other);
+
+        var changed = new[] { Session(1) with { Character = 1 }, Session(2) with { Character = 1 }, other };
+        var office = Assign(changed);
+
+        Assert.Equal([1, 2, 0], VariantsOf(office, "1", "2", "3"));
+        Assert.Equal(office.Seats, Assign(changed).Seats);
+    }
+
     private static IEnumerable<int> VariantsOf(OfficeSnapshot office, params string[] keys) =>
         keys.Select(key => office.Seats.Single(agent => agent?.Key == key)!.Variant);
 

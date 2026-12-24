@@ -61,9 +61,16 @@ public sealed class AgentHistory(string folder, TimeProvider timeProvider)
     /// Exclui um agente. As instâncias em execução mantêm o personagem; a próxima recebe outro sorteio.
     /// </summary>
     /// <returns><c>false</c> se não foi possível gravar.</returns>
-    public bool TryDelete(AgentRecord agent)
+    public bool TryDelete(AgentRecord agent) =>
+        TryChange(agent, record => record with { DeletedAt = timeProvider.GetUtcNow() });
+
+    /// <summary>Troca o personagem de um agente, inclusive nas instâncias em execução.</summary>
+    /// <returns><c>false</c> se não foi possível gravar.</returns>
+    public bool TrySetCharacter(AgentRecord agent, int character) =>
+        TryChange(agent, record => record with { Character = character });
+
+    private bool TryChange(AgentRecord agent, Func<AgentRecord, AgentRecord> change)
     {
-        var now = timeProvider.GetUtcNow();
         List<AgentRecord> updated = [];
         var saved = _file.TryUpdate(stored => updated =
         [
@@ -71,7 +78,7 @@ public sealed class AgentHistory(string folder, TimeProvider timeProvider)
                 record.DeletedAt is null
                 && record.IsSubagent == agent.IsSubagent
                 && string.Equals(record.Name, agent.Name, StringComparison.OrdinalIgnoreCase)
-                    ? record with { DeletedAt = now }
+                    ? change(record)
                     : record),
         ]);
         if (saved)

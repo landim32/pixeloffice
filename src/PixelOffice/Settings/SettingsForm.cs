@@ -21,6 +21,7 @@ internal sealed class SettingsForm : Form
     private readonly ComboBox _language = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly Label _agentsLabel = new() { AutoSize = true, Margin = new Padding(3, 12, 3, 3) };
     private readonly Label _empty = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
+    private readonly Button _character = CreateButton();
     private readonly Button _delete = CreateButton();
     private readonly Button _office = CreateButton();
     private readonly Button _close = CreateButton();
@@ -43,7 +44,7 @@ internal sealed class SettingsForm : Form
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(620, 460);
-        MinimumSize = new Size(480, 340);
+        MinimumSize = new Size(620, 340);
         MaximizeBox = false;
         MinimizeBox = false;
         ShowIcon = false;
@@ -58,7 +59,9 @@ internal sealed class SettingsForm : Form
         _language.Items.AddRange([.. Texts.Languages.Select(language => new LanguageItem(language))]);
         _language.SelectedIndex = Texts.Languages.ToList().IndexOf(Texts.Language);
         _language.SelectionChangeCommitted += (_, _) => ChangeLanguage();
-        _agents.SelectedIndexChanged += (_, _) => _delete.Enabled = _agents.SelectedItems.Count > 0;
+        _agents.SelectedIndexChanged += (_, _) => EnableButtons();
+        _agents.ItemActivate += (_, _) => ChangeCharacter();
+        _character.Click += (_, _) => ChangeCharacter();
         _agents.ClientSizeChanged += (_, _) => FillWidth();
         _agents.KeyDown += (_, key) =>
         {
@@ -119,12 +122,14 @@ internal sealed class SettingsForm : Form
         var agents = new Panel { Dock = DockStyle.Fill };
         agents.Controls.AddRange([_agents, _empty]);
 
-        var buttons = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 4, Margin = Padding.Empty };
+        var buttons = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 5, Margin = Padding.Empty };
+        buttons.ColumnStyles.Add(new ColumnStyle());
         buttons.ColumnStyles.Add(new ColumnStyle());
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        buttons.Controls.Add(_delete, 0, 0);
-        buttons.Controls.Add(_office, 2, 0);
-        buttons.Controls.Add(_close, 3, 0);
+        buttons.Controls.Add(_character, 0, 0);
+        buttons.Controls.Add(_delete, 1, 0);
+        buttons.Controls.Add(_office, 3, 0);
+        buttons.Controls.Add(_close, 4, 0);
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(12) };
         layout.RowStyles.Add(new RowStyle());
@@ -158,6 +163,7 @@ internal sealed class SettingsForm : Form
         _agents.Columns[1].Text = Texts.ColumnKind;
         _agents.Columns[2].Text = Texts.ColumnLastRun;
         _empty.Text = Texts.NoAgents;
+        _character.Text = Texts.ChangeCharacter;
         _delete.Text = Texts.Delete;
         _office.Text = Texts.OpenWindow;
         _close.Text = Texts.Close;
@@ -195,8 +201,10 @@ internal sealed class SettingsForm : Form
 
         _agents.EndUpdate();
         _agents.Visible = records.Count > 0;
-        _delete.Enabled = Selected is not null;
+        EnableButtons();
     }
+
+    private void EnableButtons() => _character.Enabled = _delete.Enabled = Selected is not null;
 
     private AgentRecord? Selected =>
         _agents.SelectedItems.Count > 0 ? (AgentRecord)_agents.SelectedItems[0].Tag! : null;
@@ -212,6 +220,27 @@ internal sealed class SettingsForm : Form
         {
             ShowSaveError();
         }
+    }
+
+    private void ChangeCharacter()
+    {
+        if (Selected is not { } agent)
+        {
+            return;
+        }
+
+        using var form = new CharacterForm(NameOf(agent), agent.Character, DeviceDpi) { TopMost = TopMost };
+        if (form.ShowDialog(this) != DialogResult.OK || form.Character == agent.Character)
+        {
+            return;
+        }
+
+        if (!_history.TrySetCharacter(agent, form.Character))
+        {
+            ShowSaveError();
+        }
+
+        ShowAgents(force: false);
     }
 
     private void DeleteSelected()

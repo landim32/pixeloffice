@@ -121,6 +121,7 @@ O usuário consulta a lista dos agentes já vistos, com o personagem de cada um,
 - **FR-016**: O usuário MUST poder excluir um agente por vez, com confirmação.
 - **FR-017**: A exclusão MUST valer conforme a User Story 4, sem interromper nem alterar o agente no Claude Code.
 - **FR-018**: A tela e o menu MUST ser utilizáveis só com o teclado.
+- **FR-023**: O usuário MUST poder escolher o personagem de um agente registrado. A escolha vale para as instâncias em execução e para as próximas. *(Incluído em 2026-12-23, a pedido do usuário.)*
 
 **Idioma**
 
@@ -154,7 +155,7 @@ O usuário consulta a lista dos agentes já vistos, com o personagem de cada um,
 - Agentes executados com o PixelOffice fechado não entram no histórico.
 - O sorteio após uma exclusão pode, por acaso, repetir o personagem anterior.
 - Projetos em pastas diferentes com o mesmo nome contam como o mesmo agente, pois o programa os exibe da mesma forma.
-- Escolher manualmente o personagem ou as cores de um agente fica fora desta feature, assim como excluir todos de uma vez.
+- Escolher manualmente as cores de um agente fica fora desta feature, assim como excluir todos de uma vez.
 - A regra da feature 005, de nunca repetir personagens entre os visíveis, é substituída por esta: o personagem agora pertence ao agente, e as variações distinguem as instâncias.
 - A documentação do projeto continua em português; a tradução cobre os textos do programa.
 - A constitution 1.3.0 define os textos da interface em pt-BR e o personagem sem repetição entre os visíveis, e não prevê a gravação de dados do programa. Esses pontos precisam de emenda no planejamento.

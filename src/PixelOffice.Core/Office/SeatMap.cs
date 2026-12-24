@@ -9,6 +9,7 @@ public sealed class SeatMap
     public const int MaxVisibleAgents = 9;
 
     private readonly string?[] _keys = new string?[MaxVisibleAgents];
+    private readonly int[] _characters = new int[MaxVisibleAgents];
     private readonly int[] _variants = new int[MaxVisibleAgents];
 
     public OfficeSnapshot Assign(IReadOnlyCollection<Agent> agents, DataStatus status)
@@ -22,12 +23,25 @@ public sealed class SeatMap
             .ToDictionary(agent => agent.Key);
 
         var seats = new Agent?[MaxVisibleAgents];
+        var changed = new List<int>();
         for (var i = 0; i < seats.Length; i++)
         {
             if (_keys[i] is { } key && visible.Remove(key, out var seated))
             {
                 seats[i] = seated with { Variant = _variants[i] };
+                if (seated.Character != _characters[i])
+                {
+                    changed.Add(i);
+                }
             }
+        }
+
+        // Quem trocou de personagem escolhe o visual de novo, sem contar os que ainda não escolheram.
+        var waiting = changed.ConvertAll(i => seats[i]!);
+        changed.ForEach(i => seats[i] = null);
+        foreach (var (i, agent) in changed.Zip(waiting))
+        {
+            seats[i] = agent with { Variant = FreeVariant(agent.Character, seats) };
         }
 
         foreach (var newcomer in visible.Values.OrderBy(Priority).ThenBy(agent => agent.StartedAt))
@@ -38,6 +52,7 @@ public sealed class SeatMap
         for (var i = 0; i < seats.Length; i++)
         {
             _keys[i] = seats[i]?.Key;
+            _characters[i] = seats[i]?.Character ?? 0;
             _variants[i] = seats[i]?.Variant ?? 0;
         }
 
