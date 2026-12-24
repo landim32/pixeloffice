@@ -53,9 +53,7 @@ public class ScenarioTests
                 painter.Paint(seats, frame, movers);
                 for (var i = 0; i < painter.Pixels.Length; i++)
                 {
-                    // O gorro do gato é o único enfeite na frente, no canto dele.
-                    var isCat = i % painter.Width < 14 && i / painter.Width >= painter.Height - 22;
-                    if (!isCat && white.Pixels[i] == black.Pixels[i])
+                    if (white.Pixels[i] == black.Pixels[i])
                     {
                         Assert.Equal(white.Pixels[i], painter.Pixels[i]);
                     }

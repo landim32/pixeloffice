@@ -187,6 +187,22 @@ internal abstract class Character(Look look)
         canvas.Draw(person, x, desk + depth - person.Height, bottom: desk, flip: false);
     }
 
+    /// <summary>Desenha quem faz carinho no gato, sem a mão, que passa por cima dele.</summary>
+    public void DrawPetting(Canvas canvas, int x, int desk, AgentState state, int frame)
+    {
+        var breath = frame % 18 >= 9 ? 1 : 0;
+        DrawTorso(canvas, x, desk);
+        DrawPettingHead(canvas, x, desk - 5 + breath, state, frame);
+        DrawRestingArm(canvas, x, desk);
+    }
+
+    /// <summary>A mão desliza pelas costas do gato e volta pelo ar.</summary>
+    public void DrawPettingHand(Canvas canvas, int x, int desk, int frame)
+    {
+        var (reach, lift) = (frame % 6) switch { 4 => (2, 1), 5 => (1, 1), var slide => (slide, 0) };
+        DrawArm(canvas, true, (x + 11, desk - 4), (x + 13, desk - 6 - lift), (x + 15 + reach, desk - 6 - lift));
+    }
+
     /// <summary>Quanto o monitor sai do lugar, em pixels, por causa do que a pessoa está fazendo.</summary>
     public virtual int MonitorShift(AgentState state, int frame) => 0;
 
@@ -202,6 +218,10 @@ internal abstract class Character(Look look)
             Furniture.DrawPanic(canvas, x, desk);
         }
     }
+
+    /// <summary>Quem estava dormindo faz carinho de olhos fechados.</summary>
+    protected virtual void DrawPettingHead(Canvas canvas, int x, int chin, AgentState state, int frame) =>
+        DrawHead(canvas, x, chin, closed: state == AgentState.Sleeping || frame % 24 == 0);
 
     /// <summary>A cabeça de quem está entrando ou saindo.</summary>
     protected virtual void DrawMovingHead(Canvas canvas, int x, int chin, int frame) =>

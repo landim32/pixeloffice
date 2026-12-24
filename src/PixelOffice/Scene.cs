@@ -25,11 +25,12 @@ internal sealed class Scene : IDisposable
     private readonly Texture2D _pixel;
     private readonly TextCache _text;
     private readonly Choreography _choreography = new();
+    private readonly OfficeCat _cat = new(new Random());
     private OfficePainter _painter;
     private Texture2D _picture;
     private int _size = SeatMap.MinSize;
     private Scenario _scenario = Scenario.Current;
-    private (OfficeSnapshot Office, int Frame)? _painted;
+    private (OfficeSnapshot Office, int Frame, CatPose Pose, int Stage, Point Cat, bool FacesLeft)? _painted;
     private bool _moving;
     private double _lastDraw;
     private float _scale = 1;
@@ -52,7 +53,11 @@ internal sealed class Scene : IDisposable
     private int Height => _painter.Height * PixelSize;
 
     /// <summary>Tira todos da cena sem animação, porque os próximos agentes vêm de outra origem.</summary>
-    public void Clear(bool animateNext) => _choreography.Clear(animateNext);
+    public void Clear(bool animateNext)
+    {
+        _choreography.Clear(animateNext);
+        _cat.ForgetErrors();
+    }
 
     public void Draw(OfficeSnapshot office, double seconds)
     {
@@ -76,17 +81,20 @@ internal sealed class Scene : IDisposable
             MathF.Floor((viewport.Height - (Height * _scale)) / 2));
 
         _choreography.Update(office, seconds - _lastDraw);
+        _cat.Update(_choreography.Seated, _size, office.Status == DataStatus.Ready, seconds - _lastDraw);
         _lastDraw = seconds;
 
-        // Quem se move avança a cada quadro; as poses mudam mais devagar.
+        // Quem se move avança a cada quadro; as poses mudam mais devagar, e o gato, a cada pixel.
         var wasMoving = _moving;
         _moving = _choreography.Movers.Count > 0;
         var frame = (int)(seconds * OfficePainter.AnimationsPerSecond);
-        if (_moving || wasMoving || _painted != (office, frame))
+        var cat = _cat.Current;
+        var current = (office, frame, cat.Pose, cat.BristlingStage, _painter.Locate(cat), cat.FacesLeft);
+        if (_moving || wasMoving || _painted != current)
         {
-            _painter.Paint(_choreography.Seated, _choreography.PoseSeconds, frame, _choreography.Movers);
+            _painter.Paint(_choreography.Seated, _choreography.PoseSeconds, frame, _choreography.Movers, cat);
             _picture.SetData(_painter.Pixels);
-            _painted = (office, frame);
+            _painted = current;
         }
 
         _device.Clear(Color.Black);

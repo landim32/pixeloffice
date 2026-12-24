@@ -233,16 +233,17 @@ internal sealed class Metalhead(Look look) : Character(look)
         }
     }
 
-    private void DrawListening(Canvas canvas, int x, int desk, int frame, int poseFrame)
+    /// <summary>Quem ouvia música continua de fone.</summary>
+    protected override void DrawPettingHead(Canvas canvas, int x, int chin, AgentState state, int frame)
     {
-        // Fones ainda nas mãos: em frente ao peito, acima da cabeça e quase encaixados.
-        var isOn = poseFrame >= FramesToPutOnHeadphones;
-        var lift = isOn ? 0 : (poseFrame / 3) switch { 0 => -8, 1 => 6, _ => 2 };
-        var nod = isOn && frame / 3 % 2 == 1 ? 1 : 0;
-        var neck = desk - 5 + nod;
-        DrawTorso(canvas, x, desk);
-        DrawHead(canvas, x, neck, closed: isOn);
-        var top = neck + HeadDrop - Head.Length - lift;
+        base.DrawPettingHead(canvas, x, chin, state, frame);
+        if (state == AgentState.Sleeping)
+        {
+            DrawHeadphones(canvas, x, chin + HeadDrop - Head.Length);
+        }
+    }
+
+    private static void DrawHeadphones(Canvas canvas, int x, int top) =>
         canvas.Map(
             x, top, Headphones,
             "...bbbbbbb....",
@@ -254,6 +255,18 @@ internal sealed class Metalhead(Look look) : Character(look)
             "CCc.......CCc.",
             "CCc.......CCc.",
             "CCc.......CCc.");
+
+    private void DrawListening(Canvas canvas, int x, int desk, int frame, int poseFrame)
+    {
+        // Fones ainda nas mãos: em frente ao peito, acima da cabeça e quase encaixados.
+        var isOn = poseFrame >= FramesToPutOnHeadphones;
+        var lift = isOn ? 0 : (poseFrame / 3) switch { 0 => -8, 1 => 6, _ => 2 };
+        var nod = isOn && frame / 3 % 2 == 1 ? 1 : 0;
+        var neck = desk - 5 + nod;
+        DrawTorso(canvas, x, desk);
+        DrawHead(canvas, x, neck, closed: isOn);
+        var top = neck + HeadDrop - Head.Length - lift;
+        DrawHeadphones(canvas, x, top);
         if (!isOn)
         {
             DrawArm(canvas, true, (x + 1, desk - 5), (x - 2, desk - 6), (x - 1, top + 7));

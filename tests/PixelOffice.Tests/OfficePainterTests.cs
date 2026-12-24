@@ -105,17 +105,6 @@ public class OfficePainterTests
     }
 
     [Fact]
-    public void Cat_wakes_up_only_when_someone_is_waiting()
-    {
-        var cat = new Rectangle(0, 73, 12, 7);
-        var calm = Crop(Paint(AgentState.Working), cat);
-
-        Assert.Equal(calm, Crop(Paint(AgentState.Error), cat));
-        Assert.NotEqual(calm, Crop(Paint(AgentState.WaitingPermission), cat));
-        Assert.NotEqual(calm, Crop(Paint(AgentState.WaitingAnswer), cat));
-    }
-
-    [Fact]
     public void Server_lights_blink_only_while_commands_run()
     {
         var servers = new Rectangle(151, 9, 9, 44);

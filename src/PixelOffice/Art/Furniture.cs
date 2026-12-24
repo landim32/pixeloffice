@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework;
 
 namespace PixelOffice.Art;
 
-/// <summary>O que cerca cada personagem, e o gato. A altura de referência é o tampo da mesa.</summary>
+/// <summary>O que cerca cada personagem, e o gabinete. A altura de referência é o tampo da mesa.</summary>
 internal static class Furniture
 {
     public static void DrawEmptyChair(Canvas canvas, int x, int desk)
@@ -72,30 +72,12 @@ internal static class Furniture
             "",
             "#....................#");
 
-    /// <returns>Canto esquerdo do alto da cabeça.</returns>
-    public static Point DrawCat(Canvas canvas, int x, int floor, int frame, bool awake)
+    /// <summary>O gabinete do canto, na altura das mesas.</summary>
+    public static void DrawCabinet(Canvas canvas, int x, int top)
     {
-        var (fur, stripe) = (Canvas.Hex(0xde8c3e), Canvas.Hex(0xa8602a));
-
-        // Acordado, o gato levanta a cabeça e abre os olhos.
-        var head = awake ? floor - 1 : floor + 1;
-        var breath = !awake && frame % 18 >= 9 ? 1 : 0;
-        canvas.Rect(x + 1, floor - 4 + breath, 6, 4 - breath, fur);
-        canvas.Rect(x, floor - 3, 8, 3, fur);
-        canvas.Rect(x - 1, floor - 1, 3, 1, stripe);
-        canvas.Rect(x + 2, floor - 4 + breath, 1, 2, stripe);
-        canvas.Rect(x + 4, floor - 4 + breath, 1, 2, stripe);
-        canvas.Rect(x + 5, head - 5, 5, 4, fur);
-        canvas.Set(x + 5, head - 6, fur);
-        canvas.Set(x + 9, head - 6, fur);
-        canvas.Rect(x + 7, head - 2, 2, 1, Canvas.Hex(0xfae2be));
-        canvas.Set(x + 6, head - 4, awake ? Canvas.Hex(0x1c1426) : stripe);
-        canvas.Set(x + 8, head - 4, awake ? Canvas.Hex(0x1c1426) : stripe);
-
-        canvas.Rect(x - 1, floor, 12, 1, Canvas.Hex(0x8c82a8));
-        canvas.Rect(x - 1, floor + 1, 12, 9, Canvas.Hex(0x70668c));
-        canvas.Rect(x + 1, floor + 3, 5, 1, Canvas.Hex(0x5af078));
-        canvas.Set(x + 8, floor + 3, Canvas.Hex(0xffbe46));
-        return new Point(x + 5, head - 5);
+        canvas.Rect(x, top, 12, 1, Canvas.Hex(0x8c82a8));
+        canvas.Rect(x, top + 1, 12, 9, Canvas.Hex(0x70668c));
+        canvas.Rect(x + 2, top + 3, 5, 1, Canvas.Hex(0x5af078));
+        canvas.Set(x + 9, top + 3, Canvas.Hex(0xffbe46));
     }
 }

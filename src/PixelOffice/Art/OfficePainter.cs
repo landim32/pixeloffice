@@ -32,6 +32,7 @@ internal sealed class OfficePainter
 
     // Quem está em movimento é desenhado aqui e depois copiado, espelhado ou cortado pela mesa.
     private readonly Canvas _person = new(PersonWidth, 48);
+    private readonly Canvas _catPicture = new(Cat.PictureSize, Cat.PictureSize);
 
     /// <param name="size">Quantidade de fileiras e de colunas.</param>
     public OfficePainter(int size, Scenario scenario)
@@ -65,16 +66,20 @@ internal sealed class OfficePainter
         return new Point(indent + (column * (Width - 13) / _size), FirstDesk + (row * rows / (_size - 1)));
     }
 
-    /// <summary>Pinta a cena com todos os sentados já acomodados na pose.</summary>
+    /// <summary>Pinta a cena sem o gato, com todos os sentados já acomodados na pose.</summary>
     public void Paint(IReadOnlyList<Agent?> seats, int frame, params IReadOnlyList<Mover> movers) =>
-        Paint(seats, [.. seats.Select(_ => double.PositiveInfinity)], frame, movers);
+        Paint(seats, [.. seats.Select(_ => double.PositiveInfinity)], frame, movers, cat: null);
 
     /// <param name="seats">Quem está sentado em cada lugar.</param>
     /// <param name="poseSeconds">Há quantos segundos cada um deles está na pose atual.</param>
     /// <param name="movers">Quem está entrando ou saindo.</param>
+    /// <param name="cat">O gato, ou nulo para uma cena sem ele.</param>
     public void Paint(
-        IReadOnlyList<Agent?> seats, IReadOnlyList<double> poseSeconds, int frame, IReadOnlyList<Mover> movers)
+        IReadOnlyList<Agent?> seats, IReadOnlyList<double> poseSeconds, int frame, IReadOnlyList<Mover> movers,
+        Cat? cat)
     {
+        // Quem faz carinho está na mesa em que o gato parou.
+        int? pettingSeat = cat is { Pose: CatPose.Petted, From: var spot } ? (spot.Row * _size) + spot.Column : null;
         _canvas.CopyFrom(_background);
         _scenario.DrawMoving(_canvas, _rows, frame, seats.Any(agent => agent?.State == AgentState.Running));
         for (var seat = 0; seat < seats.Count; seat++)
@@ -90,16 +95,48 @@ internal sealed class OfficePainter
 
             // Cada lugar tem o próprio ritmo, para as pessoas não se mexerem todas juntas.
             var poseFrame = (int)Math.Min(poseSeconds[seat] * AnimationsPerSecond, int.MaxValue);
-            DrawSeat(SeatAt(seat), seats[seat], frame + (seat * 5), poseFrame);
+            DrawSeat(SeatAt(seat), seats[seat], frame + (seat * 5), poseFrame, seat == pettingSeat);
             foreach (var mover in movers.Where(mover => mover.Seated > 0 && mover.Seat == seat))
             {
                 DrawSitting(mover, frame);
             }
         }
 
-        var head = Furniture.DrawCat(
-            _canvas, 1, Height - SpaceBelowLastDesk, frame, awake: seats.Any(agent => agent is { IsWaiting: true }));
-        _scenario.DrawOnCat(_canvas, head);
+        Furniture.DrawCabinet(_canvas, 0, Height - SpaceBelowLastDesk);
+        if (cat is not null)
+        {
+            DrawCat(cat.Value, frame);
+        }
+
+        if (pettingSeat is { } petting && seats[petting] is { } person)
+        {
+            // Por cima do gato.
+            var seat = SeatAt(petting);
+            CharacterOf(person).DrawPettingHand(_canvas, seat.X + 6, seat.Y, frame + (petting * 5));
+        }
+    }
+
+    /// <summary>Meio do gato e altura em que ele pisa.</summary>
+    public Point Locate(Cat cat)
+    {
+        var (from, to) = (SeatAt((cat.From.Row * _size) + cat.From.Column), SeatAt((cat.To.Row * _size) + cat.To.Column));
+        var (left, right) = (from.X + 1 + cat.From.X, to.X + 1 + cat.To.X);
+
+        // O salto do susto é curto, para o gato terminar de se arrepiar na mesa.
+        var (height, rise) = cat.Pose == CatPose.Startled ? (4, Math.Min(1, cat.Progress / 0.4)) : (6, cat.Progress);
+        var lift = height * 4 * rise * (1 - rise);
+        return new Point(
+            (int)Math.Round(left + ((right - left) * cat.Progress)),
+            (int)Math.Round(from.Y + ((to.Y - from.Y) * cat.Progress) - lift));
+    }
+
+    private void DrawCat(Cat cat, int frame)
+    {
+        var place = Locate(cat);
+        _catPicture.Clear();
+        _scenario.DrawOnCat(_catPicture, cat.Draw(_catPicture, frame, step: place.X / 2 % 4));
+        _canvas.Draw(
+            _catPicture, place.X - (Cat.PictureSize / 2), place.Y - Cat.PictureSize, bottom: place.Y, cat.FacesLeft);
     }
 
     private void DrawWalker(Mover mover, int frame)
@@ -141,7 +178,7 @@ internal sealed class OfficePainter
 
     private static Character CharacterOf(Agent agent) => Character.All[agent.Character][agent.Variant];
 
-    private void DrawSeat(Point seat, Agent? agent, int frame, int poseFrame)
+    private void DrawSeat(Point seat, Agent? agent, int frame, int poseFrame, bool isPetting)
     {
         var (x, desk) = (seat.X + 6, seat.Y);
         var shift = agent is null ? 0 : CharacterOf(agent).MonitorShift(agent.State, frame);
@@ -159,6 +196,12 @@ internal sealed class OfficePainter
         }
 
         Furniture.DrawChair(_canvas, x - 1, desk);
+        if (isPetting)
+        {
+            CharacterOf(agent).DrawPetting(_canvas, x, desk, agent.State, frame);
+            return;
+        }
+
         CharacterOf(agent).Draw(_canvas, x, desk, agent.State, frame, poseFrame);
         if (agent.IsWaiting)
         {

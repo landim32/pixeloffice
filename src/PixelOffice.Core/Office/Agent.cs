@@ -40,4 +40,6 @@ public sealed record Agent(
     public int Variant { get; init; }
 
     public bool IsWaiting => State is AgentState.WaitingPermission or AgentState.WaitingAnswer;
+
+    public bool IsResting => State is AgentState.Idle or AgentState.Sleeping;
 }
