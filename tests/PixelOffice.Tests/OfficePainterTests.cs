@@ -7,6 +7,8 @@ namespace PixelOffice.Tests;
 
 public class OfficePainterTests
 {
+    private const int SceneWidth = 160;
+
     // Um estado para cada pose.
     private static readonly AgentState[] Poses =
     [
@@ -55,11 +57,48 @@ public class OfficePainterTests
         for (var character = 0; character < Character.All.Count; character++)
         {
             var expected = Text(DrawAlone(character, AgentState.Idle, 0, 0));
-            for (var seat = 0; seat < SeatMap.MaxVisibleAgents; seat++)
+            foreach (var (x, desk) in SeatsOf(new OfficePainter(4), 4))
             {
-                var (x, desk) = OfficePainter.SeatAt(seat);
                 Assert.Equal(expected, Text(DrawAlone(character, AgentState.Idle, x, desk)));
             }
+        }
+    }
+
+    [Fact]
+    public void Smallest_office_keeps_the_approved_layout()
+    {
+        var painter = new OfficePainter(3);
+
+        Assert.Equal((160, 90), (painter.Width, painter.Height));
+        Assert.Equal(
+            [new(1, 31), new(50, 31), new(99, 31), new(5, 55), new(54, 55), new(103, 55), new(10, 80), new(59, 80), new(108, 80)],
+            SeatsOf(painter, 3));
+    }
+
+    [Fact]
+    public void Every_office_has_the_same_proportion_and_room_for_every_seat()
+    {
+        const int DeskWidth = 47;
+        for (var size = 3; size <= 20; size++)
+        {
+            var painter = new OfficePainter(size);
+            Assert.Equal(painter.Width * 9, painter.Height * 16);
+
+            var seats = SeatsOf(painter, size);
+            Assert.All(seats, seat => Assert.InRange(seat.X + DeskWidth, 0, painter.Width));
+            Assert.All(seats, seat => Assert.InRange(seat.Y, 31, painter.Height - 10));
+            for (var i = size; i < seats.Length; i++)
+            {
+                Assert.True(seats[i].Y - seats[i - size].Y >= 24);
+            }
+
+            for (var i = 0; i < seats.Length - 1; i++)
+            {
+                Assert.True(i % size == size - 1 || seats[i + 1].X - seats[i].X >= DeskWidth);
+            }
+
+            painter.Paint(new Agent?[size * size], 1);
+            Assert.All(painter.Pixels, color => Assert.Equal(255, color.A));
         }
     }
 
@@ -83,15 +122,14 @@ public class OfficePainterTests
         Assert.NotEqual(Crop(Paint(AgentState.Running, 1), servers), Crop(Paint(AgentState.Running, 3), servers));
     }
 
-    [Fact]
-    public void Picture_has_no_transparent_pixels() =>
-        Assert.All(Paint(null), color => Assert.Equal(255, color.A));
+    private static Point[] SeatsOf(OfficePainter painter, int size) =>
+        [.. Enumerable.Range(0, size * size).Select(painter.SeatAt)];
 
-    private static Color[] Paint(AgentState? state, int frame = 1)
+    private static Color[] Paint(AgentState state, int frame = 1)
     {
-        var painter = new OfficePainter();
-        var seats = new Agent?[SeatMap.MaxVisibleAgents];
-        seats[0] = state is { } value ? new Agent("a", "", "", false, value, default) : null;
+        var painter = new OfficePainter(3);
+        var seats = new Agent?[9];
+        seats[0] = new Agent("a", "", "", false, state, default);
         painter.Paint(seats, frame);
         return painter.Pixels;
     }
@@ -100,14 +138,14 @@ public class OfficePainterTests
     private static Color[] DrawAlone(int character, AgentState state, int x, int desk, int variant = 0)
     {
         const int Margin = 30;
-        var (width, height) = (OfficePainter.Width + (2 * Margin), OfficePainter.Height + (2 * Margin));
+        var (width, height) = (300, 200);
         var canvas = new Canvas(width, height);
         Character.All[character][variant].Draw(canvas, x + Margin, desk + Margin, state, 1);
         Assert.All(canvas.Pixels.Skip((desk + Margin + 2) * width), color => Assert.Equal(0, color.A));
         return Crop(canvas.Pixels, new Rectangle(x + Margin - 10, desk + Margin - 25, 40, 27), width);
     }
 
-    private static Color[] Crop(Color[] picture, Rectangle area, int width = OfficePainter.Width) =>
+    private static Color[] Crop(Color[] picture, Rectangle area, int width = SceneWidth) =>
     [
         .. from y in Enumerable.Range(area.Y, area.Height)
            from x in Enumerable.Range(area.X, area.Width)

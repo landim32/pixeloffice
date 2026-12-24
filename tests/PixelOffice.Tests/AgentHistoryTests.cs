@@ -209,11 +209,4 @@ public sealed class AgentHistoryTests : IDisposable
         Session(project, minute) with { IsSubagent = true, Type = type };
 
     private AgentHistory Open() => new(_root.FullName, _time);
-
-    private sealed class FakeTime : TimeProvider
-    {
-        public DateTimeOffset Now { get; set; }
-
-        public override DateTimeOffset GetUtcNow() => Now;
-    }
 }

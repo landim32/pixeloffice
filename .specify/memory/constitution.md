@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Versão: 1.4.0 → 1.4.1 (PATCH: esclarece que o usuário pode escolher o personagem do agente)
+- Versão: 1.4.1 → 1.5.0 (MINOR: o escritório cresce para mostrar todos os agentes)
 - Princípios modificados: nenhum
-- Seções modificadas: Agente → personagem
+- Seções modificadas: Agente → personagem; Regras de arte
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
 - Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: ✅ specs/006-settings-agent-history/spec.md (FR-023)
+- Specs: ✅ specs/008-expandable-office/
 - TODOs: nenhum
 -->
 
@@ -115,8 +115,9 @@ A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffic
 - Instâncias visíveis com o mesmo personagem usam visuais diferentes, enquanto houver algum livre, e
   mantêm o visual enquanto estiverem visíveis.
 - Ferramenta desconhecida, inclusive de MCP, usa a pose genérica de trabalho.
-- Com mais de 9 agentes, a prioridade é: sessões que aguardam o usuário, demais sessões principais e
-  subagentes. Um contador mostra os que ficaram de fora.
+- Todos os agentes aparecem. O escritório tem o mesmo número de fileiras e colunas, no mínimo 3, cresce
+  quando falta lugar e só encolhe depois de 30 segundos com lugares sobrando.
+- Quando o tamanho muda, cada agente mantém fileira, coluna e visual, exceto se o lugar deixar de existir.
 - O gato dorme quando está tudo calmo e acorda quando algum agente aguarda o usuário.
 - Uma plaquinha por mesa mostra o nome do projeto e o da sessão.
 
@@ -128,7 +129,7 @@ A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffic
 ### Regras de arte
 
 - A arte é **desenhada por código** em `src/PixelOffice/Art/`, no estilo de `docs/design/`, em uma
-  cena de 160×90. **NÃO** usar PNGs nem outras imagens em execução.
+  cena de 160×90 com 9 lugares, que cresce na mesma proporção. **NÃO** usar PNGs nem outras imagens em execução.
 - Personagens, móveis e fundo usam pixels do mesmo tamanho, cores chapadas e **nenhum** contorno. Só
   textos e etiquetas usam a resolução da tela.
 - Cada personagem é uma classe em `Art/Characters/`, com aparência e passatempo; as poses ficam na
@@ -268,4 +269,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.4.1 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23
+**Version**: 1.5.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23

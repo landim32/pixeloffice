@@ -9,8 +9,6 @@ namespace PixelOffice;
 /// <summary>Gera texturas brancas de texto no tamanho real da tela; a cor é aplicada ao desenhar.</summary>
 internal sealed class TextCache(GraphicsDevice device) : IDisposable
 {
-    private const int MaxEntries = 200;
-
     private readonly Dictionary<(string Text, int MaxWidth, int Size), Texture2D> _textures = [];
 
     public Texture2D Get(string text, int maxWidth, int size)
@@ -24,10 +22,10 @@ internal sealed class TextCache(GraphicsDevice device) : IDisposable
         return _textures[key] = Render(text, maxWidth, size);
     }
 
-    /// <summary>Chamado entre quadros, quando nenhuma textura está em uso.</summary>
-    public void Trim()
+    /// <summary>Descarta as texturas se houver demais. Chamado entre quadros, quando nenhuma está em uso.</summary>
+    public void Trim(int maxEntries)
     {
-        if (_textures.Count > MaxEntries)
+        if (_textures.Count > maxEntries)
         {
             Clear();
         }

@@ -9,8 +9,9 @@ namespace PixelOffice;
 /// <summary>Leva a arte do <see cref="OfficePainter"/> para a tela e escreve os textos por cima.</summary>
 internal sealed class Scene : IDisposable
 {
-    public const int Width = OfficePainter.Width * PixelSize;
-    public const int Height = OfficePainter.Height * PixelSize;
+    /// <summary>Medidas da cena com o menor escritório, que definem o tamanho inicial da janela.</summary>
+    public const int InitialWidth = 640;
+    public const int InitialHeight = 360;
 
     // Os textos são posicionados em uma grade quatro vezes mais fina que a da arte.
     private const int PixelSize = 4;
@@ -20,10 +21,11 @@ internal sealed class Scene : IDisposable
 
     private readonly GraphicsDevice _device;
     private readonly SpriteBatch _batch;
-    private readonly OfficePainter _painter = new();
-    private readonly Texture2D _picture;
     private readonly Texture2D _pixel;
     private readonly TextCache _text;
+    private OfficePainter _painter;
+    private Texture2D _picture;
+    private int _size = SeatMap.MinSize;
     private (OfficeSnapshot Office, int Frame)? _painted;
     private float _scale = 1;
     private Vector2 _origin;
@@ -32,15 +34,30 @@ internal sealed class Scene : IDisposable
     {
         _device = device;
         _batch = batch;
-        _picture = new Texture2D(device, OfficePainter.Width, OfficePainter.Height);
+        _painter = new OfficePainter(_size);
+        _picture = new Texture2D(device, _painter.Width, _painter.Height);
         _pixel = new Texture2D(device, 1, 1);
         _pixel.SetData([Color.White]);
         _text = new TextCache(device);
     }
 
+    // Quando o escritório cresce, a cena cresce junto e passa a ser mais reduzida para caber na tela.
+    private int Width => _painter.Width * PixelSize;
+
+    private int Height => _painter.Height * PixelSize;
+
     public void Draw(OfficeSnapshot office, double seconds)
     {
-        _text.Trim();
+        if (office.Size != _size)
+        {
+            _size = office.Size;
+            _painter = new OfficePainter(_size);
+            _picture.Dispose();
+            _picture = new Texture2D(_device, _painter.Width, _painter.Height);
+        }
+
+        // Folga para que os textos à vista, dois por agente, nunca sejam refeitos a cada quadro.
+        _text.Trim(maxEntries: 200 + (4 * office.Seats.Count));
         var viewport = _device.Viewport;
         _scale = Math.Max(0.1f, Math.Min(viewport.Width / (float)Width, viewport.Height / (float)Height));
         _origin = new Vector2(
@@ -62,7 +79,7 @@ internal sealed class Scene : IDisposable
         {
             if (office.Seats[i] is { } agent)
             {
-                DrawLabels(agent, OfficePainter.SeatAt(i));
+                DrawLabels(agent, _painter.SeatAt(i));
             }
         }
 
@@ -82,7 +99,9 @@ internal sealed class Scene : IDisposable
         var color = AgentLook.ColorOf(agent.State);
         var (left, desk) = (seat.X * PixelSize, seat.Y * PixelSize);
         var width = 16 + (int)MathF.Ceiling(MeasureText(AgentLook.NameOf(agent.State), 98, 9));
-        var x = Math.Min(left + 100, Width - width - 2);
+
+        // Não invade o lugar vizinho nem sai da cena.
+        var x = Math.Min(left + 100, Math.Min(left + (_painter.SeatWidth * PixelSize), Width) - width - 2);
 
         // Encosta no topo do monitor, para não cobrir o nome da sessão da fileira de trás.
         var y = desk - 60;
@@ -102,7 +121,7 @@ internal sealed class Scene : IDisposable
         {
             DataStatus.Loading => Texts.Searching + new string('.', 1 + ((int)(seconds * 2) % 3)),
             DataStatus.Unavailable => Texts.NoData,
-            _ => office.Overflow > 0 ? Texts.Overflow(office.Overflow) : "",
+            _ => "",
         };
         if (message.Length == 0)
         {

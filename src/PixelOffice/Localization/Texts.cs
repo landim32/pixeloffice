@@ -94,8 +94,6 @@ internal static class Texts
 
     public static string SubagentOf(string project) => Format(project);
 
-    public static string Overflow(int count) => Format(count);
-
     public static string ChangeCharacter => Get();
 
     public static string ConfirmCharacter => Get();
