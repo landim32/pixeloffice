@@ -58,6 +58,18 @@ public sealed class MonitorTests : IDisposable
         Assert.Equal(AgentState.WaitingAnswer, Show("""[{"id":"fundo","state":"blocked"}]""").Single().State);
 
     [Fact]
+    public void Idle_session_appears_only_after_the_first_message()
+    {
+        Assert.Empty(Show(Session("idle")));
+        Assert.Equal(DataStatus.Ready, _monitor.Snapshot.Status);
+        Assert.Single(Show(Session("busy")));
+        Assert.Single(Show(Session("waiting", "permission prompt")));
+
+        WriteTranscript(Lines.Text("end_turn"));
+        Assert.Single(Show(Session("idle")));
+    }
+
+    [Fact]
     public void Idle_session_sleeps_after_ten_minutes()
     {
         WriteTranscript(Lines.Text("end_turn"));
