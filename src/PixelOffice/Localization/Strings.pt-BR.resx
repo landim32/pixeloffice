@@ -60,4 +60,5 @@
   <data name="CharacterPinkGamer" xml:space="preserve"><value>Gamer</value></data>
   <data name="CharacterHawaiianShirt" xml:space="preserve"><value>Camisa havaiana</value></data>
   <data name="CharacterHoodie" xml:space="preserve"><value>Moletom</value></data>
+  <data name="CharacterSanta" xml:space="preserve"><value>Papai Noel</value></data>
 </root>

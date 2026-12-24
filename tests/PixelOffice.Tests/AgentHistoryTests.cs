@@ -38,7 +38,7 @@ public sealed class AgentHistoryTests : IDisposable
     [Fact]
     public void Draw_prefers_the_least_used_characters()
     {
-        var agents = Open().Assign([.. Enumerable.Range(0, 18).Select(i => Subagent($"tipo-{i}"))]);
+        var agents = Open().Assign([.. Enumerable.Range(0, 2 * Agent.CharacterCount).Select(i => Subagent($"tipo-{i}"))]);
 
         Assert.All(agents.GroupBy(agent => agent.Character), group => Assert.Equal(2, group.Count()));
         Assert.Equal(Agent.CharacterCount, agents.Select(agent => agent.Character).Distinct().Count());
