@@ -4,7 +4,10 @@ namespace PixelOffice.Tests;
 
 public class SeatMapTests
 {
-    private readonly SeatMap _seats = new();
+    private readonly FakeTime _time = new();
+    private readonly SeatMap _seats;
+
+    public SeatMapTests() => _seats = new SeatMap(_time);
 
     [Fact]
     public void Agent_keeps_seat_when_others_leave()
@@ -18,32 +21,88 @@ public class SeatMapTests
         Assert.Null(office.Seats[1]);
     }
 
-    [Fact]
-    public void Sessions_come_before_subagents_and_the_rest_is_counted()
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(9, 3)]
+    [InlineData(10, 4)]
+    [InlineData(16, 4)]
+    [InlineData(17, 5)]
+    [InlineData(26, 6)]
+    [InlineData(100, 10)]
+    public void Office_has_the_smallest_size_with_a_seat_for_everyone(int agents, int size)
     {
-        var subagents = Enumerable.Range(1, 6).Select(i => Session(i) with { IsSubagent = true });
-        var sessions = Enumerable.Range(7, 6).Select(i => Session(i));
+        var office = Assign(Sessions(agents));
 
-        var office = Assign([.. subagents, .. sessions]);
-
-        Assert.Equal(6, office.Seats.Count(agent => agent is { IsSubagent: false }));
-        Assert.Equal(3, office.Seats.Count(agent => agent is { IsSubagent: true }));
-        Assert.Equal(3, office.Overflow);
+        Assert.Equal(size, office.Size);
+        Assert.Equal(size * size, office.Seats.Count);
+        Assert.Equal(agents, office.Seats.OfType<Agent>().DistinctBy(agent => agent.Key).Count());
     }
 
     [Fact]
-    public void Waiting_session_takes_a_seat_without_moving_the_others()
+    public void Sessions_sit_before_subagents()
     {
-        var agents = Enumerable.Range(1, 10).Select(i => Session(i)).ToArray();
-        var before = Assign(agents);
-        Assert.DoesNotContain(before.Seats, agent => agent?.Key == "10");
+        var office = Assign([.. Sessions(2).Select(agent => agent with { IsSubagent = true }), Session(3)]);
 
-        agents[9] = agents[9] with { State = AgentState.WaitingPermission };
-        var after = Assign(agents);
+        Assert.Equal(["3", "1", "2"], office.Seats.OfType<Agent>().Select(agent => agent.Key));
+    }
 
-        Assert.Contains(after.Seats, agent => agent?.Key == "10");
-        Assert.Equal(8, before.Seats.Zip(after.Seats).Count(pair => pair.First?.Key == pair.Second?.Key));
-        Assert.Equal(1, after.Overflow);
+    [Theory]
+    [InlineData(10)]
+    [InlineData(30)]
+    public void Everyone_keeps_row_column_and_variant_when_the_office_grows(int agents)
+    {
+        var before = Assign(Sessions(9));
+
+        var after = Assign(Sessions(agents));
+
+        for (var i = 0; i < before.Seats.Count; i++)
+        {
+            Assert.Equal(before.Seats[i], after.Seats[(i / 3 * after.Size) + (i % 3)]);
+        }
+    }
+
+    [Fact]
+    public void Office_shrinks_after_a_while_and_moves_only_who_lost_the_seat()
+    {
+        var full = Assign(Sessions(16));
+        Agent[] remaining = [Session(1), Session(6), Session(16)];
+
+        Assert.Equal(4, Assign(remaining).Size);
+        _time.Now += SeatMap.ShrinkAfter - TimeSpan.FromSeconds(1);
+        Assert.Equal(4, Assign(remaining).Size);
+        _time.Now += TimeSpan.FromSeconds(1);
+        var office = Assign(remaining);
+
+        Assert.Equal(3, office.Size);
+        Assert.Equal("1", office.Seats[0]?.Key);
+        Assert.Equal("6", office.Seats[4]?.Key);
+        Assert.Equal(VariantsOf(full, "1", "6", "16"), VariantsOf(office, "1", "6", "16"));
+    }
+
+    [Fact]
+    public void Office_does_not_resize_repeatedly_when_the_count_oscillates()
+    {
+        Assign(Sessions(9));
+        for (var i = 0; i < 30; i++)
+        {
+            Assert.Equal(4, Assign(Sessions(i % 2 == 0 ? 10 : 9)).Size);
+            _time.Now += TimeSpan.FromSeconds(10);
+        }
+    }
+
+    [Fact]
+    public void Office_shrinks_only_to_a_size_that_was_enough_all_along()
+    {
+        Assign(Sessions(25));
+        Assign(Sessions(9));
+        _time.Now += TimeSpan.FromSeconds(20);
+        Assign(Sessions(12));
+        _time.Now += TimeSpan.FromSeconds(10);
+
+        Assert.Equal(4, Assign(Sessions(9)).Size);
+        Assert.Equal(4, Assign(Sessions(9)).Size);
+        _time.Now += SeatMap.ShrinkAfter;
+        Assert.Equal(3, Assign(Sessions(9)).Size);
     }
 
     [Fact]
@@ -78,6 +137,8 @@ public class SeatMapTests
 
     private static IEnumerable<int> VariantsOf(OfficeSnapshot office, params string[] keys) =>
         keys.Select(key => office.Seats.Single(agent => agent?.Key == key)!.Variant);
+
+    private static Agent[] Sessions(int count) => [.. Enumerable.Range(1, count).Select(Session)];
 
     private static Agent Session(int id) => new(
         id.ToString(), "projeto", "sessão", false, AgentState.Working, DateTimeOffset.UnixEpoch.AddMinutes(id));

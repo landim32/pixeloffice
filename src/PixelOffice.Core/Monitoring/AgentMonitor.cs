@@ -22,7 +22,7 @@ public sealed class AgentMonitor(
     private static readonly TimeSpan SessionInterval = TimeSpan.FromSeconds(2);
 
     private readonly CancellationTokenSource _stop = new();
-    private readonly SeatMap _seats = new();
+    private readonly SeatMap _seats = new(timeProvider);
     private readonly Dictionary<string, string> _transcriptPaths = [];
     private Dictionary<string, TranscriptTail> _tails = [];
     private IReadOnlyList<ClaudeSession> _sessions = [];

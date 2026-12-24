@@ -151,11 +151,4 @@ public sealed class MonitorTests : IDisposable
         File.WriteAllText(Path.ChangeExtension(path, ".meta.json"), meta);
         return path;
     }
-
-    private sealed class FakeTime : TimeProvider
-    {
-        public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
-
-        public override DateTimeOffset GetUtcNow() => Now;
-    }
 }

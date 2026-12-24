@@ -5,6 +5,10 @@ namespace PixelOffice.Art;
 /// <summary>Imagem em memória, desenhada por pixels, retângulos e mapas de caracteres.</summary>
 internal sealed class Canvas(int width, int height)
 {
+    public int Width { get; } = width;
+
+    public int Height { get; } = height;
+
     public Color[] Pixels { get; } = new Color[width * height];
 
     public static Color Hex(int rgb) => new((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
@@ -18,9 +22,9 @@ internal sealed class Canvas(int width, int height)
 
     public void Set(int x, int y, Color color)
     {
-        if (x >= 0 && y >= 0 && x < width && y < height)
+        if (x >= 0 && y >= 0 && x < Width && y < Height)
         {
-            Pixels[(y * width) + x] = color;
+            Pixels[(y * Width) + x] = color;
         }
     }
 

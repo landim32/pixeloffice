@@ -10,27 +10,44 @@ namespace PixelOffice.Art;
 /// </summary>
 internal sealed class OfficePainter
 {
-    public const int Width = 160;
-    public const int Height = 90;
     public const int AnimationsPerSecond = 6;
 
-    private const int Columns = 3;
-    private const int SeatWidth = 49;
+    private const int FirstDesk = 31;
+    private const int SpaceBelowLastDesk = 10;
 
-    // Tampos das mesas de cada fila e recuo que intercala as filas.
-    private static readonly int[] Desks = [31, 55, 80];
-    private static readonly int[] Indents = [1, 5, 10];
+    private readonly int _size;
+    private readonly Canvas _canvas;
+    private readonly Canvas _background;
 
-    private readonly Canvas _canvas = new(Width, Height);
-    private readonly Canvas _background = new(Width, Height);
+    /// <param name="size">Quantidade de fileiras e de colunas.</param>
+    public OfficePainter(int size)
+    {
+        // Mantém a cena em 16:9, com 160×90 para 3 fileiras, e quase um lugar a mais por passo.
+        _size = size;
+        _canvas = new Canvas((48 * size) + 16, (27 * size) + 9);
+        _background = new Canvas(Width, Height);
+        Background.DrawFixed(_background);
+    }
 
-    public OfficePainter() => Background.DrawFixed(_background);
+    public int Width => _canvas.Width;
+
+    public int Height => _canvas.Height;
+
+    /// <summary>Distância entre lugares vizinhos; por arredondamento, alguns têm um pixel a mais.</summary>
+    public int SeatWidth => (Width - 13) / _size;
 
     public Color[] Pixels => _canvas.Pixels;
 
     /// <summary>Canto esquerdo do lugar e altura do tampo da mesa.</summary>
-    public static Point SeatAt(int seat) =>
-        new(Indents[seat / Columns] + (seat % Columns * SeatWidth), Desks[seat / Columns]);
+    public Point SeatAt(int seat)
+    {
+        var (row, column) = Math.DivRem(seat, _size);
+
+        // O recuo intercala as fileiras.
+        var indent = 1 + (row * 9 / (_size - 1));
+        var rows = Height - SpaceBelowLastDesk - FirstDesk;
+        return new Point(indent + (column * (Width - 13) / _size), FirstDesk + (row * rows / (_size - 1)));
+    }
 
     public void Paint(IReadOnlyList<Agent?> seats, int frame)
     {
@@ -42,7 +59,7 @@ internal sealed class OfficePainter
             DrawSeat(SeatAt(seat), seats[seat], frame + (seat * 5));
         }
 
-        Furniture.DrawCat(_canvas, 1, 80, frame, awake: seats.Any(agent => agent is { IsWaiting: true }));
+        Furniture.DrawCat(_canvas, 1, Height - SpaceBelowLastDesk, frame, awake: seats.Any(agent => agent is { IsWaiting: true }));
     }
 
     private void DrawSeat(Point seat, Agent? agent, int frame)

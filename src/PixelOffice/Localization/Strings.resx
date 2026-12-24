@@ -29,7 +29,6 @@
   <data name="SubagentOf" xml:space="preserve"><value>{0} · subagent</value></data>
   <data name="Searching" xml:space="preserve"><value>Looking for agents</value></data>
   <data name="NoData" xml:space="preserve"><value>No data from Claude Code</value></data>
-  <data name="Overflow" xml:space="preserve"><value>+{0} not shown</value></data>
   <data name="StateEditing" xml:space="preserve"><value>Editing</value></data>
   <data name="StateReading" xml:space="preserve"><value>Reading</value></data>
   <data name="StatePlanning" xml:space="preserve"><value>Planning</value></data>

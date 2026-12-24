@@ -48,7 +48,7 @@ internal sealed class OfficeGame : Game
             var scale = form.DeviceDpi / 96f;
             Window.AllowUserResizing = true;
             _menu = new MainMenu(form, openSettings: () => SettingsWindow.OpenFromOffice(_topMost), exit: Exit);
-            Resize((int)(Scene.Width * scale), (int)(Scene.Height * scale) + _menu.Height);
+            Resize((int)(Scene.InitialWidth * scale), (int)(Scene.InitialHeight * scale) + _menu.Height);
         }
 
         if (_screenSaver || _topMost)
