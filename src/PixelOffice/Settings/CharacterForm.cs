@@ -21,7 +21,7 @@ internal sealed class CharacterForm : Form
             Texts.CharacterBearded, Texts.CharacterSkeleton, Texts.CharacterTinFoilHat,
             Texts.CharacterWildHair, Texts.CharacterRedhead, Texts.CharacterNecktie,
             Texts.CharacterPinkGamer, Texts.CharacterHawaiianShirt, Texts.CharacterHoodie,
-            Texts.CharacterSanta, Texts.CharacterMetalhead,
+            Texts.CharacterSanta, Texts.CharacterMetalhead, Texts.CharacterCommando,
         ];
         var size = PortraitSize * dpi / 96;
         _options = [.. names.Select((name, character) => new RadioButton

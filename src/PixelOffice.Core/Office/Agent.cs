@@ -22,7 +22,7 @@ public sealed record Agent(
     AgentState State,
     DateTimeOffset StartedAt)
 {
-    public const int CharacterCount = 11;
+    public const int CharacterCount = 12;
     public const int VariantCount = 3;
 
     /// <summary>Tipo do subagente, como <c>dotnet-developer</c>; vazio se não informado.</summary>

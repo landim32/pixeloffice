@@ -89,7 +89,7 @@ internal sealed class Metalhead(Look look) : Character(look)
         state != AgentState.Error ? 0 : (frame % FramesPerStrike) switch { 3 => 1, 4 => -1, _ => 0 };
 
     /// <summary>As faíscas e as notas acompanham a pose; não há susto nem ronco.</summary>
-    public override void DrawEffect(Canvas canvas, int x, int desk, AgentState state, int frame)
+    public override void DrawEffect(Canvas canvas, int x, int desk, AgentState state, int frame, int poseFrame)
     {
     }
 

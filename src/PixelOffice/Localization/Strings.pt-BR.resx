@@ -62,4 +62,5 @@
   <data name="CharacterHoodie" xml:space="preserve"><value>Moletom</value></data>
   <data name="CharacterSanta" xml:space="preserve"><value>Papai Noel</value></data>
   <data name="CharacterMetalhead" xml:space="preserve"><value>Metaleiro</value></data>
+  <data name="CharacterCommando" xml:space="preserve"><value>Combatente</value></data>
 </root>
