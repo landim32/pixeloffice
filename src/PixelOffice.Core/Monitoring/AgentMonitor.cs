@@ -69,6 +69,11 @@ public sealed class AgentMonitor(
         foreach (var session in _sessions)
         {
             var transcript = FindTranscript(session.SessionId);
+            if (transcript is null && IsUnused(session))
+            {
+                continue;
+            }
+
             var tail = transcript is null ? null : ReadTail(transcript, tails);
             agents.Add(new Agent(
                 session.Key, session.Project, session.Name, false, StateOf(session, tail), session.StartedAt));
@@ -135,6 +140,11 @@ public sealed class AgentMonitor(
             ? AgentState.Sleeping
             : AgentState.Idle,
     };
+
+    // O transcript nasce com a primeira mensagem. A extensão do VS Code, por exemplo, abre sessões que podem
+    // nunca ser usadas. Sem um UUID, não há como saber se a conversa existe.
+    private static bool IsUnused(ClaudeSession session) =>
+        session.Activity == SessionActivity.Idle && Guid.TryParseExact(session.SessionId, "D", out _);
 
     private string? FindTranscript(string? sessionId)
     {

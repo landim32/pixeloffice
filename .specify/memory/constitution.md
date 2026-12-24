@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Versão: 1.5.0 → 1.6.0 (MINOR: Papai Noel e animações próprias de personagem)
+- Versão: 1.6.0 → 1.7.0 (MINOR: sessão sem nenhuma mensagem não aparece)
 - Princípios modificados: nenhum
-- Seções modificadas: Visão do Produto; Agente → personagem; Regras de arte
+- Seções modificadas: Agente → personagem
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
 - Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: ✅ specs/012-santa-character/
+- Specs: nenhuma (correção pontual)
 - TODOs: nenhum
 -->
 
@@ -116,7 +116,9 @@ a do Papai Noel, o décimo, está em `docs/design/`. O estilo é o pixel art min
 - Instâncias visíveis com o mesmo personagem usam visuais diferentes, enquanto houver algum livre, e
   mantêm o visual enquanto estiverem visíveis.
 - Ferramenta desconhecida, inclusive de MCP, usa a pose genérica de trabalho.
-- Todos os agentes aparecem. O escritório tem o mesmo número de fileiras e colunas, no mínimo 3, cresce
+- Todos os agentes aparecem a partir da primeira mensagem; uma sessão ociosa que ainda não tem conversa
+  **NÃO** aparece.
+- O escritório tem o mesmo número de fileiras e colunas, no mínimo 3, cresce
   quando falta lugar e só encolhe depois de 30 segundos com lugares sobrando.
 - Quando o tamanho muda, cada agente mantém fileira, coluna e visual, exceto se o lugar deixar de existir.
 - O gato dorme quando está tudo calmo e acorda quando algum agente aguarda o usuário.
@@ -272,4 +274,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.6.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
+**Version**: 1.7.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
