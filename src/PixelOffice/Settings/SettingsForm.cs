@@ -1,0 +1,270 @@
+using System.Diagnostics;
+using System.Drawing;
+using System.Globalization;
+using System.Windows.Forms;
+using PixelOffice.Core.Office;
+using PixelOffice.Core.Storage;
+using PixelOffice.Localization;
+
+namespace PixelOffice.Settings;
+
+/// <summary>Tela de configurações: idioma e agentes registrados.</summary>
+internal sealed class SettingsForm : Form
+{
+    private const int PortraitSize = 48;
+
+    private readonly AgentHistory _history = new(DataFolder.Default, TimeProvider.System);
+    private readonly Preferences _preferences = new(DataFolder.Default);
+    private readonly System.Windows.Forms.Timer _refresh = new() { Interval = 1000 };
+    private readonly ImageList _portraits = new() { ColorDepth = ColorDepth.Depth32Bit };
+    private readonly Label _languageLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left };
+    private readonly ComboBox _language = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
+    private readonly Label _agentsLabel = new() { AutoSize = true, Margin = new Padding(3, 12, 3, 3) };
+    private readonly Label _empty = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
+    private readonly Button _delete = CreateButton();
+    private readonly Button _office = CreateButton();
+    private readonly Button _close = CreateButton();
+    private readonly ListView _agents = new()
+    {
+        Dock = DockStyle.Fill,
+        View = View.Details,
+        FullRowSelect = true,
+        MultiSelect = false,
+        HideSelection = false,
+        ShowItemToolTips = true,
+        HeaderStyle = ColumnHeaderStyle.Nonclickable,
+    };
+
+    private IReadOnlyList<AgentRecord> _records = [];
+
+    public SettingsForm(bool offerOffice)
+    {
+        SuspendLayout();
+        AutoScaleDimensions = new SizeF(96, 96);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        ClientSize = new Size(620, 460);
+        MinimumSize = new Size(480, 340);
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ShowIcon = false;
+        StartPosition = FormStartPosition.CenterParent;
+        CancelButton = _close;
+        _office.Visible = offerOffice;
+        _agents.Columns.AddRange([new() { Width = 300 }, new() { Width = 130 }, new() { Width = 150 }]);
+        _agents.SmallImageList = _portraits;
+        Controls.Add(CreateLayout());
+        ResumeLayout(performLayout: true);
+
+        _language.Items.AddRange([.. Texts.Languages.Select(language => new LanguageItem(language))]);
+        _language.SelectedIndex = Texts.Languages.ToList().IndexOf(Texts.Language);
+        _language.SelectionChangeCommitted += (_, _) => ChangeLanguage();
+        _agents.SelectedIndexChanged += (_, _) => _delete.Enabled = _agents.SelectedItems.Count > 0;
+        _agents.ClientSizeChanged += (_, _) => FillWidth();
+        _agents.KeyDown += (_, key) =>
+        {
+            if (key.KeyCode == Keys.Delete)
+            {
+                DeleteSelected();
+            }
+        };
+        _delete.Click += (_, _) => DeleteSelected();
+        _office.Click += (_, _) => OpenOffice();
+        _close.Click += (_, _) => Close();
+        _refresh.Tick += (_, _) => ShowAgents(force: false);
+
+        ShowTexts();
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        var size = PortraitSize * DeviceDpi / 96;
+        _portraits.ImageSize = new Size(size, size);
+        for (var character = 0; character < Agent.CharacterCount; character++)
+        {
+            _portraits.Images.Add(Portrait.Create(character, size));
+        }
+
+        ShowAgents(force: true);
+        _refresh.Start();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _refresh.Dispose();
+            _portraits.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private static Button CreateButton() => new()
+    {
+        AutoSize = true,
+        AutoSizeMode = AutoSizeMode.GrowAndShrink,
+        MinimumSize = new Size(88, 28),
+        Padding = new Padding(6, 0, 6, 0),
+    };
+
+    private static string NameOf(AgentRecord agent) =>
+        agent.Name.Length > 0 ? agent.Name : agent.IsSubagent ? Texts.GenericAgent : Texts.NoProject;
+
+    private TableLayoutPanel CreateLayout()
+    {
+        var language = new FlowLayoutPanel { AutoSize = true, Margin = Padding.Empty, WrapContents = false };
+        language.Controls.AddRange([_languageLabel, _language]);
+
+        var agents = new Panel { Dock = DockStyle.Fill };
+        agents.Controls.AddRange([_agents, _empty]);
+
+        var buttons = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 4, Margin = Padding.Empty };
+        buttons.ColumnStyles.Add(new ColumnStyle());
+        buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        buttons.Controls.Add(_delete, 0, 0);
+        buttons.Controls.Add(_office, 2, 0);
+        buttons.Controls.Add(_close, 3, 0);
+
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(12) };
+        layout.RowStyles.Add(new RowStyle());
+        layout.RowStyles.Add(new RowStyle());
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle());
+        layout.Controls.Add(language, 0, 0);
+        layout.Controls.Add(_agentsLabel, 0, 1);
+        layout.Controls.Add(agents, 0, 2);
+        layout.Controls.Add(buttons, 0, 3);
+        return layout;
+    }
+
+    /// <summary>A coluna do nome ocupa o espaço que sobra, sem barra de rolagem horizontal.</summary>
+    private void FillWidth()
+    {
+        var width = _agents.ClientSize.Width - _agents.Columns[1].Width - _agents.Columns[2].Width;
+        if (width > 0 && width != _agents.Columns[0].Width)
+        {
+            _agents.Columns[0].Width = width;
+        }
+    }
+
+    private void ShowTexts()
+    {
+        Text = Texts.SettingsTitle;
+        _languageLabel.Text = Texts.LanguageLabel;
+        _agentsLabel.Text = Texts.Agents;
+        _agents.AccessibleName = Texts.Agents.Replace("&", "");
+        _agents.Columns[0].Text = Texts.ColumnAgent;
+        _agents.Columns[1].Text = Texts.ColumnKind;
+        _agents.Columns[2].Text = Texts.ColumnLastRun;
+        _empty.Text = Texts.NoAgents;
+        _delete.Text = Texts.Delete;
+        _office.Text = Texts.OpenWindow;
+        _close.Text = Texts.Close;
+    }
+
+    private void ShowAgents(bool force)
+    {
+        var records = _history.List();
+        if (!force && records.SequenceEqual(_records))
+        {
+            return;
+        }
+
+        var selected = Selected;
+        _records = records;
+        _agents.BeginUpdate();
+        _agents.Items.Clear();
+        foreach (var record in records)
+        {
+            var name = NameOf(record);
+            _agents.Items.Add(new ListViewItem(
+                [
+                    name,
+                    record.IsSubagent ? Texts.KindSubagent : Texts.KindSession,
+                    record.LastRun.ToLocalTime().ToString("g", Texts.Language),
+                ],
+                record.Character)
+            {
+                Tag = record,
+                ToolTipText = name,
+                Selected = selected is not null
+                    && (record.Name, record.IsSubagent) == (selected.Name, selected.IsSubagent),
+            });
+        }
+
+        _agents.EndUpdate();
+        _agents.Visible = records.Count > 0;
+        _delete.Enabled = Selected is not null;
+    }
+
+    private AgentRecord? Selected =>
+        _agents.SelectedItems.Count > 0 ? (AgentRecord)_agents.SelectedItems[0].Tag! : null;
+
+    private void ChangeLanguage()
+    {
+        var language = ((LanguageItem)_language.SelectedItem!).Culture;
+        var saved = _preferences.TrySaveLanguage(language.Name);
+        Texts.Use(language.Name);
+        ShowTexts();
+        ShowAgents(force: true);
+        if (!saved)
+        {
+            ShowSaveError();
+        }
+    }
+
+    private void DeleteSelected()
+    {
+        if (Selected is not { } agent)
+        {
+            return;
+        }
+
+        var delete = new TaskDialogButton(Texts.ConfirmDelete);
+        var cancel = new TaskDialogButton(Texts.Cancel);
+        var answer = TaskDialog.ShowDialog(this, new TaskDialogPage
+        {
+            Caption = Text,
+            Heading = Texts.DeleteQuestion(NameOf(agent)),
+            Text = Texts.DeleteExplanation,
+            Buttons = { delete, cancel },
+            DefaultButton = cancel,
+            AllowCancel = true,
+        });
+        if (answer != delete)
+        {
+            return;
+        }
+
+        if (!_history.TryDelete(agent))
+        {
+            ShowSaveError();
+        }
+
+        ShowAgents(force: false);
+    }
+
+    private void ShowSaveError() => TaskDialog.ShowDialog(this, new TaskDialogPage
+    {
+        Caption = Text,
+        Icon = TaskDialogIcon.Error,
+        Text = Texts.SaveFailed(DataFolder.Default),
+        Buttons = { new TaskDialogButton(Texts.Close) },
+        AllowCancel = true,
+    });
+
+    private void OpenOffice()
+    {
+        // Processo próprio, para liberar a tela de proteção de tela do Windows.
+        Process.Start(new ProcessStartInfo(Environment.ProcessPath!, ["/w"]))?.Dispose();
+        Close();
+    }
+
+    /// <summary>Idioma com o nome escrito nele mesmo.</summary>
+    private sealed record LanguageItem(CultureInfo Culture)
+    {
+        public override string ToString() =>
+            Culture.TextInfo.ToUpper(Culture.NativeName[0]) + Culture.NativeName[1..];
+    }
+}

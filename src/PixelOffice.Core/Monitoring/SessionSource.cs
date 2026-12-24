@@ -104,7 +104,7 @@ public static class SessionSource
         return new ClaudeSession(
             $"{identity}#{pid}",
             sessionId,
-            project.Length > 0 ? project : "sem projeto",
+            project,
             item.Text("name") ?? "",
             ParseActivity(item),
             startedAt);

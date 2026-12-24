@@ -1,13 +1,14 @@
 <!--
 Sync Impact Report
-- Versão: 1.2.0 → 1.3.0 (MINOR: regras de arte do padrão minimalista, sem remover princípios)
-- Princípios modificados: nenhum
-- Seções modificadas: Visão do Produto (referência visual); Etapas da arte; Regras de arte; Agente →
-  personagem (escolha do personagem)
+- Versão: 1.3.0 → 1.4.0 (MINOR: dados próprios, idiomas e personagem por agente, sem remover princípios)
+- Princípios modificados: II (dados que o programa pode gravar); V (`/c` abre as configurações; menu só em
+  `/w`)
+- Seções modificadas: Agente → personagem; Regras de arte; Stack Tecnológica; Estrutura do Repositório;
+  Convenções de Código (idiomas da interface)
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
 - Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: ✅ specs/005-minimal-pixel-characters/
+- Specs: ✅ specs/006-settings-agent-history/
 - TODOs: nenhum
 -->
 
@@ -43,6 +44,9 @@ A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffic
 - Prompts, respostas, comandos, trechos de código e conteúdo de arquivos **NUNCA** são exibidos,
   gravados em disco ou registrados em log.
 - O leitor de transcripts extrai somente os campos necessários ao estado do agente e descarta o resto.
+- O programa grava **apenas** em `%APPDATA%\PixelOffice`: as preferências e o histórico de agentes, com
+  tipo do subagente ou nome do projeto, categoria, personagem e datas. Nada mais sobre as sessões.
+- O usuário pode excluir qualquer agente do histórico.
 - Nenhum dado sai da máquina: sem telemetria e sem chamadas de rede.
 
 ### III. Um único processo local
@@ -72,12 +76,13 @@ A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffic
 | Argumento | Comportamento |
 |---|---|
 | `/s` | Exibe em tela cheia |
-| `/c` ou nenhum | Abre as configurações (ou informa que não há opções) |
+| `/c` ou nenhum | Abre as configurações |
 | `/p <hwnd>` | Miniatura na janela indicada, ou encerra imediatamente se não houver suporte |
 | `/w` | Modo janela, próprio do PixelOffice, para desenvolvimento e uso em segundo monitor |
 
 - Em `/s`, tecla, clique ou movimento do mouse acima de uma pequena tolerância encerra o programa.
   O modo `/w` **não** encerra com esses eventos.
+- Só o modo `/w` tem menu, que não cobre a cena.
 - Em `/s`, a cena aparece no monitor principal e os demais ficam pretos.
 - Erro não tratado **NUNCA** deixa a tela presa: o programa encerra.
 - Leitura de arquivos e execução da CLI **NÃO** acontecem na thread de renderização.
@@ -106,7 +111,11 @@ A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffic
 | Parado há muito tempo | Dorme, com "Zzz" |
 | Sem agente | Cadeira vazia e monitor apagado |
 
-- Um agente mantém o mesmo personagem enquanto estiver visível, sem repetição entre os visíveis.
+- O personagem pertence ao agente: subagentes são identificados pelo tipo, em qualquer projeto, e
+  sessões principais, pelo projeto. O personagem é sorteado na primeira execução e guardado no
+  histórico até o usuário excluir o agente.
+- Instâncias visíveis com o mesmo personagem usam visuais diferentes, enquanto houver algum livre, e
+  mantêm o visual enquanto estiverem visíveis.
 - Ferramenta desconhecida, inclusive de MCP, usa a pose genérica de trabalho.
 - Com mais de 9 agentes, a prioridade é: sessões que aguardam o usuário, demais sessões principais e
   subagentes. Um contador mostra os que ficaram de fora.
@@ -126,6 +135,7 @@ A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffic
   textos e etiquetas usam a resolução da tela.
 - Cada personagem é uma classe em `Art/Characters/`, com aparência e passatempo; as poses ficam na
   classe base. Personagens **NÃO** dependem do lugar que ocupam e aparecem sem pernas.
+- Cada personagem tem três visuais, que mudam só as cores de pele, cabelo e roupa.
 - Agentes **NÃO** compram nem geram imagens sem pedido explícito.
 - Renderizar com `SamplerState.PointClamp`, preservando a proporção da cena, com faixas pretas se
   necessário. **NUNCA** esticar nem suavizar os sprites.
@@ -139,6 +149,7 @@ A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffic
 | .NET / C# | 10 (LTS), `net10.0-windows` no app | Plataforma |
 | MonoGame (`MonoGame.Framework.WindowsDX`) | 3.8.x estável | Janela, laço do jogo, sprites |
 | `System.Text.Json` | incluído no .NET | Leitura de JSON e JSONL |
+| WinForms e `.resx` | incluídos no .NET | Menu, configurações e idiomas |
 | xUnit | versão estável atual | Testes |
 | GitHub Actions + GitVersion | — | Build, versão e release |
 
@@ -158,9 +169,12 @@ O projeto tem um único componente, um app desktop Windows, que fica na **raiz**
 ├── src/
 │   ├── PixelOffice.Core/     # sem dependência de MonoGame ou de interface
 │   │   ├── Monitoring/       # CLI e transcripts → eventos
-│   │   └── Office/           # estado dos agentes e ocupação dos personagens
+│   │   ├── Office/           # estado dos agentes e ocupação dos lugares
+│   │   └── Storage/          # histórico de agentes e preferências
 │   └── PixelOffice/          # executável: argumentos, janela, cena e animação
-│       └── Art/              # arte desenhada por código
+│       ├── Art/              # arte desenhada por código
+│       ├── Localization/     # textos da interface
+│       └── Settings/         # tela de configurações
 ├── tests/
 │   └── PixelOffice.Tests/    # testes, com transcripts fictícios em Fixtures/
 ├── docs/                     # documentação e arte conceitual
@@ -180,7 +194,9 @@ O projeto tem um único componente, um app desktop Windows, que fica na **raiz**
 | Constantes | PascalCase | `MaxVisibleAgents` |
 
 - `Nullable` habilitado e avisos tratados como erros.
-- Identificadores em inglês. Textos da interface e documentação em pt-BR.
+- Identificadores em inglês. Documentação em pt-BR.
+- Textos da interface em inglês e pt-BR, em `Localization/*.resx`. **NÃO** escrever textos fixos no
+  código.
 - Tempo é injetado com `TimeProvider` nas regras que dependem dele.
 
 ## Testes
@@ -254,4 +270,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23
+**Version**: 1.4.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23

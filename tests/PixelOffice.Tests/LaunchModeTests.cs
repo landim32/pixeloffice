@@ -26,4 +26,12 @@ public class LaunchModeTests
 
     [Fact]
     public void No_arguments_opens_settings() => Assert.Equal(LaunchMode.Settings, LaunchArguments.Parse([]));
+
+    [Theory]
+    [InlineData(0, "/c")]
+    [InlineData(0)]
+    [InlineData(0, "/c:abc")]
+    [InlineData(1234, "/C:1234")]
+    public void Reads_the_window_that_asked_for_the_settings(int expected, params string[] args) =>
+        Assert.Equal((nint)expected, LaunchArguments.OwnerWindow(args));
 }

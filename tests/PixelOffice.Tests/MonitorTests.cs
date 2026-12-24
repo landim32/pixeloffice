@@ -1,5 +1,6 @@
 using PixelOffice.Core.Monitoring;
 using PixelOffice.Core.Office;
+using PixelOffice.Core.Storage;
 
 namespace PixelOffice.Tests;
 
@@ -14,7 +15,10 @@ public sealed class MonitorTests : IDisposable
     public MonitorTests()
     {
         _monitor = new AgentMonitor(
-            _root.FullName, _ => Task.FromResult<IReadOnlyList<ClaudeSession>?>(null), _time);
+            _root.FullName,
+            _ => Task.FromResult<IReadOnlyList<ClaudeSession>?>(null),
+            new AgentHistory(Path.Combine(_root.FullName, "PixelOffice"), _time),
+            _time);
     }
 
     public void Dispose()
@@ -68,13 +72,18 @@ public sealed class MonitorTests : IDisposable
     public void Subagent_appears_while_active()
     {
         WriteTranscript(Lines.Tool("Agent"));
-        var path = WriteSubagent("um", Lines.Tool("Grep"), """{"finished":false}""");
+        var path = WriteSubagent("um", Lines.Tool("Grep"), """{"finished":false,"agentType":"analyst"}""");
         var nested = WriteSubagent(Path.Combine("workflows", "wf", "dois"), Lines.Tool("Edit"), "inválido");
 
+        // Sem um arquivo de dados válido, o subagente só é aceito, como genérico, após alguns segundos.
+        Assert.DoesNotContain(Show(Session("busy")), agent => agent.Key == nested);
+        _time.Now += TimeSpan.FromSeconds(10);
         var agents = Show(Session("busy"));
         Assert.Equal(3, agents.Length);
         Assert.Equal(AgentState.Reading, agents.Single(agent => agent.Key == path).State);
+        Assert.Equal("analyst", agents.Single(agent => agent.Key == path).Name);
         Assert.Equal("Sessão", agents.Single(agent => agent.Key == nested).SessionName);
+        Assert.Equal("", agents.Single(agent => agent.Key == nested).Name);
 
         File.AppendAllText(path, Lines.Text("end_turn"));
         File.WriteAllText(Path.ChangeExtension(nested, ".meta.json"), """{"finished":true}""");

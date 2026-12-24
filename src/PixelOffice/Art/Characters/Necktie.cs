@@ -3,8 +3,15 @@ using Microsoft.Xna.Framework;
 namespace PixelOffice.Art.Characters;
 
 /// <summary>De óculos, camisa social e gravata.</summary>
-internal sealed class Necktie() : Character(skin: 0xf4b688, hair: 0x74452a, shirt: 0xb4a4e2, ('K', 0x1c1426), ('W', 0xb4e0ff))
+internal sealed class Necktie(Look look) : Character(look)
 {
+    public static Look[] Looks { get; } =
+    [
+        new(0xf4b688, 0x74452a, 0xb4a4e2, ('K', 0x1c1426), ('W', 0xb4e0ff)),
+        new(0x9a5e3a, 0x4a4056, 0x86c4a4, ('K', 0x1c1426), ('W', 0xb4e0ff), ('L', 0xc6885a)),
+        new(0xfad0b0, 0xb4552c, 0xe8c88a, ('K', 0x1c1426), ('W', 0xb4e0ff)),
+    ];
+
     protected override string[] Head { get; } =
     [
         "......HHHHHH..",

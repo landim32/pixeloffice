@@ -7,53 +7,33 @@ namespace PixelOffice.Art.Characters;
 /// Um funcionário do escritório. A classe base faz as poses; cada personagem define a aparência e o
 /// que faz quando está ocioso. Nenhum deles conhece o lugar que ocupa.
 /// </summary>
-internal abstract class Character
+internal abstract class Character(Look look)
 {
-    private static readonly Color Ink = Canvas.Hex(0x1c1426);
     private static readonly Color MouthInside = Canvas.Hex(0x5a1420);
 
-    private readonly Dictionary<char, Color> _palette;
-    private readonly Color _shade;
+    private readonly Dictionary<char, Color> _palette = look.Palette;
+    private readonly Color _shade = Canvas.Scale(look.Shirt, 0.72);
 
-    protected Character(int skin, int hair, int shirt, params ReadOnlySpan<(char Key, int Color)> extras)
-    {
-        Skin = Canvas.Hex(skin);
-        Shirt = Canvas.Hex(shirt);
-        LitSkin = new Color(
-            (int)((Skin.R * 0.55) + (255 * 0.45)),
-            (int)((Skin.G * 0.55) + (240 * 0.45)),
-            (int)((Skin.B * 0.55) + (250 * 0.45)));
-        var hairColor = Canvas.Hex(hair);
-        _shade = Canvas.Scale(Shirt, 0.72);
-        _palette = new Dictionary<char, Color>
-        {
-            ['S'] = Skin,
-            ['L'] = LitSkin,
-            ['D'] = Canvas.Scale(Skin, 0.72),
-            ['H'] = hairColor,
-            ['h'] = Canvas.Scale(hairColor, 0.7),
-            ['i'] = Canvas.Scale(hairColor, 1.3),
-            ['E'] = Ink,
-            ['m'] = Canvas.Hex(0x8a3c40),
-        };
-        foreach (var (key, color) in extras)
-        {
-            _palette[key] = Canvas.Hex(color);
-        }
-    }
-
-    /// <summary>Todos os personagens, na ordem usada por <see cref="Agent.Character"/>.</summary>
-    public static IReadOnlyList<Character> All { get; } =
+    /// <summary>
+    /// Os visuais de cada personagem, na ordem usada por <see cref="Agent.Character"/> e
+    /// <see cref="Agent.Variant"/>.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<Character>> All { get; } =
     [
-        new Bearded(), new Skeleton(), new TinFoilHat(), new WildHair(), new Redhead(), new Necktie(),
-        new PinkGamer(), new HawaiianShirt(), new Hoodie(),
+        Create(Bearded.Looks, look => new Bearded(look)),
+        Create(Skeleton.Looks, look => new Skeleton(look)),
+        Create(TinFoilHat.Looks, look => new TinFoilHat(look)),
+        Create(WildHair.Looks, look => new WildHair(look)),
+        Create(Redhead.Looks, look => new Redhead(look)),
+        Create(Necktie.Looks, look => new Necktie(look)),
+        Create(PinkGamer.Looks, look => new PinkGamer(look)),
+        Create(HawaiianShirt.Looks, look => new HawaiianShirt(look)),
+        Create(Hoodie.Looks, look => new Hoodie(look)),
     ];
 
-    protected Color Skin { get; }
+    protected Color Skin => look.Skin;
 
-    protected Color LitSkin { get; }
-
-    protected Color Shirt { get; }
+    protected Color Shirt => look.Shirt;
 
     /// <summary>
     /// Cabeça, um caractere por pixel: S pele, L pele iluminada, D sombra, H/h/i cabelo, E olho,
@@ -214,7 +194,7 @@ internal abstract class Character
         {
             var (x, y) = points[^1];
             canvas.Rect(x, y, 2, 2, Skin);
-            canvas.Set(x + 1, y, LitSkin);
+            canvas.Set(x + 1, y, _palette['L']);
         }
     }
 
@@ -248,9 +228,11 @@ internal abstract class Character
                 }
                 else
                 {
-                    canvas.Rect(x + column - 1, top + row, Eyelid == 'W' ? 3 : 2, 1, Ink);
+                    canvas.Rect(x + column - 1, top + row, Eyelid == 'W' ? 3 : 2, 1, _palette['E']);
                 }
             }
         }
     }
+
+    private static Character[] Create(Look[] looks, Func<Look, Character> create) => [.. looks.Select(create)];
 }

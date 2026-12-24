@@ -7,7 +7,7 @@ Requer Windows 11 (x64) e o Claude Code instalado. Não é preciso instalar o .N
 Extraia todos os arquivos para uma pasta definitiva antes de usar.
 
 JANELA
-  Abra o PixelOffice.exe e responda "Sim".
+  Abra o PixelOffice.exe e clique em "Abrir escritório em janela".
   Para abrir direto, crie um atalho para o PixelOffice.exe e acrescente /w ao final do campo "Destino".
   Para manter a janela sempre à frente das outras, use /w /top.
 
@@ -15,9 +15,14 @@ PROTEÇÃO DE TELA
   Clique com o botão direito no PixelOffice.scr e escolha "Instalar".
   Mantenha o arquivo no mesmo lugar depois disso.
 
+CONFIGURAÇÕES
+  Na janela, use o menu Configurações. Na proteção de tela, use o botão Configurações do Windows.
+  Escolha o idioma (português ou inglês) e exclua agentes para que recebam outro personagem.
+
 AVISO DO WINDOWS
   O programa não tem assinatura digital, e o Windows pode exibir um aviso do SmartScreen na primeira vez.
 
 PRIVACIDADE
   O nome do projeto e o nome de cada sessão ficam visíveis na tela, inclusive na proteção de tela.
-  O PixelOffice só lê dados locais: não controla os agentes e não acessa a internet.
+  O PixelOffice não controla os agentes e não acessa a internet.
+  Ele guarda em %APPDATA%\PixelOffice o idioma escolhido e a lista de agentes: nome, personagem e datas.

@@ -3,8 +3,17 @@ using Microsoft.Xna.Framework;
 namespace PixelOffice.Art.Characters;
 
 /// <summary>De óculos escuros, bigode e camisa havaiana.</summary>
-internal sealed class HawaiianShirt() : Character(skin: 0xeaa470, hair: 0x8a4e24, shirt: 0xda3430, ('K', 0x1c1426), ('W', 0x6aa0e0), ('M', 0x583018))
+internal sealed class HawaiianShirt(Look look) : Character(look)
 {
+    public static Look[] Looks { get; } =
+    [
+        new(0xeaa470, 0x8a4e24, 0xda3430, ('K', 0x1c1426), ('W', 0x6aa0e0), ('M', 0x583018)),
+        new(
+            0xa0643c, 0x4e4256, 0x2a7f8c,
+            ('K', 0x1c1426), ('W', 0x6aa0e0), ('M', 0x33283a), ('L', 0xc98c5e)),
+        new(0xf6c8a2, 0xd0a050, 0x7a3a94, ('K', 0x1c1426), ('W', 0x6aa0e0), ('M', 0x8a6428)),
+    ];
+
     protected override string[] Head { get; } =
     [
         "...HHHHHHH....",

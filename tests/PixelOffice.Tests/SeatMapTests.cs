@@ -47,41 +47,24 @@ public class SeatMapTests
     }
 
     [Fact]
-    public void Visible_agents_never_share_a_character()
+    public void Instances_with_the_same_character_use_every_variant_before_repeating()
     {
-        var office = Assign([.. Enumerable.Range(1, 12).Select(Session)]);
+        var office = Assign([.. Enumerable.Range(1, 5).Select(Session), Session(6) with { Character = 1 }]);
 
-        Assert.Equal(Enumerable.Range(0, SeatMap.MaxVisibleAgents), office.Seats.Select(agent => agent!.Character).Order());
+        Assert.Equal([0, 1, 2, 0, 1, 0], office.Seats.OfType<Agent>().Select(agent => agent.Variant));
     }
 
     [Fact]
-    public void Agent_keeps_character_when_its_state_and_the_others_change()
+    public void Instance_keeps_its_variant_and_a_newcomer_takes_the_free_one()
     {
-        var before = Assign([.. Enumerable.Range(1, 9).Select(Session)]);
+        Assign(Session(1), Session(2), Session(3));
 
-        var after = Assign([.. Enumerable.Range(5, 9).Select(id => Session(id) with { State = AgentState.Error })]);
-
-        foreach (var agent in after.Seats.Where(agent => int.Parse(agent!.Key) <= 9))
-        {
-            Assert.Equal(before.Seats.Single(old => old!.Key == agent!.Key)!.Character, agent!.Character);
-        }
-
-        Assert.Equal(9, after.Seats.Select(agent => agent!.Character).Distinct().Count());
+        Assert.Equal([1, 2], VariantsOf(Assign(Session(2), Session(3)), "2", "3"));
+        Assert.Equal([1, 2, 0], VariantsOf(Assign(Session(2), Session(3), Session(4)), "2", "3", "4"));
     }
 
-    [Fact]
-    public void Session_gets_the_same_character_after_a_restart_regardless_of_seat()
-    {
-        // O valor fixo garante que a escolha não muda de uma execução para outra.
-        var first = Assign(Session(7)).Seats[0]!.Character;
-        Assert.Equal(6, first);
-
-        var restarted = new SeatMap();
-        restarted.Assign([Session(1)], DataStatus.Ready);
-        var office = restarted.Assign([Session(1), Session(7)], DataStatus.Ready);
-
-        Assert.Equal(first, office.Seats[1]!.Character);
-    }
+    private static IEnumerable<int> VariantsOf(OfficeSnapshot office, params string[] keys) =>
+        keys.Select(key => office.Seats.Single(agent => agent?.Key == key)!.Variant);
 
     private static Agent Session(int id) => new(
         id.ToString(), "projeto", "sessão", false, AgentState.Working, DateTimeOffset.UnixEpoch.AddMinutes(id));

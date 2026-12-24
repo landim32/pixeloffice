@@ -3,8 +3,21 @@ using Microsoft.Xna.Framework;
 namespace PixelOffice.Art.Characters;
 
 /// <summary>Gamer de cabelo rosa, com fones de gatinho.</summary>
-internal sealed class PinkGamer() : Character(skin: 0xfcccaa, hair: 0xec42a6, shirt: 0x342a3e, ('K', 0x1c1426), ('W', 0xb4e0ff), ('P', 0xffb2d6), ('p', 0xfae6f0))
+internal sealed class PinkGamer(Look look) : Character(look)
 {
+    public static Look[] Looks { get; } =
+    [
+        new(
+            0xfcccaa, 0xec42a6, 0x342a3e,
+            ('K', 0x1c1426), ('W', 0xb4e0ff), ('P', 0xffb2d6), ('p', 0xfae6f0)),
+        new(
+            0xb87848, 0x3cb8d8, 0x5c3264,
+            ('K', 0x1c1426), ('W', 0xb4e0ff), ('P', 0xffb2d6), ('p', 0xfae6f0), ('L', 0xdca070)),
+        new(
+            0x945a38, 0x9a5ce8, 0x2c5848,
+            ('K', 0x1c1426), ('W', 0xb4e0ff), ('P', 0xffb2d6), ('p', 0xfae6f0), ('L', 0xc08458)),
+    ];
+
     protected override string[] Head { get; } =
     [
         "..P.....P.....",

@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using PixelOffice.Art;
 using PixelOffice.Core.Office;
+using PixelOffice.Localization;
 
 namespace PixelOffice;
 
@@ -90,8 +91,8 @@ internal sealed class Scene : IDisposable
         DrawIcon(x + 3, y + 3, agent.State, color);
         Text(AgentLook.NameOf(agent.State), x + 13, y, 98, 9, color);
 
-        var project = agent.IsSubagent ? $"{agent.Project} · subagente" : agent.Project;
-        Text(project, left + 13, desk + 11, 164, 10, Color.White);
+        var project = agent.Project.Length > 0 ? agent.Project : Texts.NoProject;
+        Text(agent.IsSubagent ? Texts.SubagentOf(project) : project, left + 13, desk + 11, 164, 10, Color.White);
         Text(agent.SessionName, left + 13, desk + 23, 164, 9, Muted);
     }
 
@@ -99,9 +100,9 @@ internal sealed class Scene : IDisposable
     {
         var message = office.Status switch
         {
-            DataStatus.Loading => "Procurando agentes" + new string('.', 1 + ((int)(seconds * 2) % 3)),
-            DataStatus.Unavailable => "Sem dados do Claude Code",
-            _ => office.Overflow > 0 ? $"+{office.Overflow} fora da cena" : "",
+            DataStatus.Loading => Texts.Searching + new string('.', 1 + ((int)(seconds * 2) % 3)),
+            DataStatus.Unavailable => Texts.NoData,
+            _ => office.Overflow > 0 ? Texts.Overflow(office.Overflow) : "",
         };
         if (message.Length == 0)
         {

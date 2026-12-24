@@ -15,8 +15,27 @@ public class OfficePainterTests
     ];
 
     [Fact]
-    public void There_is_one_character_for_each_seat() =>
-        Assert.Equal(SeatMap.MaxVisibleAgents, Character.All.Count);
+    public void Every_character_has_all_the_variants()
+    {
+        Assert.Equal(Agent.CharacterCount, Character.All.Count);
+        Assert.All(Character.All, looks => Assert.Equal(Agent.VariantCount, looks.Count));
+    }
+
+    [Fact]
+    public void Variants_change_colors_but_not_the_shape()
+    {
+        for (var character = 0; character < Agent.CharacterCount; character++)
+        {
+            foreach (var pose in Poses)
+            {
+                var variants = Enumerable.Range(0, Agent.VariantCount)
+                    .Select(variant => DrawAlone(character, pose, 0, 0, variant))
+                    .ToArray();
+                Assert.Equal(Agent.VariantCount, variants.Select(Text).Distinct().Count());
+                Assert.Single(variants.Select(drawing => string.Concat(drawing.Select(color => color.A > 0 ? '#' : '.'))).Distinct());
+            }
+        }
+    }
 
     [Fact]
     public void Every_character_looks_different_in_every_pose()
@@ -78,12 +97,12 @@ public class OfficePainterTests
     }
 
     /// <summary>Desenha só o personagem, em uma imagem vazia, e recorta a área ao redor dele.</summary>
-    private static Color[] DrawAlone(int character, AgentState state, int x, int desk)
+    private static Color[] DrawAlone(int character, AgentState state, int x, int desk, int variant = 0)
     {
         const int Margin = 30;
         var (width, height) = (OfficePainter.Width + (2 * Margin), OfficePainter.Height + (2 * Margin));
         var canvas = new Canvas(width, height);
-        Character.All[character].Draw(canvas, x + Margin, desk + Margin, state, 1);
+        Character.All[character][variant].Draw(canvas, x + Margin, desk + Margin, state, 1);
         Assert.All(canvas.Pixels.Skip((desk + Margin + 2) * width), color => Assert.Equal(0, color.A));
         return Crop(canvas.Pixels, new Rectangle(x + Margin - 10, desk + Margin - 25, 40, 27), width);
     }

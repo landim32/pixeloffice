@@ -1,11 +1,15 @@
-using System.Diagnostics;
 using System.Windows.Forms;
 using PixelOffice.Core.Monitoring;
+using PixelOffice.Core.Storage;
+using PixelOffice.Localization;
+using PixelOffice.Settings;
 
 namespace PixelOffice;
 
 internal static class Program
 {
+    private static readonly TimeSpan LanguageInterval = TimeSpan.FromSeconds(1);
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -17,14 +21,17 @@ internal static class Program
         var mode = LaunchArguments.Parse(args);
         try
         {
+            var preferences = new Preferences(DataFolder.Default);
+            preferences.TryReadLanguageChange(out var language);
+            Texts.Use(language);
             switch (mode)
             {
                 case LaunchMode.ScreenSaver:
                 case LaunchMode.Window:
-                    Run(mode == LaunchMode.ScreenSaver, LaunchArguments.IsTopMost(args));
+                    Run(preferences, mode == LaunchMode.ScreenSaver, LaunchArguments.IsTopMost(args));
                     break;
                 case LaunchMode.Settings:
-                    OfferWindow();
+                    SettingsWindow.Show(LaunchArguments.OwnerWindow(args), offerOffice: true, topMost: false);
                     break;
             }
 
@@ -37,31 +44,35 @@ internal static class Program
         catch (Exception exception)
         {
             // Só o tipo do erro: a mensagem poderia conter caminhos ou dados dos agentes.
-            MessageBox.Show(
-                $"O PixelOffice encontrou um erro e será encerrado ({exception.GetType().Name}).",
-                "PixelOffice", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            TaskDialog.ShowDialog(new TaskDialogPage
+            {
+                Caption = "PixelOffice",
+                Icon = TaskDialogIcon.Error,
+                Text = Texts.UnexpectedError(exception.GetType().Name),
+                Buttons = { new TaskDialogButton(Texts.Close) },
+                AllowCancel = true,
+            });
             return 1;
         }
     }
 
-    private static void Run(bool screenSaver, bool topMost)
+    private static void Run(Preferences preferences, bool screenSaver, bool topMost)
     {
+        // As configurações podem estar abertas em outro processo.
+        using var languageCheck = new System.Threading.Timer(_ =>
+        {
+            if (preferences.TryReadLanguageChange(out var language))
+            {
+                Texts.Use(language);
+            }
+        });
+        languageCheck.Change(LanguageInterval, LanguageInterval);
+
+        var history = new AgentHistory(DataFolder.Default, TimeProvider.System);
         using var monitor = new AgentMonitor(
-            AgentMonitor.DefaultClaudeDirectory, SessionSource.ReadAsync, TimeProvider.System);
+            AgentMonitor.DefaultClaudeDirectory, SessionSource.ReadAsync, history, TimeProvider.System);
         using var game = new OfficeGame(monitor, screenSaver, topMost);
         monitor.Start();
         game.Run();
-    }
-
-    private static void OfferWindow()
-    {
-        var answer = MessageBox.Show(
-            "O PixelOffice não tem opções para configurar.\n\nDeseja abrir o escritório em uma janela?",
-            "PixelOffice", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
-        if (answer == DialogResult.Yes)
-        {
-            // Processo próprio, para liberar a tela de configuração do Windows.
-            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, ["/w"]))?.Dispose();
-        }
     }
 }
