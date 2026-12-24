@@ -25,6 +25,9 @@ internal sealed class Choreography
     /// <summary>Quem está sentado em cada lugar.</summary>
     public IReadOnlyList<Agent?> Seated { get; private set; } = [];
 
+    /// <summary>Há quantos segundos quem está em cada lugar assumiu a pose atual.</summary>
+    public IReadOnlyList<double> PoseSeconds { get; private set; } = [];
+
     /// <summary>Quem está entrando ou saindo.</summary>
     public IReadOnlyList<Mover> Movers { get; private set; } = [];
 
@@ -59,6 +62,7 @@ internal sealed class Choreography
         }
 
         var seated = new Agent?[office.Seats.Count];
+        var poseSeconds = new double[office.Seats.Count];
         var movers = new List<Mover>();
         foreach (var person in _people)
         {
@@ -66,6 +70,8 @@ internal sealed class Choreography
             if (person is { IsLeaving: false, Sitting: >= 1 })
             {
                 seated[seat] = person.Agent;
+                poseSeconds[seat] = person.PoseSeconds;
+                person.PoseSeconds += elapsed;
             }
             else
             {
@@ -76,6 +82,7 @@ internal sealed class Choreography
         }
 
         Seated = seated;
+        PoseSeconds = poseSeconds;
         Movers = movers;
     }
 
@@ -123,6 +130,11 @@ internal sealed class Choreography
                 _people.Add(person);
             }
 
+            if (person.Agent.State != agent.State || person.Sitting < 1)
+            {
+                person.PoseSeconds = 0;
+            }
+
             person.Agent = agent;
             person.IsLeaving = false;
             (person.Row, person.Column) = Math.DivRem(i, office.Size);
@@ -131,6 +143,7 @@ internal sealed class Choreography
                 person.ChooseSide(office.Size);
                 person.Distance = _animateArrivals && !agent.IsSubagent ? person.DistanceToExit(office.Size) : 0;
                 person.Sitting = _animateArrivals ? 0 : 1;
+                person.PoseSeconds = _animateArrivals ? 0 : double.PositiveInfinity;
             }
         }
 
@@ -167,6 +180,9 @@ internal sealed class Choreography
 
         /// <summary>De 0, em pé ou sob a mesa, a 1, sentado.</summary>
         public double Sitting { get; set; }
+
+        /// <summary>Segundos sentado no estado atual; infinito para quem já estava aqui na abertura.</summary>
+        public double PoseSeconds { get; set; }
 
         public bool IsLeaving { get; set; }
 

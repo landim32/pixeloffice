@@ -136,6 +136,8 @@ internal static class Texts
 
     public static string CharacterSanta => Get();
 
+    public static string CharacterMetalhead => Get();
+
     public static string CharacterOf(string agent) => Format(agent);
 
     /// <summary>

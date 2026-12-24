@@ -65,9 +65,15 @@ internal sealed class OfficePainter
         return new Point(indent + (column * (Width - 13) / _size), FirstDesk + (row * rows / (_size - 1)));
     }
 
+    /// <summary>Pinta a cena com todos os sentados já acomodados na pose.</summary>
+    public void Paint(IReadOnlyList<Agent?> seats, int frame, params IReadOnlyList<Mover> movers) =>
+        Paint(seats, [.. seats.Select(_ => double.PositiveInfinity)], frame, movers);
+
     /// <param name="seats">Quem está sentado em cada lugar.</param>
+    /// <param name="poseSeconds">Há quantos segundos cada um deles está na pose atual.</param>
     /// <param name="movers">Quem está entrando ou saindo.</param>
-    public void Paint(IReadOnlyList<Agent?> seats, int frame, params IReadOnlyList<Mover> movers)
+    public void Paint(
+        IReadOnlyList<Agent?> seats, IReadOnlyList<double> poseSeconds, int frame, IReadOnlyList<Mover> movers)
     {
         _canvas.CopyFrom(_background);
         _scenario.DrawMoving(_canvas, _rows, frame, seats.Any(agent => agent?.State == AgentState.Running));
@@ -78,15 +84,16 @@ internal sealed class OfficePainter
                 // Antes dos lugares da fileira, para passar por trás deles.
                 foreach (var mover in movers.Where(mover => mover.Seated <= 0 && mover.Seat / _size == seat / _size))
                 {
-                    DrawWalker(mover);
+                    DrawWalker(mover, frame);
                 }
             }
 
             // Cada lugar tem o próprio ritmo, para as pessoas não se mexerem todas juntas.
-            DrawSeat(SeatAt(seat), seats[seat], frame + (seat * 5));
+            var poseFrame = (int)Math.Min(poseSeconds[seat] * AnimationsPerSecond, int.MaxValue);
+            DrawSeat(SeatAt(seat), seats[seat], frame + (seat * 5), poseFrame);
             foreach (var mover in movers.Where(mover => mover.Seated > 0 && mover.Seat == seat))
             {
-                DrawSitting(mover);
+                DrawSitting(mover, frame);
             }
         }
 
@@ -95,7 +102,7 @@ internal sealed class OfficePainter
         _scenario.DrawOnCat(_canvas, head);
     }
 
-    private void DrawWalker(Mover mover)
+    private void DrawWalker(Mover mover, int frame)
     {
         if (mover.Agent.IsSubagent)
         {
@@ -105,39 +112,40 @@ internal sealed class OfficePainter
         var seat = SeatAt(mover.Seat);
         var walked = (int)Math.Round(mover.Offset * SeatWidth);
         var step = mover.Offset == 0 ? 1 : (Math.Abs(walked) / 5) % 4;
-        DrawPerson(mover, seat.X + 6 + walked, seat.Y + FloorBelowDesk, step, _canvas.Height);
+        DrawPerson(mover, seat.X + 6 + walked, seat.Y + FloorBelowDesk, step, frame, _canvas.Height);
     }
 
-    private void DrawSitting(Mover mover)
+    private void DrawSitting(Mover mover, int frame)
     {
         var seat = SeatAt(mover.Seat);
         if (mover.Agent.IsSubagent)
         {
             _person.Clear();
             var character = CharacterOf(mover.Agent);
-            character.DrawStill(_person, PersonMargin, _person.Height);
+            character.DrawStill(_person, PersonMargin, _person.Height, frame);
             character.DrawAppearing(_canvas, _person, seat.X + 6 - PersonMargin, seat.Y, mover.Seated);
             return;
         }
 
         // Sentar é descer até o tronco encostar no tampo, que esconde as pernas.
         var drop = (int)Math.Round(mover.Seated * (Character.LegLength + 1 - FloorBelowDesk));
-        DrawPerson(mover, seat.X + 6, seat.Y + FloorBelowDesk + drop, step: 1, bottom: seat.Y);
+        DrawPerson(mover, seat.X + 6, seat.Y + FloorBelowDesk + drop, step: 1, frame, bottom: seat.Y);
     }
 
-    private void DrawPerson(Mover mover, int x, int floor, int step, int bottom)
+    private void DrawPerson(Mover mover, int x, int floor, int step, int frame, int bottom)
     {
         _person.Clear();
-        CharacterOf(mover.Agent).DrawStanding(_person, PersonMargin, _person.Height, step);
+        CharacterOf(mover.Agent).DrawStanding(_person, PersonMargin, _person.Height, step, frame);
         _canvas.Draw(_person, x - PersonMargin, floor - _person.Height, bottom, mover.FacesLeft);
     }
 
     private static Character CharacterOf(Agent agent) => Character.All[agent.Character][agent.Variant];
 
-    private void DrawSeat(Point seat, Agent? agent, int frame)
+    private void DrawSeat(Point seat, Agent? agent, int frame, int poseFrame)
     {
         var (x, desk) = (seat.X + 6, seat.Y);
-        Furniture.DrawMonitor(_canvas, x + 17, desk, agent?.State switch
+        var shift = agent is null ? 0 : CharacterOf(agent).MonitorShift(agent.State, frame);
+        Furniture.DrawMonitor(_canvas, x + 17 + shift, desk, agent?.State switch
         {
             null => Canvas.Hex(0x4a4850),
             AgentState.Sleeping => Canvas.Hex(0x4a4458),
@@ -151,18 +159,14 @@ internal sealed class OfficePainter
         }
 
         Furniture.DrawChair(_canvas, x - 1, desk);
-        CharacterOf(agent).Draw(_canvas, x, desk, agent.State, frame);
+        CharacterOf(agent).Draw(_canvas, x, desk, agent.State, frame, poseFrame);
         if (agent.IsWaiting)
         {
             Furniture.DrawBalloon(_canvas, x + 12, desk - 15 - (frame / 3 % 2));
         }
-        else if (agent.State is AgentState.Idle or AgentState.Sleeping)
+        else
         {
-            CharacterOf(agent).DrawRestSound(_canvas, x, desk, agent.State, frame);
-        }
-        else if (agent.State == AgentState.Error && frame / 3 % 2 == 0)
-        {
-            Furniture.DrawPanic(_canvas, x, desk);
+            CharacterOf(agent).DrawEffect(_canvas, x, desk, agent.State, frame);
         }
     }
 }

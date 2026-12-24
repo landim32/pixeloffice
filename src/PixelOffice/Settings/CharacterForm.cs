@@ -7,7 +7,7 @@ namespace PixelOffice.Settings;
 /// <summary>Escolha do personagem de um agente.</summary>
 internal sealed class CharacterForm : Form
 {
-    private const int Columns = 5;
+    private const int Columns = 6;
     private const int PortraitSize = 72;
 
     private readonly RadioButton[] _options;
@@ -21,7 +21,7 @@ internal sealed class CharacterForm : Form
             Texts.CharacterBearded, Texts.CharacterSkeleton, Texts.CharacterTinFoilHat,
             Texts.CharacterWildHair, Texts.CharacterRedhead, Texts.CharacterNecktie,
             Texts.CharacterPinkGamer, Texts.CharacterHawaiianShirt, Texts.CharacterHoodie,
-            Texts.CharacterSanta,
+            Texts.CharacterSanta, Texts.CharacterMetalhead,
         ];
         var size = PortraitSize * dpi / 96;
         _options = [.. names.Select((name, character) => new RadioButton
