@@ -49,7 +49,8 @@ public class OfficePainterTests
             select Text(DrawAlone(character, pose, 0, 0));
 
         // Com óculos escuros, o da camisa havaiana só se distingue dormindo pelo "Zzz", desenhado à parte.
-        Assert.Equal((Character.All.Count * Poses.Length) - 1, drawings.Distinct().Count());
+        // O Papai Noel ri do mesmo jeito ocioso e dormindo.
+        Assert.Equal((Character.All.Count * Poses.Length) - 2, drawings.Distinct().Count());
     }
 
     [Fact]

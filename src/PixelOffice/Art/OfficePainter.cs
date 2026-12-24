@@ -24,9 +24,6 @@ internal sealed class OfficePainter
     // Quem caminha pisa atrás da mesa; em pé, fica um pouco mais alto do que sentado.
     private const int FloorBelowDesk = 8;
 
-    // O bastante para o personagem mais alto caber sob o tampo.
-    private const int HiddenDepth = 21;
-
     private readonly int _size;
     private readonly Canvas _canvas;
     private readonly Canvas _background;
@@ -117,10 +114,9 @@ internal sealed class OfficePainter
         if (mover.Agent.IsSubagent)
         {
             _person.Clear();
-            CharacterOf(mover.Agent).DrawStill(_person, PersonMargin, _person.Height);
-            var depth = (int)Math.Round((1 - mover.Seated) * HiddenDepth);
-            _canvas.Draw(
-                _person, seat.X + 6 - PersonMargin, seat.Y + depth - _person.Height, bottom: seat.Y, flip: false);
+            var character = CharacterOf(mover.Agent);
+            character.DrawStill(_person, PersonMargin, _person.Height);
+            character.DrawAppearing(_canvas, _person, seat.X + 6 - PersonMargin, seat.Y, mover.Seated);
             return;
         }
 
@@ -160,9 +156,9 @@ internal sealed class OfficePainter
         {
             Furniture.DrawBalloon(_canvas, x + 12, desk - 15 - (frame / 3 % 2));
         }
-        else if (agent.State == AgentState.Sleeping)
+        else if (agent.State is AgentState.Idle or AgentState.Sleeping)
         {
-            Furniture.DrawSnore(_canvas, x + 13, desk - 22 - (frame / 6 % 2));
+            CharacterOf(agent).DrawRestSound(_canvas, x, desk, agent.State, frame);
         }
         else if (agent.State == AgentState.Error && frame / 3 % 2 == 0)
         {

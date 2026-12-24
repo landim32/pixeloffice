@@ -4,14 +4,15 @@ using PixelOffice.Core.Office;
 namespace PixelOffice.Art.Characters;
 
 /// <summary>
-/// Um funcionário do escritório. A classe base faz as poses; cada personagem define a aparência e o
-/// que faz quando está ocioso. Nenhum deles conhece o lugar que ocupa.
+/// Um funcionário do escritório. A classe base faz as poses e os movimentos; cada personagem define a
+/// aparência e o que faz quando está ocioso, e pode ter movimentos próprios. Nenhum deles conhece o lugar que ocupa.
 /// </summary>
 internal abstract class Character(Look look)
 {
-    private static readonly Color MouthInside = Canvas.Hex(0x5a1420);
+    protected static readonly Color MouthInside = Canvas.Hex(0x5a1420);
 
-    private static readonly Color Trousers = Canvas.Hex(0x4a4a72);
+    // O bastante para o personagem mais alto caber sob o tampo.
+    private const int HiddenDepth = 21;
 
     private readonly Dictionary<char, Color> _palette = look.Palette;
     private readonly Color _shade = Canvas.Scale(look.Shirt, 0.72);
@@ -34,6 +35,7 @@ internal abstract class Character(Look look)
         Create(PinkGamer.Looks, look => new PinkGamer(look)),
         Create(HawaiianShirt.Looks, look => new HawaiianShirt(look)),
         Create(Hoodie.Looks, look => new Hoodie(look)),
+        Create(Santa.Looks, look => new Santa(look)),
     ];
 
     protected Color Skin => look.Skin;
@@ -52,6 +54,8 @@ internal abstract class Character(Look look)
     /// <summary>Cor que cobre a parte de cima do olho fechado: a pele, a lente ou o osso.</summary>
     protected virtual char Eyelid => 'L';
 
+    protected virtual Color TrousersColor => Canvas.Hex(0x4a4a72);
+
     protected virtual bool ShortSleeves => false;
 
     /// <summary>Recosta-se com as mãos atrás da cabeça quando está ocioso ou dormindo.</summary>
@@ -61,7 +65,7 @@ internal abstract class Character(Look look)
     protected virtual int HeadDrop => 0;
 
     /// <summary>Desenha a pessoa com o tampo da mesa em <paramref name="desk"/>.</summary>
-    public void Draw(Canvas canvas, int x, int desk, AgentState state, int frame)
+    public virtual void Draw(Canvas canvas, int x, int desk, AgentState state, int frame)
     {
         var closed = state == AgentState.Sleeping || frame % 24 == 0;
         var breath = frame % 18 >= 9 ? 1 : 0;
@@ -138,13 +142,13 @@ internal abstract class Character(Look look)
     /// Desenha a pessoa em pé, virada para a direita, com os pés em <paramref name="floor"/>. O passo vai de
     /// 0 a 3; nos ímpares, as pernas estão juntas.
     /// </summary>
-    public void DrawStanding(Canvas canvas, int x, int floor, int step)
+    public virtual void DrawStanding(Canvas canvas, int x, int floor, int step)
     {
         var stride = step switch { 0 => 2, 2 => -2, _ => 0 };
         var hip = floor - LegLength - (stride == 0 ? 1 : 0);
         DrawArm(canvas, true, (x + 9, hip - 4), (x + 9 - stride, hip - 1));
-        DrawLeg(canvas, x + 7, hip, x + 7 - stride, floor, Canvas.Scale(Trousers, 0.75));
-        DrawLeg(canvas, x + 4, hip, x + 4 + stride, floor, Trousers);
+        DrawLeg(canvas, x + 7, hip, x + 7 - stride, floor, Canvas.Scale(TrousersColor, 0.75));
+        DrawLeg(canvas, x + 4, hip, x + 4 + stride, floor, TrousersColor);
         DrawTorso(canvas, x, hip);
         DrawHead(canvas, x, hip - 5, closed: false);
         DrawArm(canvas, true, (x + 3, hip - 4), (x + 3 + stride, hip - 1));
@@ -156,6 +160,24 @@ internal abstract class Character(Look look)
         DrawTorso(canvas, x, desk);
         DrawHead(canvas, x, desk - 5, closed: false);
         DrawRestingArm(canvas, x, desk);
+    }
+
+    /// <summary>Desenha o subagente que surge ou some; por padrão, ele sobe e desce por baixo da mesa.</summary>
+    /// <param name="person">A pessoa parada, com o tampo da mesa na borda de baixo.</param>
+    /// <param name="shown">De 0, ausente, a 1, sentado.</param>
+    public virtual void DrawAppearing(Canvas canvas, Canvas person, int x, int desk, double shown)
+    {
+        var depth = (int)Math.Round((1 - shown) * HiddenDepth);
+        canvas.Draw(person, x, desk + depth - person.Height, bottom: desk, flip: false);
+    }
+
+    /// <summary>Desenha o som de quem está ocioso ou dormindo.</summary>
+    public virtual void DrawRestSound(Canvas canvas, int x, int desk, AgentState state, int frame)
+    {
+        if (state == AgentState.Sleeping)
+        {
+            Furniture.DrawSnore(canvas, x + 13, desk - 22 - (frame / 6 % 2));
+        }
     }
 
     protected virtual void DrawTorso(Canvas canvas, int x, int desk)
@@ -240,7 +262,7 @@ internal abstract class Character(Look look)
     private void DrawRestingArm(Canvas canvas, int x, int desk) =>
         DrawArm(canvas, true, (x + 1, desk - 4), (x + 2, desk - 2), (x + 10, desk - 2));
 
-    private void DrawHead(Canvas canvas, int x, int chin, bool closed)
+    protected void DrawHead(Canvas canvas, int x, int chin, bool closed)
     {
         var top = chin + HeadDrop - Head.Length + 1;
         canvas.Map(x, top, _palette, Head);

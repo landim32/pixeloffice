@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Versão: 1.4.1 → 1.5.0 (MINOR: o escritório cresce para mostrar todos os agentes)
+- Versão: 1.5.0 → 1.6.0 (MINOR: Papai Noel e animações próprias de personagem)
 - Princípios modificados: nenhum
-- Seções modificadas: Agente → personagem; Regras de arte
+- Seções modificadas: Visão do Produto; Agente → personagem; Regras de arte
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
 - Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: ✅ specs/008-expandable-office/
+- Specs: ✅ specs/012-santa-character/
 - TODOs: nenhum
 -->
 
@@ -21,8 +21,9 @@ O PixelOffice é uma **proteção de tela para Windows** que mostra, em um escri
 os agentes do Claude Code estão fazendo na máquina. Cada agente (sessão ou subagente) ocupa um
 personagem, e a pose do personagem reflete a ação do agente.
 
-A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffice-conceito.png`; o estilo
-é o pixel art minimalista aprovado em `docs/design/`.
+A aparência dos 9 primeiros personagens, do gato e do escritório vem de `docs/pixeloffice-conceito.png`;
+a do Papai Noel, o décimo, está em `docs/design/`. O estilo é o pixel art minimalista aprovado em
+`docs/design/`.
 
 ## Princípios Fundamentais
 
@@ -106,7 +107,7 @@ A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffic
 | Erro em ferramenta | Mãos na cabeça, gritando |
 | Aguardando o usuário | Olha para a tela com um balão "!" |
 | Ocioso | Pose própria do personagem |
-| Parado há muito tempo | Dorme, com "Zzz" |
+| Parado há muito tempo | Dorme, com "Zzz"; o Papai Noel ri, com "HO HO HO", também quando ocioso |
 | Sem agente | Cadeira vazia e monitor apagado |
 
 - O personagem pertence ao agente: subagentes são identificados pelo tipo, em qualquer projeto, e
@@ -133,7 +134,9 @@ A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffic
 - Personagens, móveis e fundo usam pixels do mesmo tamanho, cores chapadas e **nenhum** contorno. Só
   textos e etiquetas usam a resolução da tela.
 - Cada personagem é uma classe em `Art/Characters/`, com aparência e passatempo; as poses ficam na
-  classe base. Personagens **NÃO** dependem do lugar que ocupam e aparecem sem pernas.
+  classe base. Um personagem **PODE** ter animação própria de caminhada, de aparição como subagente e de
+  repouso; quem não tem usa o padrão da classe base. Personagens **NÃO** dependem do lugar que ocupam e
+  aparecem sem pernas.
 - Cada personagem tem três visuais, que mudam só as cores de pele, cabelo e roupa.
 - Agentes **NÃO** compram nem geram imagens sem pedido explícito.
 - Renderizar com `SamplerState.PointClamp`, preservando a proporção da cena, com faixas pretas se
@@ -269,4 +272,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.5.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23
+**Version**: 1.6.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
