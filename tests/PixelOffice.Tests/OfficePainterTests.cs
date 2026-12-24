@@ -122,6 +122,98 @@ public class OfficePainterTests
         Assert.NotEqual(Crop(Paint(AgentState.Running, 1), servers), Crop(Paint(AgentState.Running, 3), servers));
     }
 
+    [Fact]
+    public void Walkers_pass_behind_everyone_seated_in_the_row()
+    {
+        foreach (var (character, variant) in Looks())
+        {
+            var seats = new Agent?[9];
+            seats[0] = Person(1);
+            var walker = Person(character, variant);
+            var still = PaintScene(seats);
+            var visible = 0;
+            for (var offset = -1.7; offset <= 0; offset += 0.05)
+            {
+                var moving = PaintScene(seats, new Mover(walker, 1, offset, 0, false));
+
+                // Quem está sentado e o monitor dele ficam intactos; o resto do corpo aparece atrás.
+                var alone = new Canvas(160, 90);
+                Character.All[1][0].Draw(alone, 7, 31, AgentState.Working, 1);
+                Furniture.DrawMonitor(alone, 24, 31, AgentLook.ColorOf(AgentState.Working));
+                Assert.All(
+                    Enumerable.Range(0, alone.Pixels.Length).Where(i => alone.Pixels[i].A > 0),
+                    i => Assert.Equal(still[i], moving[i]));
+                visible += still.SequenceEqual(moving) ? 0 : 1;
+            }
+
+            // Dos 35 passos, só alguns ficam fora da cena ou totalmente encobertos.
+            Assert.InRange(visible, 25, 35);
+        }
+    }
+
+    [Fact]
+    public void Walkers_start_and_finish_out_of_the_scene()
+    {
+        foreach (var (character, variant) in Looks())
+        {
+            for (var size = 3; size <= 10; size++)
+            {
+                var painter = new OfficePainter(size);
+                var empty = new Agent?[size * size];
+                painter.Paint(empty, 1);
+                var still = painter.Pixels.ToArray();
+                for (var row = 0; row < size; row++)
+                {
+                    var first = row * size;
+                    painter.Paint(
+                        empty, 1,
+                        new Mover(Person(character, variant), first, -0.7, 0, false),
+                        new Mover(Person(character, variant), first + size - 1, 1.25, 0, true));
+                    Assert.Equal(still, painter.Pixels);
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Desk_hides_the_body_of_those_sitting_down(bool subagent)
+    {
+        var desk = new Rectangle(0, 55, 160, 6);
+        var still = PaintScene(new Agent?[9]);
+        foreach (var (character, variant) in Looks())
+        {
+            var person = Person(character, variant, subagent);
+            for (var seated = 0.1; seated < 1; seated += 0.1)
+            {
+                var moving = PaintScene(new Agent?[9], new Mover(person, 4, 0, seated, false));
+                Assert.Equal(Crop(still, desk), Crop(moving, desk));
+                Assert.True(seated < 0.35 || !still.SequenceEqual(moving));
+            }
+
+            if (subagent)
+            {
+                Assert.Equal(still, PaintScene(new Agent?[9], new Mover(person, 4, 0, 0.001, false)));
+            }
+        }
+    }
+
+    private static IEnumerable<(int Character, int Variant)> Looks() =>
+        from character in Enumerable.Range(0, Agent.CharacterCount)
+        from variant in Enumerable.Range(0, Agent.VariantCount)
+        select (character, variant);
+
+    private static Agent Person(int character, int variant = 0, bool subagent = false) =>
+        new("a", "", "", subagent, AgentState.Working, default) { Character = character, Variant = variant };
+
+    private static Color[] PaintScene(Agent?[] seats, params Mover[] movers)
+    {
+        var painter = new OfficePainter(3);
+        painter.Paint(seats, 1, movers);
+        return painter.Pixels;
+    }
+
     private static Point[] SeatsOf(OfficePainter painter, int size) =>
         [.. Enumerable.Range(0, size * size).Select(painter.SeatAt)];
 

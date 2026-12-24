@@ -20,6 +20,24 @@ internal sealed class Canvas(int width, int height)
 
     public void CopyFrom(Canvas source) => source.Pixels.CopyTo(Pixels, 0);
 
+    public void Clear() => Array.Clear(Pixels);
+
+    /// <summary>Copia os pixels pintados da outra imagem, sem passar da linha <paramref name="bottom"/>.</summary>
+    public void Draw(Canvas source, int x, int y, int bottom, bool flip)
+    {
+        for (var row = 0; row < source.Height && y + row < bottom; row++)
+        {
+            for (var column = 0; column < source.Width; column++)
+            {
+                var color = source.Pixels[(row * source.Width) + (flip ? source.Width - 1 - column : column)];
+                if (color.A > 0)
+                {
+                    Set(x + column, y + row, color);
+                }
+            }
+        }
+    }
+
     public void Set(int x, int y, Color color)
     {
         if (x >= 0 && y >= 0 && x < Width && y < Height)
