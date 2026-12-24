@@ -17,7 +17,8 @@ PROTEÇÃO DE TELA
 
 CONFIGURAÇÕES
   Na janela, use o menu Configurações. Na proteção de tela, use o botão Configurações do Windows.
-  Escolha o idioma (português ou inglês) e o personagem de cada agente.
+  Escolha o idioma (português ou inglês), o cenário (escritório comum ou Natal) e o personagem de cada
+  agente.
   Um agente excluído recebe um personagem sorteado na próxima execução.
 
 MODO TESTE
@@ -30,4 +31,5 @@ AVISO DO WINDOWS
 PRIVACIDADE
   O nome do projeto e o nome de cada sessão ficam visíveis na tela, inclusive na proteção de tela.
   O PixelOffice não controla os agentes e não acessa a internet.
-  Ele guarda em %APPDATA%\PixelOffice o idioma escolhido e a lista de agentes: nome, personagem e datas.
+  Ele guarda em %APPDATA%\PixelOffice o idioma e o cenário escolhidos e a lista de agentes: nome,
+  personagem e datas.

@@ -2,13 +2,14 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
+using PixelOffice.Art.Scenarios;
 using PixelOffice.Core.Office;
 using PixelOffice.Core.Storage;
 using PixelOffice.Localization;
 
 namespace PixelOffice.Settings;
 
-/// <summary>Tela de configurações: idioma e agentes registrados.</summary>
+/// <summary>Tela de configurações: idioma, cenário e agentes registrados.</summary>
 internal sealed class SettingsForm : Form
 {
     private const int PortraitSize = 48;
@@ -19,6 +20,8 @@ internal sealed class SettingsForm : Form
     private readonly ImageList _portraits = new() { ColorDepth = ColorDepth.Depth32Bit };
     private readonly Label _languageLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left };
     private readonly ComboBox _language = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
+    private readonly Label _scenarioLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left };
+    private readonly ComboBox _scenario = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly Label _agentsLabel = new() { AutoSize = true, Margin = new Padding(3, 12, 3, 3) };
     private readonly Label _empty = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
     private readonly Button _character = CreateButton();
@@ -59,6 +62,7 @@ internal sealed class SettingsForm : Form
         _language.Items.AddRange([.. Texts.Languages.Select(language => new LanguageItem(language))]);
         _language.SelectedIndex = Texts.Languages.ToList().IndexOf(Texts.Language);
         _language.SelectionChangeCommitted += (_, _) => ChangeLanguage();
+        _scenario.SelectionChangeCommitted += (_, _) => ChangeScenario();
         _agents.SelectedIndexChanged += (_, _) => EnableButtons();
         _agents.ItemActivate += (_, _) => ChangeCharacter();
         _character.Click += (_, _) => ChangeCharacter();
@@ -116,8 +120,11 @@ internal sealed class SettingsForm : Form
 
     private TableLayoutPanel CreateLayout()
     {
-        var language = new FlowLayoutPanel { AutoSize = true, Margin = Padding.Empty, WrapContents = false };
-        language.Controls.AddRange([_languageLabel, _language]);
+        var choices = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = Padding.Empty };
+        choices.Controls.Add(_languageLabel, 0, 0);
+        choices.Controls.Add(_language, 1, 0);
+        choices.Controls.Add(_scenarioLabel, 0, 1);
+        choices.Controls.Add(_scenario, 1, 1);
 
         var agents = new Panel { Dock = DockStyle.Fill };
         agents.Controls.AddRange([_agents, _empty]);
@@ -136,7 +143,7 @@ internal sealed class SettingsForm : Form
         layout.RowStyles.Add(new RowStyle());
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle());
-        layout.Controls.Add(language, 0, 0);
+        layout.Controls.Add(choices, 0, 0);
         layout.Controls.Add(_agentsLabel, 0, 1);
         layout.Controls.Add(agents, 0, 2);
         layout.Controls.Add(buttons, 0, 3);
@@ -157,6 +164,7 @@ internal sealed class SettingsForm : Form
     {
         Text = Texts.SettingsTitle;
         _languageLabel.Text = Texts.LanguageLabel;
+        _scenarioLabel.Text = Texts.ScenarioLabel;
         _agentsLabel.Text = Texts.Agents;
         _agents.AccessibleName = Texts.Agents.Replace("&", "");
         _agents.Columns[0].Text = Texts.ColumnAgent;
@@ -167,6 +175,15 @@ internal sealed class SettingsForm : Form
         _delete.Text = Texts.Delete;
         _office.Text = Texts.OpenWindow;
         _close.Text = Texts.Close;
+        ShowScenarios();
+    }
+
+    /// <summary>Lista os cenários no idioma em vigor, com o atual selecionado.</summary>
+    private void ShowScenarios()
+    {
+        _scenario.Items.Clear();
+        _scenario.Items.AddRange([.. Scenario.All.Select(scenario => new ScenarioItem(scenario))]);
+        _scenario.SelectedItem = new ScenarioItem(Scenario.Current);
     }
 
     private void ShowAgents(bool force)
@@ -220,6 +237,19 @@ internal sealed class SettingsForm : Form
         {
             ShowSaveError();
         }
+    }
+
+    private void ChangeScenario()
+    {
+        var scenario = ((ScenarioItem)_scenario.SelectedItem!).Scenario;
+        if (_preferences.TrySaveScenario(scenario.Id))
+        {
+            Scenario.Use(scenario.Id);
+            return;
+        }
+
+        ShowScenarios();
+        ShowSaveError();
     }
 
     private void ChangeCharacter()
@@ -288,6 +318,11 @@ internal sealed class SettingsForm : Form
         // Processo próprio, para liberar a tela de proteção de tela do Windows.
         Process.Start(new ProcessStartInfo(Environment.ProcessPath!, ["/w"]))?.Dispose();
         Close();
+    }
+
+    private sealed record ScenarioItem(Scenario Scenario)
+    {
+        public override string ToString() => Scenario.Name;
     }
 
     /// <summary>Idioma com o nome escrito nele mesmo.</summary>

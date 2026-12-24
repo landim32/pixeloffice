@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using PixelOffice.Art.Characters;
+using PixelOffice.Art.Scenarios;
 using PixelOffice.Core.Office;
 
 namespace PixelOffice.Art;
@@ -29,18 +30,22 @@ internal sealed class OfficePainter
     private readonly int _size;
     private readonly Canvas _canvas;
     private readonly Canvas _background;
+    private readonly Scenario _scenario;
+    private readonly Point[][] _rows;
 
     // Quem está em movimento é desenhado aqui e depois copiado, espelhado ou cortado pela mesa.
     private readonly Canvas _person = new(PersonWidth, 48);
 
     /// <param name="size">Quantidade de fileiras e de colunas.</param>
-    public OfficePainter(int size)
+    public OfficePainter(int size, Scenario scenario)
     {
         // Mantém a cena em 16:9, com 160×90 para 3 fileiras, e quase um lugar a mais por passo.
         _size = size;
         _canvas = new Canvas((48 * size) + 16, (27 * size) + 9);
         _background = new Canvas(Width, Height);
-        Background.DrawFixed(_background);
+        _scenario = scenario;
+        _rows = [.. Enumerable.Range(0, size * size).Select(SeatAt).Chunk(size)];
+        _scenario.DrawFixed(_background, _rows);
     }
 
     public int Width => _canvas.Width;
@@ -68,7 +73,7 @@ internal sealed class OfficePainter
     public void Paint(IReadOnlyList<Agent?> seats, int frame, params IReadOnlyList<Mover> movers)
     {
         _canvas.CopyFrom(_background);
-        Background.DrawMoving(_canvas, frame, seats.Any(agent => agent?.State == AgentState.Running));
+        _scenario.DrawMoving(_canvas, _rows, frame, seats.Any(agent => agent?.State == AgentState.Running));
         for (var seat = 0; seat < seats.Count; seat++)
         {
             if (seat % _size == 0)
@@ -88,7 +93,9 @@ internal sealed class OfficePainter
             }
         }
 
-        Furniture.DrawCat(_canvas, 1, Height - SpaceBelowLastDesk, frame, awake: seats.Any(agent => agent is { IsWaiting: true }));
+        var head = Furniture.DrawCat(
+            _canvas, 1, Height - SpaceBelowLastDesk, frame, awake: seats.Any(agent => agent is { IsWaiting: true }));
+        _scenario.DrawOnCat(_canvas, head);
     }
 
     private void DrawWalker(Mover mover)

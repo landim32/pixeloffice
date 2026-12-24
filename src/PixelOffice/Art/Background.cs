@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework;
 
 namespace PixelOffice.Art;
 
-/// <summary>Parede do escritório com seus objetos, e os dois que se mexem.</summary>
+/// <summary>Parede do escritório e objetos que os cenários compartilham.</summary>
 internal static class Background
 {
     private const int FloorTop = 33;
@@ -17,54 +17,31 @@ internal static class Background
     private static readonly Color[] Leds =
         [Canvas.Hex(0x5ad878), Canvas.Hex(0xf0b048), Canvas.Hex(0x60b0f0), Canvas.Hex(0xe06058)];
 
-    /// <summary>Desenha o que não muda.</summary>
-    public static void DrawFixed(Canvas canvas)
+    /// <summary>Posição do alto dos prédios vistos pela janela.</summary>
+    public static IReadOnlyList<(int X, int Y)> Roofs { get; } = [(0, 21), (4, 24), (8, 19), (12, 23), (16, 20)];
+
+    private static int BoardLeft(Canvas canvas) => canvas.Width - 40;
+
+    /// <summary>Em um escritório maior, os trechos de parede que surgem antes do quadro.</summary>
+    public static IEnumerable<int> ExtraWalls(Canvas canvas)
     {
-        DrawWall(canvas);
-        DrawWindow(canvas, 0);
-        DrawDartboard(canvas, 29);
-        DrawNotes(canvas, 38);
-        DrawBooks(canvas, 43);
-        DrawHats(canvas, 72);
-        DrawPlant(canvas, 90);
-        canvas.Map(100, 6, Canvas.Hex(0x4c9a5c), ".#...#.", ".#####.", "##.#.##", "#######", ".#...#.");
-
-        // Em um escritório maior, a parede que surge antes do quadro recebe mais objetos.
-        var board = canvas.Width - 40;
-        var hasWindow = true;
-        for (var x = 112; x + ExtraWall <= board; x += ExtraWall)
+        for (var x = 112; x + ExtraWall <= BoardLeft(canvas); x += ExtraWall)
         {
-            if (hasWindow)
-            {
-                DrawWindow(canvas, x + 2);
-                DrawBooks(canvas, x + 31);
-            }
-            else
-            {
-                DrawDartboard(canvas, x + 2);
-                DrawHats(canvas, x + 14);
-                DrawPlant(canvas, x + 35);
-            }
-
-            hasWindow = !hasWindow;
-        }
-
-        DrawWhiteboard(canvas, board);
-        DrawLamp(canvas, 6);
-        for (var x = 52; x + 16 <= canvas.Width; x += 40)
-        {
-            DrawLamp(canvas, x);
+            yield return x;
         }
     }
 
-    /// <summary>Desenha a luminária de lava e os servidores, cujas luzes piscam com comandos em execução.</summary>
-    public static void DrawMoving(Canvas canvas, int frame, bool commandsRunning)
+    public static void DrawLavaLamp(Canvas canvas, int frame)
     {
         canvas.Rect(52, 11, 1, 1, LightMetal);
         canvas.Rect(51, 12, 3, 3, Canvas.Hex(0xb03440));
         canvas.Rect(52, 13 - (frame / 9 % 2), 1, 2, Canvas.Hex(0xffb050));
         canvas.Rect(51, 15, 3, 2, LightMetal);
+    }
 
+    /// <summary>Desenha os servidores, cujas luzes piscam com comandos em execução.</summary>
+    public static void DrawServers(Canvas canvas, int frame, bool commandsRunning)
+    {
         var step = commandsRunning ? frame / 2 : 0;
         var left = canvas.Width - 9;
         canvas.Rect(left, 9, 9, 44, Metal);
@@ -81,6 +58,20 @@ internal static class Background
         }
     }
 
+    public static void DrawLamps(Canvas canvas)
+    {
+        DrawLamp(canvas, 6);
+        for (var x = 52; x + 16 <= canvas.Width; x += 40)
+        {
+            DrawLamp(canvas, x);
+        }
+    }
+
+    public static void DrawInvader(Canvas canvas, int x) =>
+        canvas.Map(x, 6, Canvas.Hex(0x4c9a5c), ".#...#.", ".#####.", "##.#.##", "#######", ".#...#.");
+
+    public static void DrawShelf(Canvas canvas, int x) => canvas.Rect(x, 16, 16, 1, Wood);
+
     private static void DrawLamp(Canvas canvas, int x)
     {
         canvas.Rect(x + 3, 0, 1, 1, Metal);
@@ -89,7 +80,7 @@ internal static class Background
         canvas.Rect(x + 1, 2, 14, 1, Canvas.Hex(0x7cc8f0));
     }
 
-    private static void DrawWall(Canvas canvas)
+    public static void DrawWall(Canvas canvas)
     {
         canvas.Rect(0, 0, canvas.Width, FloorTop, Canvas.Hex(0x2b2338));
         canvas.Rect(0, FloorTop, canvas.Width, canvas.Height - FloorTop, Canvas.Hex(0x241d30));
@@ -114,14 +105,16 @@ internal static class Background
         }
     }
 
-    private static void DrawWindow(Canvas canvas, int left)
+    /// <param name="sky">Quatro cores, de cima para baixo.</param>
+    public static void DrawWindow(Canvas canvas, int left, params ReadOnlySpan<int> sky)
     {
         canvas.Rect(left - 1, 6, 22, 24, Metal);
-        canvas.Rect(left, 7, 20, 5, Canvas.Hex(0x5a3a6c));
-        canvas.Rect(left, 12, 20, 5, Canvas.Hex(0x8a4a6c));
-        canvas.Rect(left, 17, 20, 5, Canvas.Hex(0xc0645c));
-        canvas.Rect(left, 22, 20, 5, Canvas.Hex(0xe08a58));
-        foreach (var (x, y) in new[] { (0, 21), (4, 24), (8, 19), (12, 23), (16, 20) })
+        for (var band = 0; band < sky.Length; band++)
+        {
+            canvas.Rect(left, 7 + (band * 5), 20, 5, Canvas.Hex(sky[band]));
+        }
+
+        foreach (var (x, y) in Roofs)
         {
             canvas.Rect(left + x, y, 4, 29 - y, Canvas.Hex(0x3a2a4c));
         }
@@ -135,7 +128,7 @@ internal static class Background
         canvas.Rect(left - 2, 29, 24, 1, LightMetal);
     }
 
-    private static void DrawDartboard(Canvas canvas, int x)
+    public static void DrawDartboard(Canvas canvas, int x)
     {
         canvas.Map(
             x,
@@ -150,14 +143,14 @@ internal static class Background
             "..kkk..");
     }
 
-    private static void DrawNotes(Canvas canvas, int x)
+    public static void DrawNotes(Canvas canvas, int x)
     {
         canvas.Rect(x, 6, 2, 2, Canvas.Hex(0xc8a850));
         canvas.Rect(x + 3, 9, 2, 2, Canvas.Hex(0xc8a850));
         canvas.Rect(x + 8, 6, 2, 2, Canvas.Hex(0xc8a850));
     }
 
-    private static void DrawPlant(Canvas canvas, int x)
+    public static void DrawPlant(Canvas canvas, int x)
     {
         canvas.Rect(x + 4, 3, 1, 3, Metal);
         canvas.Map(
@@ -181,7 +174,7 @@ internal static class Background
             ".G.......");
     }
 
-    private static void DrawBooks(Canvas canvas, int x)
+    public static void DrawBooks(Canvas canvas, int x)
     {
         canvas.Rect(x, 17, 12, 1, Wood);
         foreach (var (height, color) in new[] { (5, 0x8a4a44), (4, 0x4a6098), (5, 0xb09868), (5, 0x3e6a60), (3, 0x8a4a44), (4, 0x6a4a7c) })
@@ -190,7 +183,7 @@ internal static class Background
         }
     }
 
-    private static void DrawHats(Canvas canvas, int x)
+    public static void DrawHats(Canvas canvas, int x)
     {
         canvas.Rect(x, 10, 16, 1, Wood);
         canvas.Rect(x + 3, 6, 3, 1, Canvas.Hex(0x8cd0e4));
@@ -203,8 +196,9 @@ internal static class Background
         canvas.Rect(x + 11, 8, 3, 2, Canvas.Hex(0xe8dcc8));
     }
 
-    private static void DrawWhiteboard(Canvas canvas, int x)
+    public static void DrawWhiteboard(Canvas canvas)
     {
+        var x = BoardLeft(canvas);
         canvas.Rect(x, 5, 29, 22, LightMetal);
         canvas.Rect(x + 1, 6, 27, 20, Canvas.Hex(0xb4b0cc));
         canvas.Map(x + 18, 8, Ink, "...#...", ".#####.", "#.....#", "#.#.#.#", "#.....#", ".#####.");

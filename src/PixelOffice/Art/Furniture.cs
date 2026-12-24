@@ -72,7 +72,8 @@ internal static class Furniture
             "",
             "#....................#");
 
-    public static void DrawCat(Canvas canvas, int x, int floor, int frame, bool awake)
+    /// <returns>Canto esquerdo do alto da cabeça.</returns>
+    public static Point DrawCat(Canvas canvas, int x, int floor, int frame, bool awake)
     {
         var (fur, stripe) = (Canvas.Hex(0xde8c3e), Canvas.Hex(0xa8602a));
 
@@ -95,5 +96,6 @@ internal static class Furniture
         canvas.Rect(x - 1, floor + 1, 12, 9, Canvas.Hex(0x70668c));
         canvas.Rect(x + 1, floor + 3, 5, 1, Canvas.Hex(0x5af078));
         canvas.Set(x + 8, floor + 3, Canvas.Hex(0xffbe46));
+        return new Point(x + 5, head - 5);
     }
 }
