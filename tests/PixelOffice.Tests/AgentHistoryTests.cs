@@ -90,6 +90,22 @@ public sealed class AgentHistoryTests : IDisposable
     }
 
     [Fact]
+    public void Chosen_character_reaches_running_and_future_instances()
+    {
+        var office = Open();
+        var running = Subagent("analyst");
+        var chosen = (office.Assign([running, Session("alfa")])[0].Character + 1) % Agent.CharacterCount;
+        var other = office.List().Single(record => record.Name == "alfa");
+
+        // A escolha ocorre em outro processo.
+        Assert.True(Open().TrySetCharacter(Open().List().Single(record => record.IsSubagent), chosen));
+
+        Assert.Equal(chosen, Run(office, running));
+        Assert.Equal(chosen, Run(Open(), Subagent("analyst", minute: 90)));
+        Assert.Contains(other, Open().List());
+    }
+
+    [Fact]
     public void Agent_stays_listed_when_the_deletion_cannot_be_saved()
     {
         var history = Open();

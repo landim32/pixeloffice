@@ -1,14 +1,12 @@
 <!--
 Sync Impact Report
-- Versão: 1.3.0 → 1.4.0 (MINOR: dados próprios, idiomas e personagem por agente, sem remover princípios)
-- Princípios modificados: II (dados que o programa pode gravar); V (`/c` abre as configurações; menu só em
-  `/w`)
-- Seções modificadas: Agente → personagem; Regras de arte; Stack Tecnológica; Estrutura do Repositório;
-  Convenções de Código (idiomas da interface)
+- Versão: 1.4.0 → 1.4.1 (PATCH: esclarece que o usuário pode escolher o personagem do agente)
+- Princípios modificados: nenhum
+- Seções modificadas: Agente → personagem
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
 - Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: ✅ specs/006-settings-agent-history/
+- Specs: ✅ specs/006-settings-agent-history/spec.md (FR-023)
 - TODOs: nenhum
 -->
 
@@ -113,7 +111,7 @@ A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffic
 
 - O personagem pertence ao agente: subagentes são identificados pelo tipo, em qualquer projeto, e
   sessões principais, pelo projeto. O personagem é sorteado na primeira execução e guardado no
-  histórico até o usuário excluir o agente.
+  histórico até o usuário escolher outro ou excluir o agente.
 - Instâncias visíveis com o mesmo personagem usam visuais diferentes, enquanto houver algum livre, e
   mantêm o visual enquanto estiverem visíveis.
 - Ferramenta desconhecida, inclusive de MCP, usa a pose genérica de trabalho.
@@ -270,4 +268,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.4.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23
+**Version**: 1.4.1 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23

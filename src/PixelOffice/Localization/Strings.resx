@@ -40,4 +40,16 @@
   <data name="StateWaitingAnswer" xml:space="preserve"><value>Needs an answer</value></data>
   <data name="StateIdle" xml:space="preserve"><value>Idle</value></data>
   <data name="StateSleeping" xml:space="preserve"><value>Sleeping</value></data>
+  <data name="ChangeCharacter" xml:space="preserve"><value>Change &amp;character…</value></data>
+  <data name="CharacterOf" xml:space="preserve"><value>Character for {0}</value></data>
+  <data name="ConfirmCharacter" xml:space="preserve"><value>Choose</value></data>
+  <data name="CharacterBearded" xml:space="preserve"><value>Bearded</value></data>
+  <data name="CharacterSkeleton" xml:space="preserve"><value>Skeleton</value></data>
+  <data name="CharacterTinFoilHat" xml:space="preserve"><value>Tin foil hat</value></data>
+  <data name="CharacterWildHair" xml:space="preserve"><value>Wild hair</value></data>
+  <data name="CharacterRedhead" xml:space="preserve"><value>Bun</value></data>
+  <data name="CharacterNecktie" xml:space="preserve"><value>Necktie</value></data>
+  <data name="CharacterPinkGamer" xml:space="preserve"><value>Gamer</value></data>
+  <data name="CharacterHawaiianShirt" xml:space="preserve"><value>Hawaiian shirt</value></data>
+  <data name="CharacterHoodie" xml:space="preserve"><value>Hoodie</value></data>
 </root>

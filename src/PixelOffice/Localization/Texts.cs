@@ -96,6 +96,30 @@ internal static class Texts
 
     public static string Overflow(int count) => Format(count);
 
+    public static string ChangeCharacter => Get();
+
+    public static string ConfirmCharacter => Get();
+
+    public static string CharacterBearded => Get();
+
+    public static string CharacterSkeleton => Get();
+
+    public static string CharacterTinFoilHat => Get();
+
+    public static string CharacterWildHair => Get();
+
+    public static string CharacterRedhead => Get();
+
+    public static string CharacterNecktie => Get();
+
+    public static string CharacterPinkGamer => Get();
+
+    public static string CharacterHawaiianShirt => Get();
+
+    public static string CharacterHoodie => Get();
+
+    public static string CharacterOf(string agent) => Format(agent);
+
     /// <summary>
     /// Passa a usar o idioma indicado. Se ele for nulo ou não tiver traduções, usa o do Windows e, na
     /// falta deste, o inglês.
