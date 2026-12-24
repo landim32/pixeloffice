@@ -1,2 +1,125 @@
-# pixeloffice
-AI Pixel Office Monitor
+# PixelOffice
+
+[![Latest release](https://img.shields.io/github/v/release/landim32/pixeloffice)](https://github.com/landim32/pixeloffice/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+See what your [Claude Code](https://claude.com/claude-code) agents are doing, as a pixel art office. PixelOffice
+runs on Windows as a **screen saver** or in a **window**. Each session or subagent gets a desk and a character,
+and you can tell at a glance who is editing, who hit an error and who is waiting for you.
+
+![The office, with each agent at a desk and a label showing its current action](docs/screenshot.png)
+
+## Features
+
+- **Live status**: each desk shows the project, the session or subagent name, and the current action.
+- **Hard to miss when you are needed**: agents waiting for a permission or an answer get a "!" balloon.
+- **An office that grows**: it starts with 9 desks and expands as more agents show up.
+- **13 characters**: each has three color variations. They are drawn at random, or you can choose one per agent.
+- **An office cat**: it wanders over the desks, naps, gets petted by idle agents and runs away from errors.
+- **Two scenarios**: a regular office and a Christmas one.
+- **Two languages**: English and Brazilian Portuguese.
+- **Test Mode**: a simulation with up to 25 agents, so you can try it without running any.
+
+### What the labels mean
+
+| Label | The agent is |
+|---|---|
+| Editing | writing or changing files |
+| Reading | reading files or searching, including on the web |
+| Planning | planning its next steps or starting subagents |
+| Running | running commands |
+| Working | busy with anything else |
+| Error | dealing with a tool that failed |
+| Needs permission / Needs an answer | waiting for you |
+| Idle | done for now |
+| Sleeping | inactive for 10 minutes or more |
+
+## Getting started
+
+You need Windows 11 (x64) and Claude Code installed. You don't need to install .NET.
+
+1. Download the `.zip` from the [latest release](https://github.com/landim32/pixeloffice/releases/latest).
+2. Extract all the files to a permanent folder.
+3. Choose how to use it:
+   - **Window**: open `PixelOffice.exe` and click **Open office in a window**.
+   - **Screen saver**: right-click `PixelOffice.scr` and choose **Install**. Keep the file in the same place
+     afterwards.
+
+The program is not digitally signed, so Windows may show a SmartScreen warning the first time.
+
+### Command line
+
+| Command | Result |
+|---|---|
+| `PixelOffice.exe` or `PixelOffice.exe /c` | Opens the settings |
+| `PixelOffice.exe /w` | Opens the office in a window |
+| `PixelOffice.exe /w /top` | Same, always on top of other windows |
+| `PixelOffice.exe /s` | Runs as a full-screen screen saver |
+
+### Settings
+
+Use the **Settings** menu in the window, or the **Settings** button in the Windows screen saver dialog. You can
+change the language and the scenario, choose each agent's character, and delete agents from the list.
+
+## Privacy
+
+- **It only watches.** PixelOffice never controls agents, answers permission requests or writes to Claude Code's
+  folder.
+- **It stays on your computer.** PixelOffice makes no network calls and has no telemetry.
+- **It never shows or stores your content.** Prompts, responses, commands and code are neither displayed nor saved.
+- **Project and session names are visible on screen**, including in the screen saver. A session name may hint at
+  what the conversation is about.
+- **It saves very little.** Your language, your scenario and the list of agents seen (name, type, character and
+  dates) are stored in `%APPDATA%\PixelOffice`.
+
+## How it works
+
+PixelOffice is a single local process, with no service or server:
+
+1. It lists the open sessions with `claude agents --json`, which also tells when a session is waiting for you.
+2. It follows the session transcripts in `~/.claude/projects` (or in `CLAUDE_CONFIG_DIR`, if set) to find out what
+   each agent is doing.
+3. It turns that into a state for each agent, assigns the desks and draws the scene.
+
+The transcript format is not guaranteed to be stable, so a Claude Code update may affect the details shown.
+PixelOffice skips anything it doesn't recognize.
+
+## Development
+
+You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download). The scene is rendered with
+[MonoGame](https://monogame.net), and all the art is drawn in code, with no image files.
+
+```powershell
+git clone https://github.com/landim32/pixeloffice.git
+cd pixeloffice
+dotnet test
+dotnet run --project src/PixelOffice -- /w
+```
+
+To build a self-contained executable:
+
+```powershell
+dotnet publish src/PixelOffice -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+```
+
+To use it as a screen saver, make a copy of `PixelOffice.exe` named `PixelOffice.scr`.
+
+```text
+src/PixelOffice.Core/      agent monitoring, desk assignment and saved data (no UI)
+src/PixelOffice/           window, scene, art, settings and translations
+tests/PixelOffice.Tests/   xUnit tests
+specs/                     specification of each feature
+docs/design/               approved artwork
+```
+
+The project's rules are in its [constitution](.specify/memory/constitution.md). The specifications, the
+constitution and the code comments are written in Portuguese.
+
+Every push to `main` creates a version with [GitVersion](https://gitversion.net) and publishes a release. Commits
+use the `fix:` prefix by default.
+
+## License
+
+[MIT](LICENSE)
+
+PixelOffice is an independent project, not affiliated with or endorsed by Anthropic.
