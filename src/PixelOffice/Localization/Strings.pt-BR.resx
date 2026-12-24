@@ -35,7 +35,7 @@
   <data name="UnexpectedError" xml:space="preserve"><value>O PixelOffice encontrou um erro e será encerrado ({0}).</value></data>
   <data name="NoProject" xml:space="preserve"><value>sem projeto</value></data>
   <data name="GenericAgent" xml:space="preserve"><value>agente genérico</value></data>
-  <data name="SubagentOf" xml:space="preserve"><value>{0} · subagente</value></data>
+  <data name="UnnamedSubagent" xml:space="preserve"><value>subagente</value></data>
   <data name="Searching" xml:space="preserve"><value>Procurando agentes</value></data>
   <data name="NoData" xml:space="preserve"><value>Sem dados do Claude Code</value></data>
   <data name="StateEditing" xml:space="preserve"><value>Editando</value></data>

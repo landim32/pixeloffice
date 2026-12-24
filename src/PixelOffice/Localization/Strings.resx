@@ -35,7 +35,7 @@
   <data name="UnexpectedError" xml:space="preserve"><value>PixelOffice ran into an error and will close ({0}).</value></data>
   <data name="NoProject" xml:space="preserve"><value>no project</value></data>
   <data name="GenericAgent" xml:space="preserve"><value>generic agent</value></data>
-  <data name="SubagentOf" xml:space="preserve"><value>{0} · subagent</value></data>
+  <data name="UnnamedSubagent" xml:space="preserve"><value>subagent</value></data>
   <data name="Searching" xml:space="preserve"><value>Looking for agents</value></data>
   <data name="NoData" xml:space="preserve"><value>No data from Claude Code</value></data>
   <data name="StateEditing" xml:space="preserve"><value>Editing</value></data>
