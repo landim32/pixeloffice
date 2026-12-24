@@ -17,6 +17,10 @@ internal sealed class Scene : IDisposable
     // Os textos são posicionados em uma grade quatro vezes mais fina que a da arte.
     private const int PixelSize = 4;
 
+    // Espaço dos nomes no painel da mesa, e o menor em que o projeto ainda é legível.
+    private const int NameWidth = 164;
+    private const int MinProjectWidth = 16;
+
     private static readonly Color Muted = new(176, 168, 204);
     private static readonly Color Ink = new(24, 18, 36);
 
@@ -135,9 +139,32 @@ internal sealed class Scene : IDisposable
         DrawIcon(x + 3, y + 3, agent.State, color);
         Text(AgentLook.NameOf(agent.State), x + 13, y, 98, 9, color);
 
+        DrawName(agent, left + 13, desk + 11);
+        Text(agent.SessionName, left + 13, desk + 23, NameWidth, 9, Muted);
+    }
+
+    /// <summary>Escreve o projeto e, se for o caso, o subagente. Quando não cabem, só o projeto é encurtado.</summary>
+    private void DrawName(Agent agent, int x, int y)
+    {
+        const int size = 10;
         var project = agent.Project.Length > 0 ? agent.Project : Texts.NoProject;
-        Text(agent.IsSubagent ? Texts.SubagentOf(project) : project, left + 13, desk + 11, 164, 10, Color.White);
-        Text(agent.SessionName, left + 13, desk + 23, 164, 9, Muted);
+        if (!agent.IsSubagent)
+        {
+            Text(project, x, y, NameWidth, size, Color.White);
+            return;
+        }
+
+        var name = agent.Type.Length > 0 ? agent.Type : Texts.UnnamedSubagent;
+        var suffix = $" - {name}";
+        var projectWidth = NameWidth - (int)MathF.Ceiling(MeasureText(suffix, NameWidth, size));
+        if (projectWidth < MinProjectWidth)
+        {
+            Text(name, x, y, NameWidth, size, Color.White);
+            return;
+        }
+
+        Text(project, x, y, projectWidth, size, Color.White);
+        Text(suffix, x + MeasureText(project, projectWidth, size), y, NameWidth, size, Color.White);
     }
 
     private void DrawMessage(OfficeSnapshot office, double seconds)
@@ -188,7 +215,7 @@ internal sealed class Scene : IDisposable
 
     private float MeasureText(string text, int maxWidth, int size) => TextureOf(text, maxWidth, size).Width / _scale;
 
-    private void Text(string text, int x, int y, int maxWidth, int size, Color color)
+    private void Text(string text, float x, int y, int maxWidth, int size, Color color)
     {
         if (!string.IsNullOrWhiteSpace(text))
         {

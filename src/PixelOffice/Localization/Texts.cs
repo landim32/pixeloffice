@@ -110,7 +110,7 @@ internal static class Texts
 
     public static string UnexpectedError(string type) => Format(type);
 
-    public static string SubagentOf(string project) => Format(project);
+    public static string UnnamedSubagent => Get();
 
     public static string ChangeCharacter => Get();
 

@@ -40,6 +40,12 @@ public class TextsTests
     }
 
     [Theory]
+    [InlineData("en", "subagent")]
+    [InlineData("pt-BR", "subagente")]
+    public void Subagent_without_a_name_has_a_generic_one(string language, string expected) =>
+        Assert.Equal(expected, Read(CultureInfo.GetCultureInfo(language))["UnnamedSubagent"]);
+
+    [Theory]
     [InlineData("en", "pt-BR", "en")]
     [InlineData("PT-br", "en-US", "pt-BR")]
     [InlineData(null, "pt-BR", "pt-BR")]
