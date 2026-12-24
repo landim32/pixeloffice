@@ -1,4 +1,5 @@
 using System.Windows.Forms;
+using PixelOffice.Art.Scenarios;
 using PixelOffice.Core.Monitoring;
 using PixelOffice.Core.Storage;
 using PixelOffice.Localization;
@@ -8,7 +9,7 @@ namespace PixelOffice;
 
 internal static class Program
 {
-    private static readonly TimeSpan LanguageInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ChoicesInterval = TimeSpan.FromSeconds(1);
 
     [STAThread]
     private static int Main(string[] args)
@@ -22,8 +23,7 @@ internal static class Program
         try
         {
             var preferences = new Preferences(DataFolder.Default);
-            preferences.TryReadLanguageChange(out var language);
-            Texts.Use(language);
+            ApplyChoices(preferences);
             switch (mode)
             {
                 case LaunchMode.ScreenSaver:
@@ -56,17 +56,20 @@ internal static class Program
         }
     }
 
+    private static void ApplyChoices(Preferences preferences)
+    {
+        if (preferences.TryReadChange(out var choices))
+        {
+            Texts.Use(choices.Language);
+            Scenario.Use(choices.Scenario);
+        }
+    }
+
     private static void Run(Preferences preferences, bool screenSaver, bool topMost)
     {
         // As configurações podem estar abertas em outro processo.
-        using var languageCheck = new System.Threading.Timer(_ =>
-        {
-            if (preferences.TryReadLanguageChange(out var language))
-            {
-                Texts.Use(language);
-            }
-        });
-        languageCheck.Change(LanguageInterval, LanguageInterval);
+        using var choicesCheck = new System.Threading.Timer(_ => ApplyChoices(preferences));
+        choicesCheck.Change(ChoicesInterval, ChoicesInterval);
 
         var history = new AgentHistory(DataFolder.Default, TimeProvider.System);
         using var source = new OfficeSource(() => new AgentMonitor(

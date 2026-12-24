@@ -14,6 +14,9 @@
   <data name="TestModeTitle" xml:space="preserve"><value>PixelOffice – Test Mode</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>PixelOffice Settings</value></data>
   <data name="LanguageLabel" xml:space="preserve"><value>&amp;Language:</value></data>
+  <data name="ScenarioLabel" xml:space="preserve"><value>&amp;Scenario:</value></data>
+  <data name="ScenarioCommon" xml:space="preserve"><value>Regular office</value></data>
+  <data name="ScenarioChristmas" xml:space="preserve"><value>Christmas</value></data>
   <data name="Agents" xml:space="preserve"><value>&amp;Agents seen so far:</value></data>
   <data name="ColumnAgent" xml:space="preserve"><value>Agent</value></data>
   <data name="ColumnKind" xml:space="preserve"><value>Type</value></data>

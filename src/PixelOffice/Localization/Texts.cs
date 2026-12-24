@@ -44,6 +44,12 @@ internal static class Texts
 
     public static string LanguageLabel => Get();
 
+    public static string ScenarioLabel => Get();
+
+    public static string ScenarioCommon => Get();
+
+    public static string ScenarioChristmas => Get();
+
     public static string Agents => Get();
 
     public static string ColumnAgent => Get();

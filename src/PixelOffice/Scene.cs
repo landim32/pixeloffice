@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using PixelOffice.Art;
+using PixelOffice.Art.Scenarios;
 using PixelOffice.Core.Office;
 using PixelOffice.Localization;
 
@@ -27,6 +28,7 @@ internal sealed class Scene : IDisposable
     private OfficePainter _painter;
     private Texture2D _picture;
     private int _size = SeatMap.MinSize;
+    private Scenario _scenario = Scenario.Current;
     private (OfficeSnapshot Office, int Frame)? _painted;
     private bool _moving;
     private double _lastDraw;
@@ -37,7 +39,7 @@ internal sealed class Scene : IDisposable
     {
         _device = device;
         _batch = batch;
-        _painter = new OfficePainter(_size);
+        _painter = new OfficePainter(_size, _scenario);
         _picture = new Texture2D(device, _painter.Width, _painter.Height);
         _pixel = new Texture2D(device, 1, 1);
         _pixel.SetData([Color.White]);
@@ -54,10 +56,13 @@ internal sealed class Scene : IDisposable
 
     public void Draw(OfficeSnapshot office, double seconds)
     {
-        if (office.Size != _size)
+        var scenario = Scenario.Current;
+        if (office.Size != _size || scenario != _scenario)
         {
             _size = office.Size;
-            _painter = new OfficePainter(_size);
+            _scenario = scenario;
+            _painted = null;
+            _painter = new OfficePainter(_size, _scenario);
             _picture.Dispose();
             _picture = new Texture2D(_device, _painter.Width, _painter.Height);
         }

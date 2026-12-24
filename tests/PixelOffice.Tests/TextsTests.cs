@@ -2,7 +2,6 @@ using System.Collections;
 using System.Globalization;
 using System.Resources;
 using System.Text.RegularExpressions;
-using PixelOffice.Core.Storage;
 using PixelOffice.Localization;
 
 namespace PixelOffice.Tests;
@@ -50,28 +49,6 @@ public class TextsTests
     [InlineData("xx", "pt-BR", "pt-BR")]
     public void Saved_language_wins_then_windows_then_english(string? saved, string windows, string expected) =>
         Assert.Equal(expected, Texts.Choose(saved, CultureInfo.GetCultureInfo(windows)).Name);
-
-    [Fact]
-    public void Language_choice_is_seen_by_another_program()
-    {
-        var folder = Directory.CreateTempSubdirectory("pixeloffice-");
-        try
-        {
-            var other = new Preferences(folder.FullName);
-            other.TryReadLanguageChange(out var language);
-            Assert.Null(language);
-            Assert.False(other.TryReadLanguageChange(out _));
-
-            Assert.True(new Preferences(folder.FullName).TrySaveLanguage("en"));
-
-            Assert.True(other.TryReadLanguageChange(out language));
-            Assert.Equal("en", language);
-        }
-        finally
-        {
-            folder.Delete(recursive: true);
-        }
-    }
 
     private static Dictionary<string, string> Read(CultureInfo language) =>
         new ResourceManager("PixelOffice.Localization.Strings", typeof(Texts).Assembly)

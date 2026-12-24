@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using PixelOffice.Art;
 using PixelOffice.Art.Characters;
+using PixelOffice.Art.Scenarios;
 using PixelOffice.Core.Office;
 
 namespace PixelOffice.Tests;
@@ -57,7 +58,7 @@ public class OfficePainterTests
         for (var character = 0; character < Character.All.Count; character++)
         {
             var expected = Text(DrawAlone(character, AgentState.Idle, 0, 0));
-            foreach (var (x, desk) in SeatsOf(new OfficePainter(4), 4))
+            foreach (var (x, desk) in SeatsOf(new OfficePainter(4, Scenario.All[0]), 4))
             {
                 Assert.Equal(expected, Text(DrawAlone(character, AgentState.Idle, x, desk)));
             }
@@ -67,7 +68,7 @@ public class OfficePainterTests
     [Fact]
     public void Smallest_office_keeps_the_approved_layout()
     {
-        var painter = new OfficePainter(3);
+        var painter = new OfficePainter(3, Scenario.All[0]);
 
         Assert.Equal((160, 90), (painter.Width, painter.Height));
         Assert.Equal(
@@ -81,7 +82,7 @@ public class OfficePainterTests
         const int DeskWidth = 47;
         for (var size = 3; size <= 20; size++)
         {
-            var painter = new OfficePainter(size);
+            var painter = new OfficePainter(size, Scenario.All[0]);
             Assert.Equal(painter.Width * 9, painter.Height * 16);
 
             var seats = SeatsOf(painter, size);
@@ -158,7 +159,7 @@ public class OfficePainterTests
         {
             for (var size = 3; size <= 10; size++)
             {
-                var painter = new OfficePainter(size);
+                var painter = new OfficePainter(size, Scenario.All[0]);
                 var empty = new Agent?[size * size];
                 painter.Paint(empty, 1);
                 var still = painter.Pixels.ToArray();
@@ -209,7 +210,7 @@ public class OfficePainterTests
 
     private static Color[] PaintScene(Agent?[] seats, params Mover[] movers)
     {
-        var painter = new OfficePainter(3);
+        var painter = new OfficePainter(3, Scenario.All[0]);
         painter.Paint(seats, 1, movers);
         return painter.Pixels;
     }
@@ -219,7 +220,7 @@ public class OfficePainterTests
 
     private static Color[] Paint(AgentState state, int frame = 1)
     {
-        var painter = new OfficePainter(3);
+        var painter = new OfficePainter(3, Scenario.All[0]);
         var seats = new Agent?[9];
         seats[0] = new Agent("a", "", "", false, state, default);
         painter.Paint(seats, frame);
