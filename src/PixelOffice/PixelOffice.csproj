@@ -11,4 +11,8 @@
     <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.6.1" />
     <ProjectReference Include="..\PixelOffice.Core\PixelOffice.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PixelOffice.Tests" />
+  </ItemGroup>
+
 </Project>

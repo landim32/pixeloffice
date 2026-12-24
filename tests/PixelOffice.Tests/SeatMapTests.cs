@@ -46,6 +46,43 @@ public class SeatMapTests
         Assert.Equal(1, after.Overflow);
     }
 
+    [Fact]
+    public void Visible_agents_never_share_a_character()
+    {
+        var office = Assign([.. Enumerable.Range(1, 12).Select(Session)]);
+
+        Assert.Equal(Enumerable.Range(0, SeatMap.MaxVisibleAgents), office.Seats.Select(agent => agent!.Character).Order());
+    }
+
+    [Fact]
+    public void Agent_keeps_character_when_its_state_and_the_others_change()
+    {
+        var before = Assign([.. Enumerable.Range(1, 9).Select(Session)]);
+
+        var after = Assign([.. Enumerable.Range(5, 9).Select(id => Session(id) with { State = AgentState.Error })]);
+
+        foreach (var agent in after.Seats.Where(agent => int.Parse(agent!.Key) <= 9))
+        {
+            Assert.Equal(before.Seats.Single(old => old!.Key == agent!.Key)!.Character, agent!.Character);
+        }
+
+        Assert.Equal(9, after.Seats.Select(agent => agent!.Character).Distinct().Count());
+    }
+
+    [Fact]
+    public void Session_gets_the_same_character_after_a_restart_regardless_of_seat()
+    {
+        // O valor fixo garante que a escolha não muda de uma execução para outra.
+        var first = Assign(Session(7)).Seats[0]!.Character;
+        Assert.Equal(6, first);
+
+        var restarted = new SeatMap();
+        restarted.Assign([Session(1)], DataStatus.Ready);
+        var office = restarted.Assign([Session(1), Session(7)], DataStatus.Ready);
+
+        Assert.Equal(first, office.Seats[1]!.Character);
+    }
+
     private static Agent Session(int id) => new(
         id.ToString(), "projeto", "sessão", false, AgentState.Working, DateTimeOffset.UnixEpoch.AddMinutes(id));
 

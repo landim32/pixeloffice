@@ -6,7 +6,7 @@
 
 Um executável Windows consulta `claude agents --json` e acompanha os transcripts em segundo plano,
 publica um retrato imutável do escritório e o desenha em uma pequena janela (`/w`) ou em tela cheia
-(`/s`). A arte é provisória até a entrega das camadas.
+(`/s`). A arte é desenhada por código.
 
 ## Technical Context
 

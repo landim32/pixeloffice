@@ -26,7 +26,7 @@ Verificado em 2026-12-23 com o Claude Code 2.1.357 nesta máquina.
 ## Texto e arte sem Content Pipeline
 
 - **Decision**: gerar texturas de texto com `System.Drawing`, no tamanho real da tela, em cache; desenhar a
-  arte provisória por código em uma cena de 480×270.
+  arte por código em uma cena de 640×360.
 - **Rationale**: evita o MGCB e novas dependências, com texto legível em qualquer tamanho.
 - **Alternatives considered**: SpriteFont (exige MGCB); FontStashSharp (dependência extra).
 

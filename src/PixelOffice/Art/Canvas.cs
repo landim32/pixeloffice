@@ -1,0 +1,56 @@
+using Microsoft.Xna.Framework;
+
+namespace PixelOffice.Art;
+
+/// <summary>Imagem em memória, desenhada por pixels, retângulos e mapas de caracteres.</summary>
+internal sealed class Canvas(int width, int height)
+{
+    public Color[] Pixels { get; } = new Color[width * height];
+
+    public static Color Hex(int rgb) => new((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
+
+    public static Color Scale(Color color, double factor) => new(
+        (int)Math.Min(255, color.R * factor),
+        (int)Math.Min(255, color.G * factor),
+        (int)Math.Min(255, color.B * factor));
+
+    public void CopyFrom(Canvas source) => source.Pixels.CopyTo(Pixels, 0);
+
+    public void Set(int x, int y, Color color)
+    {
+        if (x >= 0 && y >= 0 && x < width && y < height)
+        {
+            Pixels[(y * width) + x] = color;
+        }
+    }
+
+    public void Rect(int x, int y, int w, int h, Color color)
+    {
+        for (var row = y; row < y + h; row++)
+        {
+            for (var column = x; column < x + w; column++)
+            {
+                Set(column, row, color);
+            }
+        }
+    }
+
+    /// <summary>Desenha um pixel por caractere; os que não estão na paleta ficam transparentes.</summary>
+    public void Map(int x, int y, IReadOnlyDictionary<char, Color> palette, params ReadOnlySpan<string> rows)
+    {
+        for (var row = 0; row < rows.Length; row++)
+        {
+            for (var column = 0; column < rows[row].Length; column++)
+            {
+                if (palette.TryGetValue(rows[row][column], out var color))
+                {
+                    Set(x + column, y + row, color);
+                }
+            }
+        }
+    }
+
+    /// <summary>Desenha em uma só cor os pixels marcados com <c>#</c>.</summary>
+    public void Map(int x, int y, Color color, params ReadOnlySpan<string> rows) =>
+        Map(x, y, new Dictionary<char, Color> { ['#'] = color }, rows);
+}
