@@ -11,8 +11,13 @@ internal abstract class Character(Look look)
 {
     private static readonly Color MouthInside = Canvas.Hex(0x5a1420);
 
+    private static readonly Color Trousers = Canvas.Hex(0x4a4a72);
+
     private readonly Dictionary<char, Color> _palette = look.Palette;
     private readonly Color _shade = Canvas.Scale(look.Shirt, 0.72);
+
+    /// <summary>Altura das pernas, do chão ao tronco.</summary>
+    public const int LegLength = 11;
 
     /// <summary>
     /// Os visuais de cada personagem, na ordem usada por <see cref="Agent.Character"/> e
@@ -129,6 +134,30 @@ internal abstract class Character(Look look)
         }
     }
 
+    /// <summary>
+    /// Desenha a pessoa em pé, virada para a direita, com os pés em <paramref name="floor"/>. O passo vai de
+    /// 0 a 3; nos ímpares, as pernas estão juntas.
+    /// </summary>
+    public void DrawStanding(Canvas canvas, int x, int floor, int step)
+    {
+        var stride = step switch { 0 => 2, 2 => -2, _ => 0 };
+        var hip = floor - LegLength - (stride == 0 ? 1 : 0);
+        DrawArm(canvas, true, (x + 9, hip - 4), (x + 9 - stride, hip - 1));
+        DrawLeg(canvas, x + 7, hip, x + 7 - stride, floor, Canvas.Scale(Trousers, 0.75));
+        DrawLeg(canvas, x + 4, hip, x + 4 + stride, floor, Trousers);
+        DrawTorso(canvas, x, hip);
+        DrawHead(canvas, x, hip - 5, closed: false);
+        DrawArm(canvas, true, (x + 3, hip - 4), (x + 3 + stride, hip - 1));
+    }
+
+    /// <summary>Desenha a pessoa sentada, parada e com as mãos na mesa.</summary>
+    public void DrawStill(Canvas canvas, int x, int desk)
+    {
+        DrawTorso(canvas, x, desk);
+        DrawHead(canvas, x, desk - 5, closed: false);
+        DrawRestingArm(canvas, x, desk);
+    }
+
     protected virtual void DrawTorso(Canvas canvas, int x, int desk)
     {
         canvas.Rect(x + 4, desk - 6, 6, 1, Shirt);
@@ -199,6 +228,14 @@ internal abstract class Character(Look look)
     }
 
     protected virtual Color ArmColor(int segment) => ShortSleeves && segment > 0 ? Skin : Shirt;
+
+    private static void DrawLeg(Canvas canvas, int hipX, int hip, int footX, int floor, Color color)
+    {
+        var knee = (hip + floor) / 2;
+        canvas.Rect(hipX, hip, 3, knee - hip, color);
+        canvas.Rect(footX, knee, 3, floor - knee, color);
+        canvas.Rect(footX, floor - 1, 4, 1, Canvas.Hex(0x1c1426));
+    }
 
     private void DrawRestingArm(Canvas canvas, int x, int desk) =>
         DrawArm(canvas, true, (x + 1, desk - 4), (x + 2, desk - 2), (x + 10, desk - 2));

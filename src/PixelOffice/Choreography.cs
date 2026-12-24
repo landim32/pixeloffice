@@ -1,0 +1,183 @@
+using PixelOffice.Art;
+using PixelOffice.Core.Office;
+
+namespace PixelOffice;
+
+/// <summary>
+/// Compara cada retrato do escritório com quem está na cena e movimenta quem chega e quem sai: agentes
+/// principais caminham pela lateral mais próxima, e subagentes sobem e descem por baixo da mesa.
+/// </summary>
+internal sealed class Choreography
+{
+    private const double SeatsPerSecond = 1;
+    private const double SecondsToSit = 0.4;
+    private const double SecondsToRise = 0.6;
+
+    // Do primeiro lugar de cada lado até a pessoa ficar toda fora da cena, em lugares.
+    private const double LeftMargin = 0.7;
+    private const double RightMargin = 0.25;
+
+    private readonly List<Person> _people = [];
+
+    // Os agentes que já estavam em execução na primeira leitura aparecem sentados.
+    private bool _animateArrivals;
+
+    /// <summary>Quem está sentado em cada lugar.</summary>
+    public IReadOnlyList<Agent?> Seated { get; private set; } = [];
+
+    /// <summary>Quem está entrando ou saindo.</summary>
+    public IReadOnlyList<Mover> Movers { get; private set; } = [];
+
+    /// <summary>Tira todos da cena sem animação.</summary>
+    /// <param name="animateNext">Se os próximos a chegar entram animados, em vez de já sentados.</param>
+    public void Clear(bool animateNext)
+    {
+        _people.Clear();
+        _animateArrivals = animateNext;
+    }
+
+    /// <param name="elapsed">Segundos desde a chamada anterior.</param>
+    public void Update(OfficeSnapshot office, double elapsed)
+    {
+        if (office.Status != DataStatus.Ready)
+        {
+            Clear(animateNext: false);
+        }
+
+        Follow(office);
+        _animateArrivals = office.Status == DataStatus.Ready;
+
+        foreach (var person in _people.Where(person => person.IsLeaving))
+        {
+            Leave(person, elapsed);
+        }
+
+        _people.RemoveAll(person => person.IsLeaving && person.IsOut(office.Size));
+        foreach (var person in _people.Where(person => !person.IsLeaving))
+        {
+            Enter(person, elapsed);
+        }
+
+        var seated = new Agent?[office.Seats.Count];
+        var movers = new List<Mover>();
+        foreach (var person in _people)
+        {
+            var seat = (person.Row * office.Size) + person.Column;
+            if (person is { IsLeaving: false, Sitting: >= 1 })
+            {
+                seated[seat] = person.Agent;
+            }
+            else
+            {
+                movers.Add(new Mover(
+                    person.Agent, seat, person.FromLeft ? -person.Distance : person.Distance, person.Sitting,
+                    FacesLeft: person.IsLeaving == person.FromLeft));
+            }
+        }
+
+        Seated = seated;
+        Movers = movers;
+    }
+
+    private static void Leave(Person person, double elapsed)
+    {
+        if (person.Sitting > 0)
+        {
+            person.Sitting = Math.Max(0, person.Sitting - (elapsed / person.SecondsToSit));
+        }
+        else
+        {
+            person.Distance += elapsed * SeatsPerSecond;
+        }
+    }
+
+    private void Enter(Person person, double elapsed)
+    {
+        if (person.Distance > 0)
+        {
+            person.Distance = Math.Max(0, person.Distance - (elapsed * SeatsPerSecond));
+        }
+        else if (!_people.Any(other => other != person && other.Sitting > 0 && other.SharesChairWith(person)))
+        {
+            person.Sitting = Math.Min(1, person.Sitting + (elapsed / person.SecondsToSit));
+        }
+    }
+
+    /// <summary>Atualiza quem continua, inclui quem chegou e põe para sair quem não está mais no retrato.</summary>
+    private void Follow(OfficeSnapshot office)
+    {
+        var present = new HashSet<string>();
+        for (var i = 0; i < office.Seats.Count; i++)
+        {
+            if (office.Seats[i] is not { } agent)
+            {
+                continue;
+            }
+
+            present.Add(agent.Key);
+            var person = _people.Find(person => person.Agent.Key == agent.Key);
+            var isNew = person is null;
+            if (person is null)
+            {
+                person = new Person { Agent = agent };
+                _people.Add(person);
+            }
+
+            person.Agent = agent;
+            person.IsLeaving = false;
+            (person.Row, person.Column) = Math.DivRem(i, office.Size);
+            if (isNew)
+            {
+                person.ChooseSide(office.Size);
+                person.Distance = _animateArrivals && !agent.IsSubagent ? person.DistanceToExit(office.Size) : 0;
+                person.Sitting = _animateArrivals ? 0 : 1;
+            }
+        }
+
+        foreach (var person in _people.Where(person => !present.Contains(person.Agent.Key)))
+        {
+            // O escritório pode ter encolhido enquanto a pessoa saía.
+            person.Row = Math.Min(person.Row, office.Size - 1);
+            person.Column = Math.Min(person.Column, office.Size - 1);
+            if (!person.IsLeaving && person.Sitting > 0)
+            {
+                person.ChooseSide(office.Size);
+            }
+
+            person.IsLeaving = true;
+        }
+
+        // Ao encolher, alguém já sentado pode ser levado para a cadeira de quem ainda está saindo.
+        _people.RemoveAll(person => person is { IsLeaving: true, Sitting: > 0 }
+            && _people.Exists(other => other is { IsLeaving: false, Sitting: > 0 } && other.SharesChairWith(person)));
+    }
+
+    private sealed class Person
+    {
+        public required Agent Agent { get; set; }
+
+        public int Row { get; set; }
+
+        public int Column { get; set; }
+
+        public bool FromLeft { get; private set; }
+
+        /// <summary>Caminho até a cadeira, em lugares.</summary>
+        public double Distance { get; set; }
+
+        /// <summary>De 0, em pé ou sob a mesa, a 1, sentado.</summary>
+        public double Sitting { get; set; }
+
+        public bool IsLeaving { get; set; }
+
+        public double SecondsToSit => Agent.IsSubagent ? SecondsToRise : Choreography.SecondsToSit;
+
+        public void ChooseSide(int size) => FromLeft = Column + LeftMargin <= size - Column + RightMargin;
+
+        public double DistanceToExit(int size) => FromLeft ? Column + LeftMargin : size - Column + RightMargin;
+
+        public bool IsOut(int size) => Sitting <= 0 && (Agent.IsSubagent || Distance >= DistanceToExit(size));
+
+        public bool SharesChairWith(Person other) => (Row, Column) == (other.Row, other.Column);
+    }
+}

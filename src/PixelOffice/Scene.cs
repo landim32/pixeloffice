@@ -23,10 +23,13 @@ internal sealed class Scene : IDisposable
     private readonly SpriteBatch _batch;
     private readonly Texture2D _pixel;
     private readonly TextCache _text;
+    private readonly Choreography _choreography = new();
     private OfficePainter _painter;
     private Texture2D _picture;
     private int _size = SeatMap.MinSize;
     private (OfficeSnapshot Office, int Frame)? _painted;
+    private bool _moving;
+    private double _lastDraw;
     private float _scale = 1;
     private Vector2 _origin;
 
@@ -46,6 +49,9 @@ internal sealed class Scene : IDisposable
 
     private int Height => _painter.Height * PixelSize;
 
+    /// <summary>Tira todos da cena sem animação, porque os próximos agentes vêm de outra origem.</summary>
+    public void Clear(bool animateNext) => _choreography.Clear(animateNext);
+
     public void Draw(OfficeSnapshot office, double seconds)
     {
         if (office.Size != _size)
@@ -64,10 +70,16 @@ internal sealed class Scene : IDisposable
             MathF.Floor((viewport.Width - (Width * _scale)) / 2),
             MathF.Floor((viewport.Height - (Height * _scale)) / 2));
 
+        _choreography.Update(office, seconds - _lastDraw);
+        _lastDraw = seconds;
+
+        // Quem se move avança a cada quadro; as poses mudam mais devagar.
+        var wasMoving = _moving;
+        _moving = _choreography.Movers.Count > 0;
         var frame = (int)(seconds * OfficePainter.AnimationsPerSecond);
-        if (_painted != (office, frame))
+        if (_moving || wasMoving || _painted != (office, frame))
         {
-            _painter.Paint(office.Seats, frame);
+            _painter.Paint(_choreography.Seated, frame, _choreography.Movers);
             _picture.SetData(_painter.Pixels);
             _painted = (office, frame);
         }
@@ -75,9 +87,9 @@ internal sealed class Scene : IDisposable
         _device.Clear(Color.Black);
         _batch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp);
         _batch.Draw(_picture, Area(0, 0, Width, Height), Color.White);
-        for (var i = 0; i < office.Seats.Count; i++)
+        for (var i = 0; i < _choreography.Seated.Count; i++)
         {
-            if (office.Seats[i] is { } agent)
+            if (_choreography.Seated[i] is { } agent)
             {
                 DrawLabels(agent, _painter.SeatAt(i));
             }

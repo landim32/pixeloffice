@@ -1,6 +1,7 @@
 using System.Windows.Forms;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using PixelOffice.Core.Office;
 using PixelOffice.Localization;
 using PixelOffice.Settings;
 
@@ -18,6 +19,7 @@ internal sealed class OfficeGame : Game
     private MainMenu? _menu;
     private SpriteBatch? _batch;
     private Scene? _scene;
+    private AgentSimulation? _simulation;
 
     public OfficeGame(OfficeSource source, bool screenSaver, bool topMost)
     {
@@ -75,8 +77,14 @@ internal sealed class OfficeGame : Game
         }
 
         _menu?.UpdateLanguage();
-        _source.Simulation?.Update();
-        var title = _source.Simulation is null ? "PixelOffice" : Texts.TestModeTitle;
+        if (_simulation != _source.Simulation)
+        {
+            _simulation = _source.Simulation;
+            _scene!.Clear(animateNext: _simulation is not null);
+        }
+
+        _simulation?.Update();
+        var title = _simulation is null ? "PixelOffice" : Texts.TestModeTitle;
         if (Window.Title != title)
         {
             Window.Title = title;
