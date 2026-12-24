@@ -38,7 +38,11 @@ internal abstract class Character(Look look)
         Create(Santa.Looks, look => new Santa(look)),
         Create(Metalhead.Looks, look => new Metalhead(look)),
         Create(Commando.Looks, look => new Commando(look)),
+        Create(VeteranPlayer.Looks, look => new VeteranPlayer(look)),
     ];
+
+    /// <summary>Se entra e sai caminhando quando é agente principal; não, para quem sempre vem por baixo da mesa.</summary>
+    public virtual bool Walks => true;
 
     protected Color Skin => look.Skin;
 
@@ -70,6 +74,11 @@ internal abstract class Character(Look look)
     protected virtual int HeadDrop => 0;
 
     protected IReadOnlyDictionary<char, Color> Palette => _palette;
+
+    public static Character Of(Agent agent) => All[agent.Character][agent.Variant];
+
+    /// <summary>Se o agente sobe e desce por baixo da mesa, em vez de caminhar.</summary>
+    public static bool ComesFromBelow(Agent agent) => agent.IsSubagent || !Of(agent).Walks;
 
     /// <summary>Desenha a pessoa com o tampo da mesa em <paramref name="desk"/>.</summary>
     /// <param name="poseFrame">Quadros desde que a pessoa assumiu esta pose; por padrão, há muito tempo.</param>
@@ -171,14 +180,14 @@ internal abstract class Character(Look look)
     }
 
     /// <summary>Desenha a pessoa sentada, parada e com as mãos na mesa.</summary>
-    public void DrawStill(Canvas canvas, int x, int desk, int frame)
+    public virtual void DrawStill(Canvas canvas, int x, int desk, int frame)
     {
         DrawTorso(canvas, x, desk);
         DrawMovingHead(canvas, x, desk - 5, frame);
         DrawRestingArm(canvas, x, desk);
     }
 
-    /// <summary>Desenha o subagente que surge ou some; por padrão, ele sobe e desce por baixo da mesa.</summary>
+    /// <summary>Desenha quem surge ou some no próprio lugar; por padrão, ele sobe e desce por baixo da mesa.</summary>
     /// <param name="person">A pessoa parada, com o tampo da mesa na borda de baixo.</param>
     /// <param name="shown">De 0, ausente, a 1, sentado.</param>
     public virtual void DrawAppearing(Canvas canvas, Canvas person, int x, int desk, double shown)
@@ -188,7 +197,7 @@ internal abstract class Character(Look look)
     }
 
     /// <summary>Desenha quem faz carinho no gato, sem a mão, que passa por cima dele.</summary>
-    public void DrawPetting(Canvas canvas, int x, int desk, AgentState state, int frame)
+    public virtual void DrawPetting(Canvas canvas, int x, int desk, AgentState state, int frame)
     {
         var breath = frame % 18 >= 9 ? 1 : 0;
         DrawTorso(canvas, x, desk);

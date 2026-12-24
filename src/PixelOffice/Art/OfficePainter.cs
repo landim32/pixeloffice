@@ -112,7 +112,7 @@ internal sealed class OfficePainter
         {
             // Por cima do gato.
             var seat = SeatAt(petting);
-            CharacterOf(person).DrawPettingHand(_canvas, seat.X + 6, seat.Y, frame + (petting * 5));
+            Character.Of(person).DrawPettingHand(_canvas, seat.X + 6, seat.Y, frame + (petting * 5));
         }
     }
 
@@ -141,7 +141,7 @@ internal sealed class OfficePainter
 
     private void DrawWalker(Mover mover, int frame)
     {
-        if (mover.Agent.IsSubagent)
+        if (Character.ComesFromBelow(mover.Agent))
         {
             return;
         }
@@ -155,10 +155,10 @@ internal sealed class OfficePainter
     private void DrawSitting(Mover mover, int frame)
     {
         var seat = SeatAt(mover.Seat);
-        if (mover.Agent.IsSubagent)
+        if (Character.ComesFromBelow(mover.Agent))
         {
             _person.Clear();
-            var character = CharacterOf(mover.Agent);
+            var character = Character.Of(mover.Agent);
             character.DrawStill(_person, PersonMargin, _person.Height, frame);
             character.DrawAppearing(_canvas, _person, seat.X + 6 - PersonMargin, seat.Y, mover.Seated);
             return;
@@ -172,16 +172,14 @@ internal sealed class OfficePainter
     private void DrawPerson(Mover mover, int x, int floor, int step, int frame, int bottom)
     {
         _person.Clear();
-        CharacterOf(mover.Agent).DrawStanding(_person, PersonMargin, _person.Height, step, frame);
+        Character.Of(mover.Agent).DrawStanding(_person, PersonMargin, _person.Height, step, frame);
         _canvas.Draw(_person, x - PersonMargin, floor - _person.Height, bottom, mover.FacesLeft);
     }
-
-    private static Character CharacterOf(Agent agent) => Character.All[agent.Character][agent.Variant];
 
     private void DrawSeat(Point seat, Agent? agent, int frame, int poseFrame, bool isPetting)
     {
         var (x, desk) = (seat.X + 6, seat.Y);
-        var shift = agent is null ? 0 : CharacterOf(agent).MonitorShift(agent.State, frame);
+        var shift = agent is null ? 0 : Character.Of(agent).MonitorShift(agent.State, frame);
         Furniture.DrawMonitor(_canvas, x + 17 + shift, desk, agent?.State switch
         {
             null => Canvas.Hex(0x4a4850),
@@ -198,18 +196,18 @@ internal sealed class OfficePainter
         Furniture.DrawChair(_canvas, x - 1, desk);
         if (isPetting)
         {
-            CharacterOf(agent).DrawPetting(_canvas, x, desk, agent.State, frame);
+            Character.Of(agent).DrawPetting(_canvas, x, desk, agent.State, frame);
             return;
         }
 
-        CharacterOf(agent).Draw(_canvas, x, desk, agent.State, frame, poseFrame);
+        Character.Of(agent).Draw(_canvas, x, desk, agent.State, frame, poseFrame);
         if (agent.IsWaiting)
         {
             Furniture.DrawBalloon(_canvas, x + 12, desk - 15 - (frame / 3 % 2));
         }
         else
         {
-            CharacterOf(agent).DrawEffect(_canvas, x, desk, agent.State, frame, poseFrame);
+            Character.Of(agent).DrawEffect(_canvas, x, desk, agent.State, frame, poseFrame);
         }
     }
 }

@@ -116,7 +116,7 @@ public class OfficePainterTests
     [Fact]
     public void Walkers_pass_behind_everyone_seated_in_the_row()
     {
-        foreach (var (character, variant) in Looks())
+        foreach (var (character, variant) in Walkers())
         {
             var seats = new Agent?[9];
             seats[0] = Person(1);
@@ -145,7 +145,7 @@ public class OfficePainterTests
     [Fact]
     public void Walkers_start_and_finish_out_of_the_scene()
     {
-        foreach (var (character, variant) in Looks())
+        foreach (var (character, variant) in Walkers())
         {
             for (var size = 3; size <= 10; size++)
             {
@@ -194,6 +194,9 @@ public class OfficePainterTests
         from character in Enumerable.Range(0, Agent.CharacterCount)
         from variant in Enumerable.Range(0, Agent.VariantCount)
         select (character, variant);
+
+    private static IEnumerable<(int Character, int Variant)> Walkers() =>
+        Looks().Where(look => Character.All[look.Character][look.Variant].Walks);
 
     private static Agent Person(int character, int variant = 0, bool subagent = false) =>
         new("a", "", "", subagent, AgentState.Working, default) { Character = character, Variant = variant };

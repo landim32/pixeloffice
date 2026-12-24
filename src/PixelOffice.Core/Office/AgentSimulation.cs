@@ -19,13 +19,14 @@ public sealed class AgentSimulation
     [
         "demo-store", "demo-api", "demo-blog", "demo-games", "demo-bank",
         "demo-maps", "demo-music", "demo-travel", "demo-school", "demo-gifts", "demo-metal", "demo-action",
+        "demo-arcade",
     ];
 
     private static readonly string[] SubagentTypes =
     [
         "Explore", "Plan", "code-review", "qa-developer", "ux-designer",
         "analyst", "web-developer", "general-purpose", "devops-engineer", "gift-wrapper",
-        "roadie", "field-scout",
+        "roadie", "field-scout", "playtester",
     ];
 
     // As ações repetidas são as mais comuns.

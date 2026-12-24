@@ -63,4 +63,5 @@
   <data name="CharacterSanta" xml:space="preserve"><value>Papai Noel</value></data>
   <data name="CharacterMetalhead" xml:space="preserve"><value>Metaleiro</value></data>
   <data name="CharacterCommando" xml:space="preserve"><value>Combatente</value></data>
+  <data name="CharacterVeteranPlayer" xml:space="preserve"><value>Jogador Veterano</value></data>
 </root>

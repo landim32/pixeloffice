@@ -1,4 +1,5 @@
 using PixelOffice.Art;
+using PixelOffice.Art.Characters;
 using PixelOffice.Core.Office;
 
 namespace PixelOffice;
@@ -137,11 +138,17 @@ internal sealed class Choreography
 
             person.Agent = agent;
             person.IsLeaving = false;
+            if (Character.ComesFromBelow(agent))
+            {
+                // Quem caminhava e trocou para um personagem que não caminha surge no próprio lugar.
+                person.Distance = 0;
+            }
+
             (person.Row, person.Column) = Math.DivRem(i, office.Size);
             if (isNew)
             {
                 person.ChooseSide(office.Size);
-                person.Distance = _animateArrivals && !agent.IsSubagent ? person.DistanceToExit(office.Size) : 0;
+                person.Distance = _animateArrivals && !Character.ComesFromBelow(agent) ? person.DistanceToExit(office.Size) : 0;
                 person.Sitting = _animateArrivals ? 0 : 1;
                 person.PoseSeconds = _animateArrivals ? 0 : double.PositiveInfinity;
             }
@@ -186,13 +193,13 @@ internal sealed class Choreography
 
         public bool IsLeaving { get; set; }
 
-        public double SecondsToSit => Agent.IsSubagent ? SecondsToRise : Choreography.SecondsToSit;
+        public double SecondsToSit => Character.ComesFromBelow(Agent) ? SecondsToRise : Choreography.SecondsToSit;
 
         public void ChooseSide(int size) => FromLeft = Column + LeftMargin <= size - Column + RightMargin;
 
         public double DistanceToExit(int size) => FromLeft ? Column + LeftMargin : size - Column + RightMargin;
 
-        public bool IsOut(int size) => Sitting <= 0 && (Agent.IsSubagent || Distance >= DistanceToExit(size));
+        public bool IsOut(int size) => Sitting <= 0 && (Character.ComesFromBelow(Agent) || Distance >= DistanceToExit(size));
 
         public bool SharesChairWith(Person other) => (Row, Column) == (other.Row, other.Column);
     }
