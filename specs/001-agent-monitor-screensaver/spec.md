@@ -165,9 +165,9 @@ depender de cor e sem expor conteúdo.
 ## Assumptions
 
 - A feature atende um único usuário do Windows e observa apenas o Claude Code instalado nativamente; sessões no WSL, na nuvem ou em outras máquinas ficam fora do escopo.
-- A janela abre com cerca de 480×270 pixels e se comporta como uma janela comum, sem lembrar tamanho e posição. Por padrão, não fica à frente das outras; um parâmetro opcional ativa isso.
+- A janela abre com cerca de 640×360 pixels e se comporta como uma janela comum, sem lembrar tamanho e posição. Por padrão, não fica à frente das outras; um parâmetro opcional ativa isso.
 - Os modos são escolhidos ao abrir o programa; não há troca entre eles durante a execução.
 - Não há opções configuráveis nesta versão, e a miniatura do Windows pode ficar vazia.
 - O Claude Code informa oficialmente, por sessão, quando ela aguarda o usuário e o motivo (documentação consultada em 2026-12-23). Falta validar com um pedido de permissão real.
 - O nome da sessão pode resumir o assunto da conversa. O usuário aceitou exibi-lo nos dois modos, inclusive com a tela visível na sua ausência.
-- A arte definitiva, as poses por ação, o comportamento do gato e o pacote de distribuição ficam para features seguintes. As camadas serão fornecidas pelo usuário.
+- A arte é desenhada por código, no estilo da arte conceitual e sem arquivos de imagem, por decisão do usuário em 2026-12-23.

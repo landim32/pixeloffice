@@ -1,14 +1,14 @@
 <!--
 Sync Impact Report
-- Versão: 1.0.0 → 1.1.0 (MINOR: orientação ampliada, sem remover princípios)
-- Princípios modificados: II. Privacidade por padrão (permite exibir o nome da sessão, por decisão do
-  usuário); IV. Fontes de dados isoladas e tolerantes a mudanças (fonte do estado de espera)
-- Seções modificadas: Conceito Visual e Comportamento (prioridade de lugares e plaquinha); Pendências
+- Versão: 1.2.0 → 1.3.0 (MINOR: regras de arte do padrão minimalista, sem remover princípios)
+- Princípios modificados: nenhum
+- Seções modificadas: Visão do Produto (referência visual); Etapas da arte; Regras de arte; Agente →
+  personagem (escolha do personagem)
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
 - Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: ✅ specs/001-agent-monitor-screensaver/spec.md
-- TODOs: VIRTUAL_RESOLUTION
+- Specs: ✅ specs/005-minimal-pixel-characters/
+- TODOs: nenhum
 -->
 
 # PixelOffice Constitution
@@ -22,8 +22,8 @@ O PixelOffice é uma **proteção de tela para Windows** que mostra, em um escri
 os agentes do Claude Code estão fazendo na máquina. Cada agente (sessão ou subagente) ocupa um
 personagem, e a pose do personagem reflete a ação do agente.
 
-A direção de arte é definida por `docs/pixeloffice-conceito.png`: cena fixa em tela cheia, com
-9 personagens e um gato.
+A aparência dos 9 personagens, do gato e do escritório vem de `docs/pixeloffice-conceito.png`; o estilo
+é o pixel art minimalista aprovado em `docs/design/`.
 
 ## Princípios Fundamentais
 
@@ -106,7 +106,7 @@ A direção de arte é definida por `docs/pixeloffice-conceito.png`: cena fixa e
 | Parado há muito tempo | Dorme, com "Zzz" |
 | Sem agente | Cadeira vazia e monitor apagado |
 
-- Um agente mantém o mesmo personagem enquanto estiver ativo.
+- Um agente mantém o mesmo personagem enquanto estiver visível, sem repetição entre os visíveis.
 - Ferramenta desconhecida, inclusive de MCP, usa a pose genérica de trabalho.
 - Com mais de 9 agentes, a prioridade é: sessões que aguardam o usuário, demais sessões principais e
   subagentes. Um contador mostra os que ficaram de fora.
@@ -115,14 +115,18 @@ A direção de arte é definida por `docs/pixeloffice-conceito.png`: cena fixa e
 
 ### Etapas da arte
 
-1. **Versão 1:** personagens na pose original, animações simples e ícone da ação sobre a cabeça.
-2. **Versão 2:** poses da tabela acima, um personagem por vez.
+1. **Versão 1:** cena e personagens desenhados por código, com poses por estado e ícone da ação.
+2. **Versão 2:** poses próprias para cada ação da tabela acima, um personagem por vez.
 
 ### Regras de arte
 
-- As camadas (cenário vazio, objetos da frente e personagens) são **fornecidas pelo usuário** em PNG
-  com transparência. Agentes **NÃO** geram nem compram arte sem pedido explícito.
-- Enquanto uma camada não for entregue, usar um substituto simples e claramente identificado.
+- A arte é **desenhada por código** em `src/PixelOffice/Art/`, no estilo de `docs/design/`, em uma
+  cena de 160×90. **NÃO** usar PNGs nem outras imagens em execução.
+- Personagens, móveis e fundo usam pixels do mesmo tamanho, cores chapadas e **nenhum** contorno. Só
+  textos e etiquetas usam a resolução da tela.
+- Cada personagem é uma classe em `Art/Characters/`, com aparência e passatempo; as poses ficam na
+  classe base. Personagens **NÃO** dependem do lugar que ocupam e aparecem sem pernas.
+- Agentes **NÃO** compram nem geram imagens sem pedido explícito.
 - Renderizar com `SamplerState.PointClamp`, preservando a proporção da cena, com faixas pretas se
   necessário. **NUNCA** esticar nem suavizar os sprites.
 - Estados não dependem só de cor: usar também pose, ícone ou balão.
@@ -140,7 +144,7 @@ A direção de arte é definida por `docs/pixeloffice-conceito.png`: cena fixa e
 
 - **NÃO** usar Electron, Tauri, navegador embutido, WPF para a cena, Unity, Godot ou Tiled.
 - **NÃO** usar EF Core, PostgreSQL, ASP.NET Core, autenticação, Docker ou Kubernetes.
-- Texturas são PNGs carregados com `Texture2D.FromStream` e desenhados com
+- A cena é pintada em memória, enviada para uma única `Texture2D` e desenhada com
   `BlendState.NonPremultiplied`. **NÃO** usar o MGCB (Content Pipeline) sem justificativa no plano.
 
 ## Estrutura do Repositório
@@ -156,7 +160,7 @@ O projeto tem um único componente, um app desktop Windows, que fica na **raiz**
 │   │   ├── Monitoring/       # CLI e transcripts → eventos
 │   │   └── Office/           # estado dos agentes e ocupação dos personagens
 │   └── PixelOffice/          # executável: argumentos, janela, cena e animação
-│       └── Assets/           # PNGs usados em execução
+│       └── Art/              # arte desenhada por código
 ├── tests/
 │   └── PixelOffice.Tests/    # testes, com transcripts fictícios em Fixtures/
 ├── docs/                     # documentação e arte conceitual
@@ -174,7 +178,6 @@ O projeto tem um único componente, um app desktop Windows, que fica na **raiz**
 | Classes, métodos e propriedades | PascalCase | `TranscriptReader`, `ReadNew()` |
 | Campos privados | _camelCase | `_lastPosition` |
 | Constantes | PascalCase | `MaxVisibleAgents` |
-| Arquivos de asset | kebab-case, em inglês | `hoodie-skeleton-idle.png` |
 
 - `Nullable` habilitado e avisos tratados como erros.
 - Identificadores em inglês. Textos da interface e documentação em pt-BR.
@@ -191,7 +194,7 @@ O projeto tem um único componente, um app desktop Windows, que fica na **raiz**
 ## Distribuição
 
 - Distribuição por **GitHub Releases**: um `.zip` para Windows x64 com o `.scr` (o executável
-  renomeado) e seus assets, publicado como self-contained.
+  renomeado), publicado como self-contained.
 - A compilação e o anexo do `.zip` DEVEM fazer parte do fluxo que cria a release, em runner Windows,
   com os testes aprovados antes da publicação.
 - Não há servidor nem deploy em Kubernetes ou via SSH.
@@ -227,7 +230,7 @@ escopo DEVE declarar que ela está fora do escopo, indicar o agente responsável
 |---|---|---|
 | `analyst` | Documentação, README, diagramas, especificações e requisitos | `docs/`, `README.md` |
 | `ux-designer` | Direção visual e especificação de camadas, poses e quadros — **nunca** código C# | `docs/design/` |
-| `dotnet-developer` | Aplicação C#: monitoramento, estados, MonoGame, modos do `.scr` e integração dos assets | `src/`, `PixelOffice.sln` |
+| `dotnet-developer` | Aplicação C#: monitoramento, estados, MonoGame, modos do `.scr` e arte por código | `src/`, `PixelOffice.sln` |
 | `qa-developer` | Testes xUnit — **nunca** código de produção | `tests/` |
 | `devops-engineer` | Pipelines de build e release | `.github/workflows/`, `GitVersion.yml` |
 
@@ -235,12 +238,12 @@ escopo DEVE declarar que ela está fora do escopo, indicar o agente responsável
 
 - **Fluxo de uma funcionalidade:** `analyst` (especificação) → `ux-designer` (se houver mudança
   visual) → `dotnet-developer` → `qa-developer` → `devops-engineer` (se afetar a release).
-- O usuário fornece a arte final; o `dotnet-developer` a integra em `src/PixelOffice/Assets/`.
+- O `dotnet-developer` desenha a arte em `src/PixelOffice/Art/`; a direção visual é do usuário.
 - Os agentes `react-developer` e `dotnet-mobile-developer` não participam deste projeto.
 
 ## Pendências
 
-- TODO(VIRTUAL_RESOLUTION): definir a resolução interna da cena quando as camadas forem entregues.
+Nenhuma.
 
 ## Governança
 
@@ -251,4 +254,4 @@ escopo DEVE declarar que ela está fora do escopo, indicar o agente responsável
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23
+**Version**: 1.3.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23

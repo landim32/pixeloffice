@@ -22,5 +22,8 @@ public sealed record Agent(
     AgentState State,
     DateTimeOffset StartedAt)
 {
+    /// <summary>Personagem que representa o agente, definido pelo <see cref="SeatMap"/>.</summary>
+    public int Character { get; init; }
+
     public bool IsWaiting => State is AgentState.WaitingPermission or AgentState.WaitingAnswer;
 }

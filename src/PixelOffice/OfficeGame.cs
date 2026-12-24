@@ -38,7 +38,6 @@ internal sealed class OfficeGame : Game
             Window.IsBorderless = true;
             Resize(bounds.Width, bounds.Height);
             Window.Position = new Point(bounds.X, bounds.Y);
-            form.TopMost = true;
             _exit = new ScreenSaverExit();
             form.Activate();
         }
@@ -47,7 +46,12 @@ internal sealed class OfficeGame : Game
             var scale = form.DeviceDpi / 96f;
             Window.AllowUserResizing = true;
             Resize((int)(Scene.Width * scale), (int)(Scene.Height * scale));
-            form.TopMost = _topMost;
+        }
+
+        if (_screenSaver || _topMost)
+        {
+            // O Windows descarta o pedido feito antes de a janela aparecer.
+            form.Shown += (_, _) => form.TopMost = true;
         }
 
         base.Initialize();

@@ -70,7 +70,7 @@ specs/[###-feature]/
 │   │   ├── Monitoring/       # CLI e transcripts → eventos
 │   │   └── Office/           # estado dos agentes e ocupação dos personagens
 │   └── PixelOffice/          # executável: argumentos, janela, cena e animação
-│       └── Assets/           # PNGs usados em execução
+│       └── Art/              # arte desenhada por código
 ├── tests/
 │   └── PixelOffice.Tests/    # testes, com transcripts fictícios em Fixtures/
 ├── docs/                     # documentação e arte conceitual

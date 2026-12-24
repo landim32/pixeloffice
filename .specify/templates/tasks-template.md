@@ -21,7 +21,7 @@ description: "Task list template for feature implementation"
 ## Path Conventions
 
 - **Core (no MonoGame)**: `src/PixelOffice.Core/`
-- **App (MonoGame)**: `src/PixelOffice/`, assets in `src/PixelOffice/Assets/`
+- **App (MonoGame)**: `src/PixelOffice/`, code-drawn art in `src/PixelOffice/Art/`
 - **Tests**: `tests/PixelOffice.Tests/`
 - Paths shown below assume single project - adjust based on plan.md structure
 
