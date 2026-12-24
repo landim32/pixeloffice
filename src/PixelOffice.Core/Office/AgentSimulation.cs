@@ -18,13 +18,14 @@ public sealed class AgentSimulation
     private static readonly string[] Projects =
     [
         "demo-store", "demo-api", "demo-blog", "demo-games", "demo-bank",
-        "demo-maps", "demo-music", "demo-travel", "demo-school", "demo-gifts",
+        "demo-maps", "demo-music", "demo-travel", "demo-school", "demo-gifts", "demo-metal",
     ];
 
     private static readonly string[] SubagentTypes =
     [
         "Explore", "Plan", "code-review", "qa-developer", "ux-designer",
         "analyst", "web-developer", "general-purpose", "devops-engineer", "gift-wrapper",
+        "roadie",
     ];
 
     // As ações repetidas são as mais comuns.

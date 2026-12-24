@@ -30,7 +30,7 @@ public class SantaTests
         for (var step = 0; step < 4; step++)
         {
             var standing = new Canvas(26, 48);
-            Character.All[Santa][variant].DrawStanding(standing, 6, 48, step);
+            Character.All[Santa][variant].DrawStanding(standing, 6, 48, step, 1);
             Assert.Contains(Sack, standing.Pixels);
         }
 
@@ -87,7 +87,7 @@ public class SantaTests
 
         // No fim, sobra só a pessoa parada, sem brilhos.
         var still = new Canvas(160, 90);
-        Character.All[Santa][variant].DrawStill(still, 60, 55);
+        Character.All[Santa][variant].DrawStill(still, 60, 55, 1);
         Assert.All(
             Enumerable.Range(0, previous.Length).Where(i => still.Pixels[i].A == 0),
             i => Assert.Equal(empty[i], previous[i]));

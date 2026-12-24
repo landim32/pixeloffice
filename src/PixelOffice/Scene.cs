@@ -84,7 +84,7 @@ internal sealed class Scene : IDisposable
         var frame = (int)(seconds * OfficePainter.AnimationsPerSecond);
         if (_moving || wasMoving || _painted != (office, frame))
         {
-            _painter.Paint(_choreography.Seated, frame, _choreography.Movers);
+            _painter.Paint(_choreography.Seated, _choreography.PoseSeconds, frame, _choreography.Movers);
             _picture.SetData(_painter.Pixels);
             _painted = (office, frame);
         }

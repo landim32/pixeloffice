@@ -61,4 +61,5 @@
   <data name="CharacterHawaiianShirt" xml:space="preserve"><value>Hawaiian shirt</value></data>
   <data name="CharacterHoodie" xml:space="preserve"><value>Hoodie</value></data>
   <data name="CharacterSanta" xml:space="preserve"><value>Santa Claus</value></data>
+  <data name="CharacterMetalhead" xml:space="preserve"><value>Metalhead</value></data>
 </root>

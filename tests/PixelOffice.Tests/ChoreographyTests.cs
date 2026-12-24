@@ -202,6 +202,33 @@ public class ChoreographyTests
         }
     }
 
+    [Fact]
+    public void Pose_time_starts_when_sitting_down_or_changing_state()
+    {
+        var office = Office(3, (4, Principal("a")));
+        var sleeping = Office(3, (4, Principal("a") with { State = AgentState.Sleeping }));
+
+        // Quem já estava em execução na abertura conta como acomodado.
+        _choreography.Update(OfficeSnapshot.Loading, Step);
+        Show(sleeping);
+        Assert.Equal(double.PositiveInfinity, _choreography.PoseSeconds[4]);
+
+        Show(office);
+        Assert.Equal(0, _choreography.PoseSeconds[4]);
+        Show(office);
+        Show(office);
+        Assert.Equal(2 * Step, _choreography.PoseSeconds[4], 6);
+        Show(sleeping);
+        Assert.Equal(0, _choreography.PoseSeconds[4]);
+
+        // Quem chega já dormindo só começa a contar depois de sentar.
+        Open(3);
+        PlayUntilStill(Office(3));
+        PlayUntilStill(sleeping);
+        Assert.Equal(["a"], SeatedKeys());
+        Assert.InRange(_choreography.PoseSeconds[4], 0, 2 * Step);
+    }
+
     private static Agent Agent(string key, bool subagent) => new(key, "", "", subagent, AgentState.Working, default);
 
     private static Agent Principal(string key) => Agent(key, false);

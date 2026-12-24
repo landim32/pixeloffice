@@ -36,6 +36,7 @@ internal abstract class Character(Look look)
         Create(HawaiianShirt.Looks, look => new HawaiianShirt(look)),
         Create(Hoodie.Looks, look => new Hoodie(look)),
         Create(Santa.Looks, look => new Santa(look)),
+        Create(Metalhead.Looks, look => new Metalhead(look)),
     ];
 
     protected Color Skin => look.Skin;
@@ -64,8 +65,12 @@ internal abstract class Character(Look look)
     /// <summary>Quanto a cabeça desce sobre o tronco, para barbas e cabelos compridos.</summary>
     protected virtual int HeadDrop => 0;
 
+    protected IReadOnlyDictionary<char, Color> Palette => _palette;
+
     /// <summary>Desenha a pessoa com o tampo da mesa em <paramref name="desk"/>.</summary>
-    public virtual void Draw(Canvas canvas, int x, int desk, AgentState state, int frame)
+    /// <param name="poseFrame">Quadros desde que a pessoa assumiu esta pose; por padrão, há muito tempo.</param>
+    public virtual void Draw(
+        Canvas canvas, int x, int desk, AgentState state, int frame, int poseFrame = int.MaxValue)
     {
         var closed = state == AgentState.Sleeping || frame % 24 == 0;
         var breath = frame % 18 >= 9 ? 1 : 0;
@@ -142,7 +147,7 @@ internal abstract class Character(Look look)
     /// Desenha a pessoa em pé, virada para a direita, com os pés em <paramref name="floor"/>. O passo vai de
     /// 0 a 3; nos ímpares, as pernas estão juntas.
     /// </summary>
-    public virtual void DrawStanding(Canvas canvas, int x, int floor, int step)
+    public virtual void DrawStanding(Canvas canvas, int x, int floor, int step, int frame)
     {
         var stride = step switch { 0 => 2, 2 => -2, _ => 0 };
         var hip = floor - LegLength - (stride == 0 ? 1 : 0);
@@ -150,15 +155,15 @@ internal abstract class Character(Look look)
         DrawLeg(canvas, x + 7, hip, x + 7 - stride, floor, Canvas.Scale(TrousersColor, 0.75));
         DrawLeg(canvas, x + 4, hip, x + 4 + stride, floor, TrousersColor);
         DrawTorso(canvas, x, hip);
-        DrawHead(canvas, x, hip - 5, closed: false);
+        DrawMovingHead(canvas, x, hip - 5, frame);
         DrawArm(canvas, true, (x + 3, hip - 4), (x + 3 + stride, hip - 1));
     }
 
     /// <summary>Desenha a pessoa sentada, parada e com as mãos na mesa.</summary>
-    public void DrawStill(Canvas canvas, int x, int desk)
+    public void DrawStill(Canvas canvas, int x, int desk, int frame)
     {
         DrawTorso(canvas, x, desk);
-        DrawHead(canvas, x, desk - 5, closed: false);
+        DrawMovingHead(canvas, x, desk - 5, frame);
         DrawRestingArm(canvas, x, desk);
     }
 
@@ -171,14 +176,25 @@ internal abstract class Character(Look look)
         canvas.Draw(person, x, desk + depth - person.Height, bottom: desk, flip: false);
     }
 
-    /// <summary>Desenha o som de quem está ocioso ou dormindo.</summary>
-    public virtual void DrawRestSound(Canvas canvas, int x, int desk, AgentState state, int frame)
+    /// <summary>Quanto o monitor sai do lugar, em pixels, por causa do que a pessoa está fazendo.</summary>
+    public virtual int MonitorShift(AgentState state, int frame) => 0;
+
+    /// <summary>Desenha o que aparece em volta da pessoa: o ronco ou as gotas de susto.</summary>
+    public virtual void DrawEffect(Canvas canvas, int x, int desk, AgentState state, int frame)
     {
         if (state == AgentState.Sleeping)
         {
             Furniture.DrawSnore(canvas, x + 13, desk - 22 - (frame / 6 % 2));
         }
+        else if (state == AgentState.Error && frame / 3 % 2 == 0)
+        {
+            Furniture.DrawPanic(canvas, x, desk);
+        }
     }
+
+    /// <summary>A cabeça de quem está entrando ou saindo.</summary>
+    protected virtual void DrawMovingHead(Canvas canvas, int x, int chin, int frame) =>
+        DrawHead(canvas, x, chin, closed: false);
 
     protected virtual void DrawTorso(Canvas canvas, int x, int desk)
     {
@@ -259,7 +275,7 @@ internal abstract class Character(Look look)
         canvas.Rect(footX, floor - 1, 4, 1, Canvas.Hex(0x1c1426));
     }
 
-    private void DrawRestingArm(Canvas canvas, int x, int desk) =>
+    protected void DrawRestingArm(Canvas canvas, int x, int desk) =>
         DrawArm(canvas, true, (x + 1, desk - 4), (x + 2, desk - 2), (x + 10, desk - 2));
 
     protected void DrawHead(Canvas canvas, int x, int chin, bool closed)

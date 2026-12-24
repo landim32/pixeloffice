@@ -66,11 +66,12 @@ internal sealed class Santa(Look look) : Character(look)
 
     protected override Color TrousersColor => Canvas.Scale(Shirt, 0.85);
 
-    public override void Draw(Canvas canvas, int x, int desk, AgentState state, int frame)
+    public override void Draw(
+        Canvas canvas, int x, int desk, AgentState state, int frame, int poseFrame = int.MaxValue)
     {
         if (state is not (AgentState.Idle or AgentState.Sleeping))
         {
-            base.Draw(canvas, x, desk, state, frame);
+            base.Draw(canvas, x, desk, state, frame, poseFrame);
             return;
         }
 
@@ -88,14 +89,14 @@ internal sealed class Santa(Look look) : Character(look)
         DrawArm(canvas, true, (x + 12, desk - 4), (x + 13, desk - 2), (x + 8, desk - 2 - laugh));
     }
 
-    public override void DrawStanding(Canvas canvas, int x, int floor, int step)
+    public override void DrawStanding(Canvas canvas, int x, int floor, int step, int frame)
     {
         var top = floor - LegLength - 11 - (step % 2);
         canvas.Map(
             x - 6, top, Sack,
             "..yy.g...", "..yyrg...", "...dd....", "..bbbb...", ".bllbbb..", "bblbbbbb.", "blbbbbbb.", "bbbbbbbd.",
             "bbbbbbbd.", "dbbbbbdd.", ".dddddd..");
-        base.DrawStanding(canvas, x, floor, step);
+        base.DrawStanding(canvas, x, floor, step, frame);
 
         // A alça passa por cima do ombro.
         canvas.Rect(x + 2, top + 6, 2, 1, Sack['l']);
@@ -137,8 +138,14 @@ internal sealed class Santa(Look look) : Character(look)
         }
     }
 
-    public override void DrawRestSound(Canvas canvas, int x, int desk, AgentState state, int frame)
+    public override void DrawEffect(Canvas canvas, int x, int desk, AgentState state, int frame)
     {
+        if (state is not (AgentState.Idle or AgentState.Sleeping))
+        {
+            base.DrawEffect(canvas, x, desk, state, frame);
+            return;
+        }
+
         // Um "HO" por risada, até três, e uma pausa.
         var laughs = Math.Min(3, 1 + (frame / FramesPerLaugh % 4));
         for (var i = 0; i < laughs; i++)

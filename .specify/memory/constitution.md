@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Versão: 1.6.0 → 1.7.0 (MINOR: sessão sem nenhuma mensagem não aparece)
+- Versão: 1.7.0 → 1.8.0 (MINOR: Metaleiro e animação própria de erro)
 - Princípios modificados: nenhum
-- Seções modificadas: Agente → personagem
+- Seções modificadas: Visão do Produto; Agente → personagem; Regras de arte
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
 - Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: nenhuma (correção pontual)
+- Specs: ✅ specs/014-metalhead-character/
 - TODOs: nenhum
 -->
 
@@ -22,8 +22,8 @@ os agentes do Claude Code estão fazendo na máquina. Cada agente (sessão ou su
 personagem, e a pose do personagem reflete a ação do agente.
 
 A aparência dos 9 primeiros personagens, do gato e do escritório vem de `docs/pixeloffice-conceito.png`;
-a do Papai Noel, o décimo, está em `docs/design/`. O estilo é o pixel art minimalista aprovado em
-`docs/design/`.
+a do Papai Noel, o décimo, e a do Metaleiro, o décimo primeiro, estão em `docs/design/`. O estilo é o
+pixel art minimalista aprovado em `docs/design/`.
 
 ## Princípios Fundamentais
 
@@ -104,10 +104,10 @@ a do Papai Noel, o décimo, está em `docs/design/`. O estilo é o pixel art min
 | Lendo ou pesquisando | Mão no queixo, olhando a tela |
 | Planejando ou criando subagentes | Aponta para o quadro |
 | Executando comandos | Digita, e as luzes do rack piscam |
-| Erro em ferramenta | Mãos na cabeça, gritando |
+| Erro em ferramenta | Mãos na cabeça, gritando; o Metaleiro bate com a guitarra no monitor |
 | Aguardando o usuário | Olha para a tela com um balão "!" |
 | Ocioso | Pose própria do personagem |
-| Parado há muito tempo | Dorme, com "Zzz"; o Papai Noel ri, com "HO HO HO", também quando ocioso |
+| Parado há muito tempo | Dorme, com "Zzz"; o Papai Noel ri, com "HO HO HO", também quando ocioso; o Metaleiro ouve música com fone |
 | Sem agente | Cadeira vazia e monitor apagado |
 
 - O personagem pertence ao agente: subagentes são identificados pelo tipo, em qualquer projeto, e
@@ -136,9 +136,9 @@ a do Papai Noel, o décimo, está em `docs/design/`. O estilo é o pixel art min
 - Personagens, móveis e fundo usam pixels do mesmo tamanho, cores chapadas e **nenhum** contorno. Só
   textos e etiquetas usam a resolução da tela.
 - Cada personagem é uma classe em `Art/Characters/`, com aparência e passatempo; as poses ficam na
-  classe base. Um personagem **PODE** ter animação própria de caminhada, de aparição como subagente e de
-  repouso; quem não tem usa o padrão da classe base. Personagens **NÃO** dependem do lugar que ocupam e
-  aparecem sem pernas.
+  classe base. Um personagem **PODE** ter animação própria de caminhada, de aparição como subagente, de
+  erro e de repouso; quem não tem usa o padrão da classe base. Personagens **NÃO** dependem do lugar
+  que ocupam e aparecem sem pernas.
 - Cada personagem tem três visuais, que mudam só as cores de pele, cabelo e roupa.
 - Agentes **NÃO** compram nem geram imagens sem pedido explícito.
 - Renderizar com `SamplerState.PointClamp`, preservando a proporção da cena, com faixas pretas se
@@ -274,4 +274,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.7.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
+**Version**: 1.8.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
