@@ -106,6 +106,22 @@ public sealed class AgentHistoryTests : IDisposable
     }
 
     [Fact]
+    public void Change_with_the_same_size_and_time_is_noticed()
+    {
+        var office = Open();
+        Run(office, Session("alfa"));
+        Assert.True(office.TrySetCharacter(office.List().Single(), 1));
+        Assert.Equal(1, office.List().Single().Character);
+        var written = System.IO.File.GetLastWriteTimeUtc(File);
+
+        // Outro processo grava dentro da mesma marcação do relógio.
+        Assert.True(Open().TrySetCharacter(office.List().Single(), 2));
+        System.IO.File.SetLastWriteTimeUtc(File, written);
+
+        Assert.Equal(2, office.List().Single().Character);
+    }
+
+    [Fact]
     public void Agent_stays_listed_when_the_deletion_cannot_be_saved()
     {
         var history = Open();

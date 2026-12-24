@@ -13,6 +13,7 @@ internal sealed class JsonFile<T>(string path)
     private const int Attempts = 5;
 
     private static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan ClockAmbiguity = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(50);
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
@@ -35,8 +36,11 @@ internal sealed class JsonFile<T>(string path)
                 return false;
             }
 
+            // Outra gravação pode cair na mesma marcação do relógio, com o mesmo tamanho; por isso, um arquivo
+            // recém-gravado é relido até a data deixar de ser ambígua.
+            var isSettled = (DateTime.UtcNow - version.Item1).Duration() > ClockAmbiguity;
             content = Read(out _);
-            _lastRead = version;
+            _lastRead = isSettled ? version : null;
             return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
