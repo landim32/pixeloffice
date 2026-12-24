@@ -62,7 +62,7 @@ internal sealed class OfficePainter
         }
 
         Furniture.DrawChair(_canvas, x - 1, desk);
-        Character.All[agent.Character].Draw(_canvas, x, desk, agent.State, frame);
+        Character.All[agent.Character][agent.Variant].Draw(_canvas, x, desk, agent.State, frame);
         if (agent.IsWaiting)
         {
             Furniture.DrawBalloon(_canvas, x + 12, desk - 15 - (frame / 3 % 2));

@@ -3,8 +3,17 @@ using Microsoft.Xna.Framework;
 namespace PixelOffice.Art.Characters;
 
 /// <summary>Cabeludo com chapéu de alumínio.</summary>
-internal sealed class TinFoilHat() : Character(skin: 0xe89e70, hair: 0x804c2c, shirt: 0x423c58, ('F', 0xd2d4e2), ('f', 0x9698ae), ('g', 0xf6f6ff))
+internal sealed class TinFoilHat(Look look) : Character(look)
 {
+    public static Look[] Looks { get; } =
+    [
+        new(0xe89e70, 0x804c2c, 0x423c58, ('F', 0xd2d4e2), ('f', 0x9698ae), ('g', 0xf6f6ff)),
+        new(
+            0x94583a, 0x54465a, 0xa05a30,
+            ('F', 0xd2d4e2), ('f', 0x9698ae), ('g', 0xf6f6ff), ('L', 0xbf8058)),
+        new(0xf6cba8, 0xc89a4c, 0x2e5a78, ('F', 0xd2d4e2), ('f', 0x9698ae), ('g', 0xf6f6ff)),
+    ];
+
     protected override string[] Head { get; } =
     [
         "......g.......",

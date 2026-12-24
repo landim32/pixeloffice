@@ -1,15 +1,15 @@
 namespace PixelOffice.Core.Office;
 
 /// <summary>
-/// Distribui os agentes pelos lugares e pelos personagens. Quem continua visível mantém os dois, e não
-/// há personagens repetidos.
+/// Distribui os agentes pelos lugares e dá um visual a cada instância. Quem continua visível mantém os
+/// dois.
 /// </summary>
 public sealed class SeatMap
 {
     public const int MaxVisibleAgents = 9;
 
     private readonly string?[] _keys = new string?[MaxVisibleAgents];
-    private readonly int[] _characters = new int[MaxVisibleAgents];
+    private readonly int[] _variants = new int[MaxVisibleAgents];
 
     public OfficeSnapshot Assign(IReadOnlyCollection<Agent> agents, DataStatus status)
     {
@@ -22,50 +22,44 @@ public sealed class SeatMap
             .ToDictionary(agent => agent.Key);
 
         var seats = new Agent?[MaxVisibleAgents];
-        var taken = new bool[MaxVisibleAgents];
         for (var i = 0; i < seats.Length; i++)
         {
             if (_keys[i] is { } key && visible.Remove(key, out var seated))
             {
-                seats[i] = seated with { Character = _characters[i] };
-                taken[_characters[i]] = true;
+                seats[i] = seated with { Variant = _variants[i] };
             }
         }
 
         foreach (var newcomer in visible.Values.OrderBy(Priority).ThenBy(agent => agent.StartedAt))
         {
-            seats[Array.IndexOf(seats, null)] = newcomer with { Character = TakeCharacter(newcomer.Key, taken) };
+            seats[Array.IndexOf(seats, null)] = newcomer with { Variant = FreeVariant(newcomer.Character, seats) };
         }
 
         for (var i = 0; i < seats.Length; i++)
         {
             _keys[i] = seats[i]?.Key;
-            _characters[i] = seats[i]?.Character ?? 0;
+            _variants[i] = seats[i]?.Variant ?? 0;
         }
 
         return new OfficeSnapshot(seats, Math.Max(0, agents.Count - MaxVisibleAgents), status);
     }
 
     /// <summary>
-    /// Parte sempre do mesmo personagem para a mesma chave e, se ele estiver ocupado, pega o próximo
-    /// livre. Usa FNV-1a porque <see cref="string.GetHashCode()"/> muda a cada execução.
+    /// Escolhe o visual menos usado entre os visíveis com o mesmo personagem; no empate, o primeiro, que
+    /// é o original.
     /// </summary>
-    private static int TakeCharacter(string key, bool[] taken)
+    private static int FreeVariant(int character, IEnumerable<Agent?> seats)
     {
-        var hash = 2166136261u;
-        foreach (var letter in key)
+        var uses = new int[Agent.VariantCount];
+        foreach (var agent in seats)
         {
-            hash = unchecked((hash ^ letter) * 16777619u);
+            if (agent?.Character == character)
+            {
+                uses[agent.Variant]++;
+            }
         }
 
-        var character = (int)(hash % (uint)taken.Length);
-        while (taken[character])
-        {
-            character = (character + 1) % taken.Length;
-        }
-
-        taken[character] = true;
-        return character;
+        return Array.IndexOf(uses, uses.Min());
     }
 
     private static int Priority(Agent agent) => agent.IsWaiting ? 0 : agent.IsSubagent ? 2 : 1;

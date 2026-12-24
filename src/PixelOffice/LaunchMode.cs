@@ -26,4 +26,8 @@ public static class LaunchArguments
     public static bool IsTopMost(IReadOnlyList<string> args) =>
         Parse(args) == LaunchMode.Window
         && args.Skip(1).Any(arg => arg.Trim().ToLowerInvariant() is "/top" or "-top");
+
+    /// <summary>Janela do Windows que pediu as configurações (<c>/c:&lt;hwnd&gt;</c>), ou zero.</summary>
+    public static nint OwnerWindow(IReadOnlyList<string> args) =>
+        args.Count > 0 && args[0].Trim().Split(':') is [_, var handle] && nint.TryParse(handle, out var owner) ? owner : 0;
 }

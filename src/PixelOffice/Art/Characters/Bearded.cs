@@ -1,8 +1,15 @@
 namespace PixelOffice.Art.Characters;
 
 /// <summary>Barbudo com a camiseta do invasor.</summary>
-internal sealed class Bearded() : Character(skin: 0xe2986c, hair: 0x5c3828, shirt: 0x4c4668)
+internal sealed class Bearded(Look look) : Character(look)
 {
+    public static Look[] Looks { get; } =
+    [
+        new(0xe2986c, 0x5c3828, 0x4c4668),
+        new(0xa0643c, 0x4c4054, 0x8a3a3a, ('L', 0xc98a5c)),
+        new(0xf2c09a, 0xc8803a, 0x2f6a5c),
+    ];
+
     protected override string[] Head { get; } =
     [
         "....HHHHHH....",

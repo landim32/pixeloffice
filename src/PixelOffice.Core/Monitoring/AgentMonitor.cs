@@ -1,5 +1,6 @@
 using System.Text.Json;
 using PixelOffice.Core.Office;
+using PixelOffice.Core.Storage;
 
 namespace PixelOffice.Core.Monitoring;
 
@@ -7,11 +8,15 @@ namespace PixelOffice.Core.Monitoring;
 public sealed class AgentMonitor(
     string claudeDirectory,
     Func<CancellationToken, Task<IReadOnlyList<ClaudeSession>?>> readSessions,
+    AgentHistory history,
     TimeProvider timeProvider) : IDisposable
 {
     public static readonly TimeSpan SleepAfter = TimeSpan.FromMinutes(10);
     public static readonly TimeSpan KeepStaleDataFor = TimeSpan.FromSeconds(30);
     public static readonly TimeSpan AbandonedSubagentAfter = TimeSpan.FromMinutes(30);
+
+    // O arquivo com o tipo do subagente pode surgir um instante depois do transcript.
+    private static readonly TimeSpan WaitForMetadata = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan TranscriptInterval = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan SessionInterval = TimeSpan.FromSeconds(2);
@@ -75,9 +80,9 @@ public sealed class AgentMonitor(
         }
 
         _tails = tails;
-        _snapshot = _seats.Assign(
-            agents.DistinctBy(agent => agent.Key).ToArray(),
-            _lastSuccess is null ? DataStatus.Unavailable : DataStatus.Ready);
+        _snapshot = _lastSuccess is null
+            ? _seats.Assign([], DataStatus.Unavailable)
+            : _seats.Assign(history.Assign([.. agents.DistinctBy(agent => agent.Key)]), DataStatus.Ready);
     }
 
     private async Task RunAsync()
@@ -179,7 +184,14 @@ public sealed class AgentMonitor(
 
         foreach (var file in folder.EnumerateFiles("agent-*.jsonl", SearchOption.AllDirectories))
         {
-            if (file.LastWriteTimeUtc < oldest.UtcDateTime || IsFinished(file.FullName))
+            if (file.LastWriteTimeUtc < oldest.UtcDateTime)
+            {
+                continue;
+            }
+
+            var metadata = ReadMetadata(file.FullName);
+            if (metadata is { Finished: true }
+                || (metadata is null && timeProvider.GetUtcNow() - file.CreationTimeUtc < WaitForMetadata))
             {
                 continue;
             }
@@ -187,12 +199,16 @@ public sealed class AgentMonitor(
             if (ReadTail(file.FullName, tails) is { TurnEnded: false } tail)
             {
                 yield return new Agent(
-                    file.FullName, session.Project, session.Name, true, tail.State, file.CreationTimeUtc);
+                    file.FullName, session.Project, session.Name, true, tail.State, file.CreationTimeUtc)
+                {
+                    Type = metadata?.Type ?? "",
+                };
             }
         }
     }
 
-    private static bool IsFinished(string transcript)
+    /// <returns>Os dados do subagente, ou <c>null</c> se o arquivo não existe ou é inválido.</returns>
+    private static (bool Finished, string? Type)? ReadMetadata(string transcript)
     {
         try
         {
@@ -200,12 +216,12 @@ public sealed class AgentMonitor(
                 Path.ChangeExtension(transcript, ".meta.json"),
                 FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var document = JsonDocument.Parse(stream);
-            return document.RootElement.IsTrue("finished");
+            return (document.RootElement.IsTrue("finished"), document.RootElement.Text("agentType"));
         }
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or JsonException)
         {
-            return false;
+            return null;
         }
     }
 

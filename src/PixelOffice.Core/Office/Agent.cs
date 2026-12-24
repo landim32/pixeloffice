@@ -22,8 +22,22 @@ public sealed record Agent(
     AgentState State,
     DateTimeOffset StartedAt)
 {
-    /// <summary>Personagem que representa o agente, definido pelo <see cref="SeatMap"/>.</summary>
+    public const int CharacterCount = 9;
+    public const int VariantCount = 3;
+
+    /// <summary>Tipo do subagente, como <c>dotnet-developer</c>; vazio se não informado.</summary>
+    public string Type { get; init; } = "";
+
+    /// <summary>
+    /// O que identifica o agente entre execuções: o tipo do subagente ou o projeto da sessão principal.
+    /// </summary>
+    public string Name => IsSubagent ? Type : Project;
+
+    /// <summary>Personagem que representa o agente, guardado no histórico.</summary>
     public int Character { get; init; }
+
+    /// <summary>Visual do personagem, definido pelo <see cref="SeatMap"/> para cada instância.</summary>
+    public int Variant { get; init; }
 
     public bool IsWaiting => State is AgentState.WaitingPermission or AgentState.WaitingAnswer;
 }

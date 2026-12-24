@@ -2,6 +2,7 @@ using System.Windows.Forms;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using PixelOffice.Core.Monitoring;
+using PixelOffice.Settings;
 
 namespace PixelOffice;
 
@@ -14,6 +15,7 @@ internal sealed class OfficeGame : Game
     private readonly bool _screenSaver;
     private readonly bool _topMost;
     private ScreenSaverExit? _exit;
+    private MainMenu? _menu;
     private SpriteBatch? _batch;
     private Scene? _scene;
 
@@ -45,7 +47,8 @@ internal sealed class OfficeGame : Game
         {
             var scale = form.DeviceDpi / 96f;
             Window.AllowUserResizing = true;
-            Resize((int)(Scene.Width * scale), (int)(Scene.Height * scale));
+            _menu = new MainMenu(form, openSettings: () => SettingsWindow.OpenFromOffice(_topMost), exit: Exit);
+            Resize((int)(Scene.Width * scale), (int)(Scene.Height * scale) + _menu.Height);
         }
 
         if (_screenSaver || _topMost)
@@ -70,11 +73,16 @@ internal sealed class OfficeGame : Game
             Exit();
         }
 
+        _menu?.UpdateLanguage();
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
+        // A cena ocupa a área abaixo do menu.
+        var screen = GraphicsDevice.PresentationParameters;
+        var top = _menu?.Height ?? 0;
+        GraphicsDevice.Viewport = new Viewport(0, top, screen.BackBufferWidth, Math.Max(1, screen.BackBufferHeight - top));
         _scene!.Draw(_monitor.Snapshot, gameTime.TotalGameTime.TotalSeconds);
         base.Draw(gameTime);
     }

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Settings" xml:space="preserve"><value>&amp;Settings…</value></data>
+  <data name="Exit" xml:space="preserve"><value>E&amp;xit</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>PixelOffice Settings</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>&amp;Language:</value></data>
+  <data name="Agents" xml:space="preserve"><value>&amp;Agents seen so far:</value></data>
+  <data name="ColumnAgent" xml:space="preserve"><value>Agent</value></data>
+  <data name="ColumnKind" xml:space="preserve"><value>Type</value></data>
+  <data name="ColumnLastRun" xml:space="preserve"><value>Last run</value></data>
+  <data name="KindSession" xml:space="preserve"><value>Main session</value></data>
+  <data name="KindSubagent" xml:space="preserve"><value>Subagent</value></data>
+  <data name="NoAgents" xml:space="preserve"><value>No agents yet. They will appear here after they run while PixelOffice is open.</value></data>
+  <data name="Delete" xml:space="preserve"><value>&amp;Delete…</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="OpenWindow" xml:space="preserve"><value>&amp;Open office in a window</value></data>
+  <data name="DeleteQuestion" xml:space="preserve"><value>Delete “{0}”?</value></data>
+  <data name="DeleteExplanation" xml:space="preserve"><value>The next time this agent starts, it will get a randomly chosen character. The running agent is not affected.</value></data>
+  <data name="ConfirmDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>PixelOffice could not save the change. Check the available disk space and the permissions of the folder {0}.</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>PixelOffice ran into an error and will close ({0}).</value></data>
+  <data name="NoProject" xml:space="preserve"><value>no project</value></data>
+  <data name="GenericAgent" xml:space="preserve"><value>generic agent</value></data>
+  <data name="SubagentOf" xml:space="preserve"><value>{0} · subagent</value></data>
+  <data name="Searching" xml:space="preserve"><value>Looking for agents</value></data>
+  <data name="NoData" xml:space="preserve"><value>No data from Claude Code</value></data>
+  <data name="Overflow" xml:space="preserve"><value>+{0} not shown</value></data>
+  <data name="StateEditing" xml:space="preserve"><value>Editing</value></data>
+  <data name="StateReading" xml:space="preserve"><value>Reading</value></data>
+  <data name="StatePlanning" xml:space="preserve"><value>Planning</value></data>
+  <data name="StateRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="StateWorking" xml:space="preserve"><value>Working</value></data>
+  <data name="StateError" xml:space="preserve"><value>Error</value></data>
+  <data name="StateWaitingPermission" xml:space="preserve"><value>Needs permission</value></data>
+  <data name="StateWaitingAnswer" xml:space="preserve"><value>Needs an answer</value></data>
+  <data name="StateIdle" xml:space="preserve"><value>Idle</value></data>
+  <data name="StateSleeping" xml:space="preserve"><value>Sleeping</value></data>
+</root>

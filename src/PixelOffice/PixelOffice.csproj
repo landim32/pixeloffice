@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
   <ItemGroup>
     <!-- Os nomes de WinForms e System.Drawing colidem com os do MonoGame. -->
@@ -14,5 +15,4 @@
   <ItemGroup>
     <InternalsVisibleTo Include="PixelOffice.Tests" />
   </ItemGroup>
-
 </Project>

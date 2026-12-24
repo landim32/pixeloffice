@@ -1,8 +1,15 @@
 namespace PixelOffice.Art.Characters;
 
 /// <summary>Barbudo de cabelo cacheado e moletom com capuz.</summary>
-internal sealed class Hoodie() : Character(skin: 0xd68e62, hair: 0x5e3826, shirt: 0x8e8a9c)
+internal sealed class Hoodie(Look look) : Character(look)
 {
+    public static Look[] Looks { get; } =
+    [
+        new(0xd68e62, 0x5e3826, 0x8e8a9c),
+        new(0x925836, 0x4c4258, 0x3f6a9a, ('L', 0xbe8056)),
+        new(0xf4c6a0, 0xb8642e, 0x5c8a4a),
+    ];
+
     protected override string[] Head { get; } =
     [
         "....HH.HHH....",

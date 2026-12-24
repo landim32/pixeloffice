@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using PixelOffice.Core.Office;
+using PixelOffice.Localization;
 
 namespace PixelOffice.Art;
 
@@ -22,16 +23,16 @@ internal static class AgentLook
 
     public static string NameOf(AgentState state) => state switch
     {
-        AgentState.Editing => "Editando",
-        AgentState.Reading => "Lendo",
-        AgentState.Planning => "Planejando",
-        AgentState.Running => "Executando",
-        AgentState.Working => "Trabalhando",
-        AgentState.Error => "Erro",
-        AgentState.WaitingPermission => "Aguardando permissão",
-        AgentState.WaitingAnswer => "Aguardando resposta",
-        AgentState.Idle => "Ocioso",
-        _ => "Dormindo",
+        AgentState.Editing => Texts.StateEditing,
+        AgentState.Reading => Texts.StateReading,
+        AgentState.Planning => Texts.StatePlanning,
+        AgentState.Running => Texts.StateRunning,
+        AgentState.Working => Texts.StateWorking,
+        AgentState.Error => Texts.StateError,
+        AgentState.WaitingPermission => Texts.StateWaitingPermission,
+        AgentState.WaitingAnswer => Texts.StateWaitingAnswer,
+        AgentState.Idle => Texts.StateIdle,
+        _ => Texts.StateSleeping,
     };
 
     public static Color ColorOf(AgentState state) => state switch
