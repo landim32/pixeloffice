@@ -20,6 +20,10 @@ CONFIGURAÇÕES
   Escolha o idioma (português ou inglês) e o personagem de cada agente.
   Um agente excluído recebe um personagem sorteado na próxima execução.
 
+MODO TESTE
+  Na janela, o menu Modo Teste troca os agentes reais por uma simulação que cresce até 25 agentes.
+  Use Adicionar agente e Remover agente para mudar a quantidade, e Parar teste para voltar aos reais.
+
 AVISO DO WINDOWS
   O programa não tem assinatura digital, e o Windows pode exibir um aviso do SmartScreen na primeira vez.
 

@@ -1,7 +1,7 @@
 using System.Windows.Forms;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using PixelOffice.Core.Monitoring;
+using PixelOffice.Localization;
 using PixelOffice.Settings;
 
 namespace PixelOffice;
@@ -11,7 +11,7 @@ internal sealed class OfficeGame : Game
     private const int FramesPerSecond = 12;
 
     private readonly GraphicsDeviceManager _graphics;
-    private readonly AgentMonitor _monitor;
+    private readonly OfficeSource _source;
     private readonly bool _screenSaver;
     private readonly bool _topMost;
     private ScreenSaverExit? _exit;
@@ -19,9 +19,9 @@ internal sealed class OfficeGame : Game
     private SpriteBatch? _batch;
     private Scene? _scene;
 
-    public OfficeGame(AgentMonitor monitor, bool screenSaver, bool topMost)
+    public OfficeGame(OfficeSource source, bool screenSaver, bool topMost)
     {
-        _monitor = monitor;
+        _source = source;
         _screenSaver = screenSaver;
         _topMost = topMost;
         _graphics = new GraphicsDeviceManager(this) { HardwareModeSwitch = false };
@@ -47,7 +47,8 @@ internal sealed class OfficeGame : Game
         {
             var scale = form.DeviceDpi / 96f;
             Window.AllowUserResizing = true;
-            _menu = new MainMenu(form, openSettings: () => SettingsWindow.OpenFromOffice(_topMost), exit: Exit);
+            _menu = new MainMenu(
+                form, openSettings: () => SettingsWindow.OpenFromOffice(_topMost), _source, exit: Exit);
             Resize((int)(Scene.InitialWidth * scale), (int)(Scene.InitialHeight * scale) + _menu.Height);
         }
 
@@ -74,6 +75,13 @@ internal sealed class OfficeGame : Game
         }
 
         _menu?.UpdateLanguage();
+        _source.Simulation?.Update();
+        var title = _source.Simulation is null ? "PixelOffice" : Texts.TestModeTitle;
+        if (Window.Title != title)
+        {
+            Window.Title = title;
+        }
+
         base.Update(gameTime);
     }
 
@@ -83,7 +91,7 @@ internal sealed class OfficeGame : Game
         var screen = GraphicsDevice.PresentationParameters;
         var top = _menu?.Height ?? 0;
         GraphicsDevice.Viewport = new Viewport(0, top, screen.BackBufferWidth, Math.Max(1, screen.BackBufferHeight - top));
-        _scene!.Draw(_monitor.Snapshot, gameTime.TotalGameTime.TotalSeconds);
+        _scene!.Draw(_source.Snapshot, gameTime.TotalGameTime.TotalSeconds);
         base.Draw(gameTime);
     }
 

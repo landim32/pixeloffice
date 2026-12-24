@@ -28,6 +28,18 @@ internal static class Texts
 
     public static string Exit => Get();
 
+    public static string TestMode => Get();
+
+    public static string StartTest => Get();
+
+    public static string StopTest => Get();
+
+    public static string AddAgent => Get();
+
+    public static string RemoveAgent => Get();
+
+    public static string TestModeTitle => Get();
+
     public static string SettingsTitle => Get();
 
     public static string LanguageLabel => Get();
