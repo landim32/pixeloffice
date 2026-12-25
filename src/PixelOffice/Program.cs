@@ -13,6 +13,7 @@ internal static class Program
     private static readonly TimeSpan ChoicesInterval = TimeSpan.FromSeconds(1);
 
     private static volatile AgentTools s_enabledTools = AgentTools.All;
+    private static volatile bool s_quickEntry = true;
 
     [STAThread]
     private static int Main(string[] args)
@@ -66,6 +67,7 @@ internal static class Program
             Texts.Use(choices.Language);
             Scenario.Use(choices.Scenario);
             s_enabledTools = AgentTools.All & ~choices.DisabledTools;
+            s_quickEntry = choices.QuickEntry;
         }
     }
 
@@ -83,7 +85,7 @@ internal static class Program
             () => s_enabledTools,
             history,
             TimeProvider.System));
-        using var game = new OfficeGame(source, screenSaver, topMost);
+        using var game = new OfficeGame(source, () => s_quickEntry, screenSaver, topMost);
         game.Run();
     }
 }

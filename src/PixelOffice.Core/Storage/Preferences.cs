@@ -4,10 +4,12 @@ using PixelOffice.Core.Office;
 namespace PixelOffice.Core.Storage;
 
 /// <summary>Escolhas do usuário. Nulo é o que ele ainda não escolheu.</summary>
+/// <param name="QuickEntry">Se os subagentes sobem e descem por baixo da mesa, em vez de caminhar.</param>
 public sealed record UserChoices(
     string? Language = null,
     string? Scenario = null,
-    [property: JsonConverter(typeof(JsonStringEnumConverter<AgentTools>))] AgentTools DisabledTools = AgentTools.None);
+    [property: JsonConverter(typeof(JsonStringEnumConverter<AgentTools>))] AgentTools DisabledTools = AgentTools.None,
+    bool QuickEntry = true);
 
 /// <summary>Guarda as escolhas do usuário em <c>settings.json</c>.</summary>
 public sealed class Preferences(string folder)
@@ -27,6 +29,9 @@ public sealed class Preferences(string folder)
 
     public bool TrySaveScenario(string scenario) =>
         _file.TryUpdate(saved => (saved ?? new UserChoices()) with { Scenario = scenario });
+
+    public bool TrySaveQuickEntry(bool enabled) =>
+        _file.TryUpdate(saved => (saved ?? new UserChoices()) with { QuickEntry = enabled });
 
     public bool TrySaveTool(AgentTools tool, bool enabled) => _file.TryUpdate(saved =>
     {

@@ -176,16 +176,17 @@ public class OfficePainterTests
         foreach (var (character, variant) in Looks())
         {
             var person = Person(character, variant, subagent);
+            var fromBelow = subagent || !Character.Of(person).Walks;
             for (var seated = 0.1; seated < 1; seated += 0.1)
             {
-                var moving = PaintScene(new Agent?[9], new Mover(person, 4, 0, seated, false));
+                var moving = PaintScene(new Agent?[9], new Mover(person, 4, 0, seated, false, FromBelow: fromBelow));
                 Assert.Equal(Crop(still, desk), Crop(moving, desk));
                 Assert.True(seated < 0.35 || !still.SequenceEqual(moving));
             }
 
             if (subagent)
             {
-                Assert.Equal(still, PaintScene(new Agent?[9], new Mover(person, 4, 0, 0.001, false)));
+                Assert.Equal(still, PaintScene(new Agent?[9], new Mover(person, 4, 0, 0.001, false, FromBelow: true)));
             }
         }
     }

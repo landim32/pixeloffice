@@ -65,6 +65,59 @@ public class ChoreographyTests
         Assert.Equal(leaving.OrderByDescending(mover => mover.Seated), leaving);
     }
 
+    [Fact]
+    public void Without_quick_entry_a_subagent_moves_like_a_main_agent()
+    {
+        for (var character = 0; character < Core.Office.Agent.CharacterCount; character++)
+        {
+            var main = PlayVisit(Principal("a") with { Character = character });
+            Assert.Equal(main, PlayVisit(Sub("a") with { Character = character }));
+        }
+    }
+
+    [Fact]
+    public void Turning_quick_entry_off_keeps_who_is_seated_until_the_exit()
+    {
+        Open(3, (4, Sub("a")));
+        _choreography.QuickEntry = false;
+        Show(Office(3, (4, Sub("a"))));
+        Assert.Equal(["a"], SeatedKeys());
+
+        var leaving = PlayUntilStill(Office(3));
+        Assert.All(leaving, mover => Assert.False(mover.FromBelow));
+        Assert.True(leaving[^1].Offset != 0);
+        AssertSmooth(leaving);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void Changing_quick_entry_does_not_affect_a_movement_in_progress(bool quickEntry, bool leaving)
+    {
+        _choreography.QuickEntry = quickEntry;
+        var present = Office(3, (4, Sub("a")));
+        Open(3);
+        if (leaving)
+        {
+            PlayUntilStill(present);
+        }
+
+        var next = leaving ? Office(3) : present;
+        var moves = new List<Mover>();
+        for (var i = 0; i < 3; i++)
+        {
+            Show(next);
+            moves.Add(Assert.Single(_choreography.Movers));
+        }
+
+        _choreography.QuickEntry = !quickEntry;
+        moves.AddRange(PlayUntilStill(next));
+        Assert.All(moves, mover => Assert.Equal(quickEntry, mover.FromBelow));
+        AssertSmooth(moves);
+    }
+
     [Theory]
     [InlineData(0.5)]
     [InlineData(1.5)]
@@ -271,6 +324,16 @@ public class ChoreographyTests
     private void Show(OfficeSnapshot office) => _choreography.Update(office, Step);
 
     private string[] SeatedKeys() => [.. _choreography.Seated.OfType<Agent>().Select(agent => agent.Key).Order()];
+
+    // Entrada e saída completas, sem a entrada rápida e sem o que identifica o agente.
+    private static List<Mover> PlayVisit(Agent agent)
+    {
+        var test = new ChoreographyTests();
+        test._choreography.QuickEntry = false;
+        test.Open(3);
+        List<Mover> moves = [.. test.PlayUntilStill(Office(3, (4, agent))), .. test.PlayUntilStill(Office(3))];
+        return [.. moves.Select(mover => mover with { Agent = Principal("") })];
+    }
 
     private List<Mover> PlayUntilStill(OfficeSnapshot office)
     {

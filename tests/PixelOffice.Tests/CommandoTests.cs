@@ -180,7 +180,7 @@ public class CommandoTests
             new Agent?[9], frame + FrameOffset,
             new Mover(
                 Person(AgentState.Working, variant: variant, subagent: subagent), Seat,
-                seated > 0 ? 0 : -0.3, seated, facesLeft));
+                seated > 0 ? 0 : -0.3, seated, facesLeft, FromBelow: subagent));
         return [.. _painter.Pixels];
     }
 

@@ -60,7 +60,7 @@ The program is not digitally signed, so Windows may show a SmartScreen warning t
 ### Settings
 
 Use the **Settings** menu in the window (move the mouse to the top of the window or press **Alt** to show it), or the **Settings** button in the Windows screen saver dialog. You can
-change the language and the scenario, turn the monitoring of each tool on or off, choose each agent's character, and delete agents from the list. The list also shows the AI model
+change the language and the scenario, turn the monitoring of each tool on or off, turn off the quick entry and exit of subagents (they then walk in and out like main sessions), choose each agent's character, and delete agents from the list. The list also shows the AI model
 of each agent's latest run, and the program version is at the bottom. The version is also in
 the window title.
 
