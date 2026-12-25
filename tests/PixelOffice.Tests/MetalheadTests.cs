@@ -140,7 +140,7 @@ public class MetalheadTests
     {
         _painter.Paint(
             new Agent?[9], frame,
-            new Mover(Person(AgentState.Working, character, subagent: subagent), Seat, 0, seated, facesLeft));
+            new Mover(Person(AgentState.Working, character, subagent: subagent), Seat, 0, seated, facesLeft, FromBelow: subagent));
         return [.. _painter.Pixels];
     }
 

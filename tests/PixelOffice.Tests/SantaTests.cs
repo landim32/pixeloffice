@@ -41,7 +41,7 @@ public class SantaTests
 
         for (var shown = 0.0; shown < 1; shown += 0.05)
         {
-            Assert.DoesNotContain(Sack, Paint(new Mover(Person(variant, subagent: true), Seat, 0, shown, false)));
+            Assert.DoesNotContain(Sack, Paint(new Mover(Person(variant, subagent: true), Seat, 0, shown, false, FromBelow: true)));
         }
     }
 
@@ -69,7 +69,7 @@ public class SantaTests
         var visible = 0;
         for (var shown = 0.001; shown < 1; shown += 0.01)
         {
-            var picture = Paint(new Mover(Person(variant, subagent: true), Seat, 0, shown, false));
+            var picture = Paint(new Mover(Person(variant, subagent: true), Seat, 0, shown, false, FromBelow: true));
             for (var i = 0; i < picture.Length; i++)
             {
                 Assert.True(picture[i] == empty[i] || SeatArea.Contains(i % 160, i / 160), $"{i % 160},{i / 160}");

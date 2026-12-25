@@ -6,7 +6,8 @@ namespace PixelOffice;
 
 /// <summary>
 /// Compara cada retrato do escritório com quem está na cena e movimenta quem chega e quem sai: agentes
-/// principais caminham pela lateral mais próxima, e subagentes sobem e descem por baixo da mesa.
+/// principais caminham pela lateral mais próxima, e subagentes sobem e descem por baixo da mesa, se a entrada
+/// e saída rápida estiver ativada.
 /// </summary>
 internal sealed class Choreography
 {
@@ -22,6 +23,12 @@ internal sealed class Choreography
 
     // Os agentes que já estavam em execução na primeira leitura aparecem sentados.
     private bool _animateArrivals;
+
+    /// <summary>
+    /// Se os subagentes usam a entrada e saída rápida, por baixo da mesa. Vale para os próximos movimentos: quem já
+    /// começou a entrar ou sair termina do mesmo jeito.
+    /// </summary>
+    public bool QuickEntry { get; set; } = true;
 
     /// <summary>Quem está sentado em cada lugar.</summary>
     public IReadOnlyList<Agent?> Seated { get; private set; } = [];
@@ -80,7 +87,7 @@ internal sealed class Choreography
             {
                 movers.Add(new Mover(
                     person.Agent, seat, person.FromLeft ? -person.Distance : person.Distance, person.Sitting,
-                    FacesLeft: person.IsLeaving == person.FromLeft, person.Abduction));
+                    FacesLeft: person.IsLeaving == person.FromLeft, person.Abduction, person.FromBelow));
             }
         }
 
@@ -146,7 +153,12 @@ internal sealed class Choreography
             person.Agent = agent;
             person.IsLeaving = false;
             person.Abduction = 0;
-            if (Character.ComesFromBelow(agent))
+            if (isNew || !Character.Of(agent).Walks)
+            {
+                person.FromBelow = ComesFromBelow(agent);
+            }
+
+            if (person.FromBelow)
             {
                 // Quem caminhava e trocou para um personagem que não caminha surge no próprio lugar.
                 person.Distance = 0;
@@ -156,7 +168,7 @@ internal sealed class Choreography
             if (isNew)
             {
                 person.ChooseSide(office.Size);
-                person.Distance = _animateArrivals && !Character.ComesFromBelow(agent) ? person.DistanceToExit(office.Size) : 0;
+                person.Distance = _animateArrivals && !person.FromBelow ? person.DistanceToExit(office.Size) : 0;
                 person.Sitting = _animateArrivals ? 0 : 1;
                 person.PoseSeconds = _animateArrivals ? 0 : double.PositiveInfinity;
             }
@@ -172,6 +184,11 @@ internal sealed class Choreography
                 person.ChooseSide(office.Size);
             }
 
+            if (person is { IsLeaving: false, Sitting: >= 1 })
+            {
+                person.FromBelow = ComesFromBelow(person.Agent);
+            }
+
             person.IsLeaving = true;
         }
 
@@ -179,6 +196,9 @@ internal sealed class Choreography
         _people.RemoveAll(person => person is { IsLeaving: true, Sitting: > 0 }
             && _people.Exists(other => other is { IsLeaving: false, Sitting: > 0 } && other.SharesChairWith(person)));
     }
+
+    private bool ComesFromBelow(Agent agent) =>
+        (QuickEntry && agent.IsSubagent) || !Character.Of(agent).Walks;
 
     private sealed class Person
     {
@@ -189,6 +209,9 @@ internal sealed class Choreography
         public int Column { get; set; }
 
         public bool FromLeft { get; private set; }
+
+        /// <summary>Se a entrada ou a saída em andamento é por baixo da mesa.</summary>
+        public bool FromBelow { get; set; }
 
         /// <summary>Caminho até a cadeira, em lugares.</summary>
         public double Distance { get; set; }
@@ -204,7 +227,7 @@ internal sealed class Choreography
         /// <summary>De 0 a 1, o quanto da abdução já passou.</summary>
         public double Abduction { get; set; }
 
-        public double SecondsToSit => Character.ComesFromBelow(Agent) ? Character.Of(Agent).SecondsToRise : Choreography.SecondsToSit;
+        public double SecondsToSit => FromBelow ? Character.Of(Agent).SecondsToRise : Choreography.SecondsToSit;
 
         public void ChooseSide(int size) => FromLeft = Column + LeftMargin <= size - Column + RightMargin;
 
@@ -212,7 +235,7 @@ internal sealed class Choreography
 
         public bool IsOut(int size) => Character.Of(Agent).IsAbducted
             ? Abduction >= 1
-            : Sitting <= 0 && (Character.ComesFromBelow(Agent) || Distance >= DistanceToExit(size));
+            : Sitting <= 0 && (FromBelow || Distance >= DistanceToExit(size));
 
         public bool SharesChairWith(Person other) => (Row, Column) == (other.Row, other.Column);
     }

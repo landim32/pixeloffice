@@ -30,6 +30,8 @@ internal sealed class SettingsForm : Form
         CreateTool("Copilot CLI", AgentTools.Copilot),
     ];
 
+    private readonly CheckBox _quickEntry = new() { AutoSize = true, Margin = new Padding(3, 3, 12, 3) };
+
     private readonly Label _agentsLabel = new() { AutoSize = true, Margin = new Padding(3, 12, 3, 3) };
     private readonly Label _empty = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
     private readonly Label _version = new()
@@ -62,8 +64,8 @@ internal sealed class SettingsForm : Form
         SuspendLayout();
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(740, 460);
-        MinimumSize = new Size(740, 340);
+        ClientSize = new Size(740, 488);
+        MinimumSize = new Size(740, 368);
         MaximizeBox = false;
         MinimizeBox = false;
         ShowIcon = false;
@@ -86,6 +88,8 @@ internal sealed class SettingsForm : Form
             tool.Click += (_, _) => ChangeTool(tool);
         }
 
+        _quickEntry.Checked = saved.QuickEntry;
+        _quickEntry.Click += (_, _) => ChangeQuickEntry();
         _agents.SelectedIndexChanged += (_, _) => EnableButtons();
         _agents.ItemActivate += (_, _) => ChangeCharacter();
         _character.Click += (_, _) => ChangeCharacter();
@@ -168,6 +172,7 @@ internal sealed class SettingsForm : Form
         tools.Controls.AddRange(_tools);
         choices.Controls.Add(_toolsLabel, 0, 2);
         choices.Controls.Add(tools, 1, 2);
+        choices.Controls.Add(_quickEntry, 1, 3);
 
         var agents = new Panel { Dock = DockStyle.Fill };
         agents.Controls.AddRange([_agents, _empty]);
@@ -211,6 +216,7 @@ internal sealed class SettingsForm : Form
         _languageLabel.Text = Texts.LanguageLabel;
         _scenarioLabel.Text = Texts.ScenarioLabel;
         _toolsLabel.Text = Texts.ToolsLabel;
+        _quickEntry.Text = Texts.QuickEntry;
         _agentsLabel.Text = Texts.Agents;
         _agents.AccessibleName = Texts.Agents.Replace("&", "");
         _agents.Columns[0].Text = Texts.ColumnAgent;
@@ -306,6 +312,15 @@ internal sealed class SettingsForm : Form
         if (!_preferences.TrySaveTool((AgentTools)tool.Tag!, tool.Checked))
         {
             tool.Checked = !tool.Checked;
+            ShowSaveError();
+        }
+    }
+
+    private void ChangeQuickEntry()
+    {
+        if (!_preferences.TrySaveQuickEntry(_quickEntry.Checked))
+        {
+            _quickEntry.Checked = !_quickEntry.Checked;
             ShowSaveError();
         }
     }

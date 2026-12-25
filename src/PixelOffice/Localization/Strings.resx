@@ -18,6 +18,7 @@
   <data name="ToolsLabel" xml:space="preserve"><value>Monitor:</value></data>
   <data name="ScenarioCommon" xml:space="preserve"><value>Regular office</value></data>
   <data name="ScenarioChristmas" xml:space="preserve"><value>Christmas</value></data>
+  <data name="QuickEntry" xml:space="preserve"><value>&amp;Quick entry and exit for subagents</value></data>
   <data name="Agents" xml:space="preserve"><value>&amp;Agents seen so far:</value></data>
   <data name="ColumnAgent" xml:space="preserve"><value>Agent</value></data>
   <data name="ColumnKind" xml:space="preserve"><value>Type</value></data>

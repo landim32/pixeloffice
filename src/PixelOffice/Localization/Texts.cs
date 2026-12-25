@@ -48,6 +48,8 @@ internal static class Texts
 
     public static string ToolsLabel => Get();
 
+    public static string QuickEntry => Get();
+
     public static string ScenarioCommon => Get();
 
     public static string ScenarioChristmas => Get();

@@ -33,7 +33,21 @@ public sealed class PreferencesTests : IDisposable
         File.WriteAllText(Path.Combine(_folder.FullName, "settings.json"), """{ "Language": "en" }""");
 
         Assert.True(new Preferences(_folder.FullName).TryReadChange(out var choices));
-        Assert.Equal(new UserChoices("en"), choices);
+        Assert.Equal(new UserChoices("en", QuickEntry: true), choices);
+    }
+
+    [Fact]
+    public void Quick_entry_is_on_until_turned_off()
+    {
+        var preferences = new Preferences(_folder.FullName);
+        Assert.True(preferences.TrySaveLanguage("en"));
+        preferences.TryReadChange(out var choices);
+        Assert.True(choices.QuickEntry);
+
+        Assert.True(preferences.TrySaveQuickEntry(false));
+        Assert.True(preferences.TrySaveScenario("christmas"));
+        Assert.True(new Preferences(_folder.FullName).TryReadChange(out choices));
+        Assert.Equal(new UserChoices("en", "christmas", QuickEntry: false), choices);
     }
 
     [Fact]

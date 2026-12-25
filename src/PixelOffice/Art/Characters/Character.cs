@@ -83,9 +83,6 @@ internal abstract class Character(Look look)
 
     public static Character Of(Agent agent) => All[agent.Character][agent.Variant];
 
-    /// <summary>Se o agente sobe e desce por baixo da mesa, em vez de caminhar.</summary>
-    public static bool ComesFromBelow(Agent agent) => agent.IsSubagent || !Of(agent).Walks;
-
     /// <summary>Desenha a pessoa com o tampo da mesa em <paramref name="desk"/>.</summary>
     /// <param name="poseFrame">Quadros desde que a pessoa assumiu esta pose; por padrão, há muito tempo.</param>
     public virtual void Draw(

@@ -147,7 +147,7 @@ internal sealed class OfficePainter
             return;
         }
 
-        if (Character.ComesFromBelow(mover.Agent))
+        if (mover.FromBelow)
         {
             return;
         }
@@ -167,7 +167,7 @@ internal sealed class OfficePainter
         }
 
         var seat = SeatAt(mover.Seat);
-        if (Character.ComesFromBelow(mover.Agent))
+        if (mover.FromBelow)
         {
             _person.Clear();
             var character = Character.Of(mover.Agent);
@@ -190,7 +190,7 @@ internal sealed class OfficePainter
         var seat = SeatAt(mover.Seat);
         var character = Character.Of(mover.Agent);
         var x = seat.X + 6 + (int)Math.Round(mover.Offset * SeatWidth);
-        var floor = seat.Y + FloorBelowDesk + (Character.ComesFromBelow(mover.Agent)
+        var floor = seat.Y + FloorBelowDesk + (mover.FromBelow
             ? DropAt(1) + character.DepthAt(mover.Seated)
             : DropAt(mover.Seated));
         var saucer = new FlyingSaucer(x + (BodyWidth / 2), seat.Y, mover.Abduction);

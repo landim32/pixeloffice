@@ -15,6 +15,7 @@ internal sealed class OfficeGame : Game
 
     private readonly GraphicsDeviceManager _graphics;
     private readonly OfficeSource _source;
+    private readonly Func<bool> _quickEntry;
     private readonly bool _screenSaver;
     private readonly bool _topMost;
     private ScreenSaverExit? _exit;
@@ -23,9 +24,10 @@ internal sealed class OfficeGame : Game
     private Scene? _scene;
     private AgentSimulation? _simulation;
 
-    public OfficeGame(OfficeSource source, bool screenSaver, bool topMost)
+    public OfficeGame(OfficeSource source, Func<bool> quickEntry, bool screenSaver, bool topMost)
     {
         _source = source;
+        _quickEntry = quickEntry;
         _screenSaver = screenSaver;
         _topMost = topMost;
         _graphics = new GraphicsDeviceManager(this) { HardwareModeSwitch = false };
@@ -101,7 +103,7 @@ internal sealed class OfficeGame : Game
         var screen = GraphicsDevice.PresentationParameters;
         var top = _menu?.Height ?? 0;
         GraphicsDevice.Viewport = new Viewport(0, top, screen.BackBufferWidth, Math.Max(1, screen.BackBufferHeight - top));
-        _scene!.Draw(_source.Snapshot, gameTime.TotalGameTime.TotalSeconds);
+        _scene!.Draw(_source.Snapshot, _quickEntry(), gameTime.TotalGameTime.TotalSeconds);
         base.Draw(gameTime);
     }
 

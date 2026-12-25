@@ -63,7 +63,8 @@ internal sealed class Scene : IDisposable
         _cat.ForgetErrors();
     }
 
-    public void Draw(OfficeSnapshot office, double seconds)
+    /// <param name="quickEntry">Se os subagentes sobem e descem por baixo da mesa, em vez de caminhar.</param>
+    public void Draw(OfficeSnapshot office, bool quickEntry, double seconds)
     {
         var scenario = Scenario.Current;
         if (office.Size != _size || scenario != _scenario)
@@ -84,6 +85,7 @@ internal sealed class Scene : IDisposable
             MathF.Floor((viewport.Width - (Width * _scale)) / 2),
             MathF.Floor((viewport.Height - (Height * _scale)) / 2));
 
+        _choreography.QuickEntry = quickEntry;
         _choreography.Update(office, seconds - _lastDraw);
         _cat.Update(_choreography.Seated, _size, office.Status == DataStatus.Ready, seconds - _lastDraw);
         _lastDraw = seconds;
