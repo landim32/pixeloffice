@@ -141,6 +141,12 @@ internal sealed class OfficePainter
 
     private void DrawWalker(Mover mover, int frame)
     {
+        if (mover.Abduction > 0)
+        {
+            DrawAbduction(mover, frame);
+            return;
+        }
+
         if (Character.ComesFromBelow(mover.Agent))
         {
             return;
@@ -154,6 +160,12 @@ internal sealed class OfficePainter
 
     private void DrawSitting(Mover mover, int frame)
     {
+        if (mover.Abduction > 0)
+        {
+            DrawAbduction(mover, frame);
+            return;
+        }
+
         var seat = SeatAt(mover.Seat);
         if (Character.ComesFromBelow(mover.Agent))
         {
@@ -165,8 +177,42 @@ internal sealed class OfficePainter
         }
 
         // Sentar é descer até o tronco encostar no tampo, que esconde as pernas.
-        var drop = (int)Math.Round(mover.Seated * (Character.LegLength + 1 - FloorBelowDesk));
-        DrawPerson(mover, seat.X + 6, seat.Y + FloorBelowDesk + drop, step: 1, frame, bottom: seat.Y);
+        DrawPerson(mover, seat.X + 6, seat.Y + FloorBelowDesk + DropAt(mover.Seated), step: 1, frame, bottom: seat.Y);
+    }
+
+    /// <summary>Quanto o corpo desce ao se sentar.</summary>
+    private static int DropAt(double seated) =>
+        (int)Math.Round(seated * (Character.LegLength + 1 - FloorBelowDesk));
+
+    /// <summary>O disco leva a pessoa de onde ela estiver: no caminho, sentada ou ainda sob a mesa.</summary>
+    private void DrawAbduction(Mover mover, int frame)
+    {
+        var seat = SeatAt(mover.Seat);
+        var character = Character.Of(mover.Agent);
+        var x = seat.X + 6 + (int)Math.Round(mover.Offset * SeatWidth);
+        var floor = seat.Y + FloorBelowDesk + (Character.ComesFromBelow(mover.Agent)
+            ? DropAt(1) + character.DepthAt(mover.Seated)
+            : DropAt(mover.Seated));
+        var saucer = new FlyingSaucer(x + (BodyWidth / 2), seat.Y, mover.Abduction);
+        saucer.DrawBeam(_canvas);
+
+        _person.Clear();
+        if (saucer.Lift > 0)
+        {
+            character.DrawFloating(_person, PersonMargin, _person.Height, frame);
+        }
+        else
+        {
+            character.DrawStanding(_person, PersonMargin, _person.Height, step: 1, frame);
+        }
+
+        // O que já entrou no disco não aparece por cima dele.
+        var top = floor - (int)Math.Round(saucer.Lift * (floor - saucer.Hatch)) - _person.Height;
+        _person.Rect(0, 0, _person.Width, saucer.Hatch - top, default);
+        _canvas.Draw(
+            _person, x - PersonMargin, top, bottom: mover.Seated > 0 || saucer.Lift > 0 ? seat.Y : _canvas.Height,
+            flip: false);
+        saucer.Draw(_canvas, frame);
     }
 
     private void DrawPerson(Mover mover, int x, int floor, int step, int frame, int bottom)

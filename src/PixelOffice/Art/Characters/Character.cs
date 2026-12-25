@@ -12,7 +12,7 @@ internal abstract class Character(Look look)
     protected static readonly Color MouthInside = Canvas.Hex(0x5a1420);
 
     // O bastante para o personagem mais alto caber sob o tampo.
-    private const int HiddenDepth = 21;
+    protected const int HiddenDepth = 21;
 
     private readonly Dictionary<char, Color> _palette = look.Palette;
     private readonly Color _shade = Canvas.Scale(look.Shirt, 0.72);
@@ -43,6 +43,12 @@ internal abstract class Character(Look look)
 
     /// <summary>Se entra e sai caminhando quando é agente principal; não, para quem sempre vem por baixo da mesa.</summary>
     public virtual bool Walks => true;
+
+    /// <summary>Se um disco voador o leva embora, de onde estiver, em vez de sair por conta própria.</summary>
+    public virtual bool IsAbducted => false;
+
+    /// <summary>Quanto demora para subir ou descer por baixo da mesa.</summary>
+    public virtual double SecondsToRise => 0.6;
 
     protected Color Skin => look.Skin;
 
@@ -192,9 +198,16 @@ internal abstract class Character(Look look)
     /// <param name="shown">De 0, ausente, a 1, sentado.</param>
     public virtual void DrawAppearing(Canvas canvas, Canvas person, int x, int desk, double shown)
     {
-        var depth = (int)Math.Round((1 - shown) * HiddenDepth);
-        canvas.Draw(person, x, desk + depth - person.Height, bottom: desk, flip: false);
+        canvas.Draw(person, x, desk + DepthAt(shown) - person.Height, bottom: desk, flip: false);
     }
+
+    /// <summary>Quantos pixels quem surge por baixo da mesa ainda está abaixo da posição sentada.</summary>
+    /// <param name="shown">De 0, ausente, a 1, sentado.</param>
+    public virtual int DepthAt(double shown) => (int)Math.Round((1 - shown) * HiddenDepth);
+
+    /// <summary>Desenha quem está sendo levado pelo disco voador, já fora do chão.</summary>
+    public virtual void DrawFloating(Canvas canvas, int x, int floor, int frame) =>
+        DrawStanding(canvas, x, floor, frame % 4, frame);
 
     /// <summary>Desenha quem faz carinho no gato, sem a mão, que passa por cima dele.</summary>
     public virtual void DrawPetting(Canvas canvas, int x, int desk, AgentState state, int frame)
