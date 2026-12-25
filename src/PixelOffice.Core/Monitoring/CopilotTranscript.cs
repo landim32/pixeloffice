@@ -50,6 +50,11 @@ public sealed class CopilotTranscript(string path) : TranscriptTail(path)
         }
 
         var activity = agentId is null ? Activity : _subagents.GetValueOrDefault(agentId)?.Activity;
+        if (activity is not null)
+        {
+            activity.Model = data.Text(type == "session.model_change" ? "newModel" : "model") ?? activity.Model;
+        }
+
         if (activity is not null && Apply(activity, agentId ?? "", type, data))
         {
             activity.LastActivity = time ?? activity.LastActivity;

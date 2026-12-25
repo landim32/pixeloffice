@@ -131,7 +131,8 @@ public abstract class AgentSource(TimeProvider timeProvider)
 
             var metadata = ReadJson(
                 Path.ChangeExtension(file.FullName, ".meta.json"),
-                root => ((bool Finished, string? Type)?)(isFinished(root), root.Text("agentType")));
+                root => ((bool Finished, string? Type, string? Model)?)
+                    (isFinished(root), root.Text("agentType"), root.Text("model")));
             if (metadata is { Finished: true }
                 || (metadata is null && Now - file.CreationTimeUtc < WaitForMetadata))
             {
@@ -147,6 +148,7 @@ public abstract class AgentSource(TimeProvider timeProvider)
                     State = activity.State,
                     StartedAt = file.CreationTimeUtc,
                     Type = metadata?.Type ?? "",
+                    Model = activity.Model is { Length: > 0 } model ? model : metadata?.Model ?? "",
                 };
             }
         }

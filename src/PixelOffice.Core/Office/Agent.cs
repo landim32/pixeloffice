@@ -33,6 +33,9 @@ public sealed record Agent(
     /// </summary>
     public string Name => IsSubagent ? Type : Project;
 
+    /// <summary>Modelo de IA em uso, como <c>claude-opus-5-6</c>; vazio se ainda não informado.</summary>
+    public string Model { get; init; } = "";
+
     /// <summary>Personagem que representa o agente, guardado no histórico.</summary>
     public int Character { get; init; }
 

@@ -1,13 +1,11 @@
 <!--
 Sync Impact Report
-- Versão: 1.12.0 → 1.13.0 (MINOR: monitoramento do Qwen Code e do Copilot CLI)
-- Princípios alterados: Visão do Produto; I. Somente observação; II. Privacidade por padrão;
-  IV. Fontes de dados isoladas e tolerantes a mudanças
-- Seções adicionadas: nenhuma
-- Seções removidas: nenhuma
-- Templates: ✅ .specify/templates/plan-template.md; ✅ CLAUDE.md; ✅ README.md;
-  spec-template.md e tasks-template.md não precisam de mudança
-- TODOs: nenhum
+- Version change: 1.13.0 → 1.14.0
+- Modified principles: II (o histórico de agentes guarda também o modelo de IA)
+- Added sections: nenhuma
+- Removed sections: nenhuma
+- Templates: ✅ .specify/templates/*.md (sem mudança necessária); ✅ README.md; ✅ docs/LEIA-ME.txt
+- Follow-up TODOs: nenhum
 -->
 
 # PixelOffice Constitution
@@ -48,7 +46,8 @@ em `docs/design/`. O estilo é o pixel art minimalista aprovado em `docs/design/
 - O usuário pode desativar o monitoramento de cada ferramenta. Os dados de uma ferramenta desativada
   **NÃO DEVEM** ser lidos.
 - O programa grava **apenas** em `%APPDATA%\PixelOffice`: as preferências e o histórico de agentes, com
-  tipo do subagente ou nome do projeto, categoria, personagem e datas. Nada mais sobre as sessões.
+  tipo do subagente ou nome do projeto, categoria, personagem, modelo de IA e datas. Nada mais sobre
+  as sessões.
 - O usuário pode excluir qualquer agente do histórico.
 - Nenhum dado sai da máquina: sem telemetria e sem chamadas de rede.
 
@@ -293,4 +292,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.13.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-25
+**Version**: 1.14.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-25

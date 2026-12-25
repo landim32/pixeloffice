@@ -92,7 +92,10 @@ public sealed class ClaudeSource(
                 ? null
                 : ReadTail(transcript, path => new ClaudeTranscript(path))?.Activity;
             var agent = new Agent(
-                session.Key, session.Project, session.Name, false, StateOf(session, activity), session.StartedAt);
+                session.Key, session.Project, session.Name, false, StateOf(session, activity), session.StartedAt)
+            {
+                Model = activity?.Model ?? "",
+            };
             yield return agent;
 
             if (transcript is null)

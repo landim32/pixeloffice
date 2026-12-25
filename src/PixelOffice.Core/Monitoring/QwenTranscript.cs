@@ -26,6 +26,7 @@ public sealed class QwenTranscript(string path) : TranscriptTail(path)
                 Activity.StartTurn();
                 break;
             case "assistant":
+                Activity.Model = root.Text("model") ?? Activity.Model;
                 var calls = parts.Select(part => part.Field("functionCall")).OfType<JsonElement>().ToArray();
                 if (calls.Length == 0)
                 {

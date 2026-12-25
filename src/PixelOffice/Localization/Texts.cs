@@ -38,7 +38,7 @@ internal static class Texts
 
     public static string RemoveAgent => Get();
 
-    public static string TestModeTitle => Get();
+    public static string TestModeTitle(string title) => Format(title);
 
     public static string SettingsTitle => Get();
 
@@ -57,6 +57,10 @@ internal static class Texts
     public static string ColumnAgent => Get();
 
     public static string ColumnKind => Get();
+
+    public static string ColumnModel => Get();
+
+    public static string Version(string number) => Format(number);
 
     public static string ColumnLastRun => Get();
 

@@ -7,8 +7,14 @@ namespace PixelOffice.Core.Storage;
 /// <param name="DeletedAt">
 /// Se excluído, quando. O registro continua valendo só para as instâncias iniciadas antes disso.
 /// </param>
+/// <param name="Model">Modelo de IA da instância mais recente, se conhecido.</param>
 public sealed record AgentRecord(
-    string Name, bool IsSubagent, int Character, DateTimeOffset LastRun, DateTimeOffset? DeletedAt = null)
+    string Name,
+    bool IsSubagent,
+    int Character,
+    DateTimeOffset LastRun,
+    DateTimeOffset? DeletedAt = null,
+    string? Model = null)
 {
     internal bool IsOf(Agent agent) =>
         IsSubagent == agent.IsSubagent && string.Equals(Name, agent.Name, StringComparison.OrdinalIgnoreCase);
@@ -116,7 +122,7 @@ public sealed class AgentHistory(string folder, TimeProvider timeProvider)
         var updated = records
             .Where(record => record.DeletedAt is null || agents.Any(record.WasDeletedDuring))
             .ToList();
-        foreach (var agent in agents)
+        foreach (var agent in agents.OrderBy(agent => agent.StartedAt).ThenBy(agent => agent.Key, StringComparer.Ordinal))
         {
             if (updated.Any(record => record.WasDeletedDuring(agent)))
             {
@@ -127,11 +133,18 @@ public sealed class AgentHistory(string folder, TimeProvider timeProvider)
             if (index < 0)
             {
                 var startedAt = agent.StartedAt > DateTimeOffset.UnixEpoch ? agent.StartedAt : timeProvider.GetUtcNow();
+                index = updated.Count;
                 updated.Add(new AgentRecord(agent.Name, agent.IsSubagent, DrawCharacter(updated), startedAt));
             }
             else if (agent.StartedAt > updated[index].LastRun)
             {
                 updated[index] = updated[index] with { LastRun = agent.StartedAt };
+            }
+
+            var isLatest = agent.StartedAt >= updated[index].LastRun || agent.StartedAt <= DateTimeOffset.UnixEpoch;
+            if (isLatest && agent.Model.Length > 0)
+            {
+                updated[index] = updated[index] with { Model = agent.Model };
             }
         }
 

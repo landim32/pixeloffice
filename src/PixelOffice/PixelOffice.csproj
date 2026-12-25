@@ -5,6 +5,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
+  <PropertyGroup>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
   <ItemGroup>
     <!-- Os nomes de WinForms e System.Drawing colidem com os do MonoGame. -->
     <Using Remove="System.Drawing" />
@@ -15,4 +18,18 @@
   <ItemGroup>
     <InternalsVisibleTo Include="PixelOffice.Tests" />
   </ItemGroup>
+  <!-- A release informa a versão do GitVersion. Nas outras compilações, ela vem da tag mais recente, e o Git
+       acrescenta o commit e "dirty" se o código não for o da tag. -->
+  <Target Name="ReadVersionFromTag" BeforeTargets="GetAssemblyVersion" Condition="'$(Version)' == '1.0.0'">
+    <Exec Command="git describe --tags --dirty --match &quot;v*&quot;" WorkingDirectory="$(MSBuildProjectDirectory)"
+          ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low"
+          IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitTag" />
+      <Output TaskParameter="ExitCode" PropertyName="GitExitCode" />
+    </Exec>
+    <PropertyGroup>
+      <InformationalVersion>0.0.0-dev</InformationalVersion>
+      <InformationalVersion Condition="'$(GitExitCode)' == '0'">$(GitTag.TrimStart('v'))</InformationalVersion>
+    </PropertyGroup>
+  </Target>
 </Project>
