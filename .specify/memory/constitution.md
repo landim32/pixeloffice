@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Versão: 1.10.0 → 1.11.0 (MINOR: Jogador Veterano, de posição única)
+- Versão: 1.11.0 → 1.12.0 (MINOR: animação própria de saída; Chapéu de alumínio)
 - Princípios modificados: nenhum
-- Seções modificadas: Visão do Produto; Agente → personagem; Regras de arte
+- Seções modificadas: Agente → personagem; Regras de arte
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
 - Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: ✅ specs/019-gamer-character/
+- Specs: ✅ specs/021-tinfoil-abduction/
 - TODOs: nenhum
 -->
 
@@ -113,6 +113,8 @@ em `docs/design/`. O estilo é o pixel art minimalista aprovado em `docs/design/
 - O Jogador Veterano **DEVE** manter a mesma posição, recostado na almofada com as mãos no mouse e no teclado,
   em todos os estados, inclusive erro e sono; só mudam as mãos, o rosto e os avisos em volta dele. Ele
   chega e sai sempre por baixo da mesa, também como agente principal.
+- O Chapéu de alumínio **DEVE** chegar com medo, olhando para os dois lados, pular no próprio lugar enquanto
+  houver erro e sair sempre abduzido por um disco voador, também como subagente.
 
 - O personagem pertence ao agente: subagentes são identificados pelo tipo, em qualquer projeto, e
   sessões principais, pelo projeto. O personagem é sorteado na primeira execução e guardado no
@@ -143,7 +145,7 @@ em `docs/design/`. O estilo é o pixel art minimalista aprovado em `docs/design/
   textos e etiquetas usam a resolução da tela.
 - Cada personagem é uma classe em `Art/Characters/`, com aparência e passatempo; as poses ficam na
   classe base. Um personagem **PODE** ter animação própria de caminhada, de aparição como subagente, de
-  erro e de repouso, ou uma posição única para todos os estados; quem não tem usa o padrão da classe base. Personagens **NÃO** dependem do lugar
+  saída, de erro e de repouso, ou uma posição única para todos os estados; quem não tem usa o padrão da classe base. Personagens **NÃO** dependem do lugar
   que ocupam e aparecem sem pernas.
 - Cada personagem tem três visuais, que mudam só as cores de pele, cabelo e roupa.
 - Agentes **NÃO** compram nem geram imagens sem pedido explícito.
@@ -280,4 +282,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.11.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
+**Version**: 1.12.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24

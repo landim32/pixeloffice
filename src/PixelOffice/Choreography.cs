@@ -12,7 +12,7 @@ internal sealed class Choreography
 {
     private const double SeatsPerSecond = 1;
     private const double SecondsToSit = 0.4;
-    private const double SecondsToRise = 0.6;
+    private const double SecondsToAbduct = 3;
 
     // Do primeiro lugar de cada lado até a pessoa ficar toda fora da cena, em lugares.
     private const double LeftMargin = 0.7;
@@ -78,7 +78,7 @@ internal sealed class Choreography
             {
                 movers.Add(new Mover(
                     person.Agent, seat, person.FromLeft ? -person.Distance : person.Distance, person.Sitting,
-                    FacesLeft: person.IsLeaving == person.FromLeft));
+                    FacesLeft: person.IsLeaving == person.FromLeft, person.Abduction));
             }
         }
 
@@ -89,7 +89,12 @@ internal sealed class Choreography
 
     private static void Leave(Person person, double elapsed)
     {
-        if (person.Sitting > 0)
+        if (Character.Of(person.Agent).IsAbducted)
+        {
+            // Quem é abduzido fica onde está até o disco levá-lo.
+            person.Abduction = Math.Min(1, person.Abduction + (elapsed / SecondsToAbduct));
+        }
+        else if (person.Sitting > 0)
         {
             person.Sitting = Math.Max(0, person.Sitting - (elapsed / person.SecondsToSit));
         }
@@ -138,6 +143,7 @@ internal sealed class Choreography
 
             person.Agent = agent;
             person.IsLeaving = false;
+            person.Abduction = 0;
             if (Character.ComesFromBelow(agent))
             {
                 // Quem caminhava e trocou para um personagem que não caminha surge no próprio lugar.
@@ -193,13 +199,18 @@ internal sealed class Choreography
 
         public bool IsLeaving { get; set; }
 
-        public double SecondsToSit => Character.ComesFromBelow(Agent) ? SecondsToRise : Choreography.SecondsToSit;
+        /// <summary>De 0 a 1, o quanto da abdução já passou.</summary>
+        public double Abduction { get; set; }
+
+        public double SecondsToSit => Character.ComesFromBelow(Agent) ? Character.Of(Agent).SecondsToRise : Choreography.SecondsToSit;
 
         public void ChooseSide(int size) => FromLeft = Column + LeftMargin <= size - Column + RightMargin;
 
         public double DistanceToExit(int size) => FromLeft ? Column + LeftMargin : size - Column + RightMargin;
 
-        public bool IsOut(int size) => Sitting <= 0 && (Character.ComesFromBelow(Agent) || Distance >= DistanceToExit(size));
+        public bool IsOut(int size) => Character.Of(Agent).IsAbducted
+            ? Abduction >= 1
+            : Sitting <= 0 && (Character.ComesFromBelow(Agent) || Distance >= DistanceToExit(size));
 
         public bool SharesChairWith(Person other) => (Row, Column) == (other.Row, other.Column);
     }

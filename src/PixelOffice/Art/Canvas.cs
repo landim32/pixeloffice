@@ -57,6 +57,16 @@ internal sealed class Canvas(int width, int height)
         }
     }
 
+    /// <summary>Clareia o que já está pintado, misturando a cor da luz.</summary>
+    public void Light(int x, int y, int w, Color light, double strength)
+    {
+        for (var column = Math.Max(0, x); column < Math.Min(Width, x + w) && y >= 0 && y < Height; column++)
+        {
+            ref var pixel = ref Pixels[(y * Width) + column];
+            pixel = Color.Lerp(pixel, light, (float)strength);
+        }
+    }
+
     /// <summary>Desenha um pixel por caractere; os que não estão na paleta ficam transparentes.</summary>
     public void Map(int x, int y, IReadOnlyDictionary<char, Color> palette, params ReadOnlySpan<string> rows)
     {
