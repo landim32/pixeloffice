@@ -59,7 +59,7 @@ The program is not digitally signed, so Windows may show a SmartScreen warning t
 
 ### Settings
 
-Use the **Settings** menu in the window, or the **Settings** button in the Windows screen saver dialog. You can
+Use the **Settings** menu in the window (move the mouse to the top of the window or press **Alt** to show it), or the **Settings** button in the Windows screen saver dialog. You can
 change the language and the scenario, turn the monitoring of each tool on or off, choose each agent's character, and delete agents from the list.
 
 ## Privacy
