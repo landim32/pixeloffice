@@ -108,6 +108,22 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
+    public void Session_that_changes_folder_keeps_its_subagents()
+    {
+        WriteTranscript(Lines.Tool("Bash"));
+        Assert.Single(Show(Session("busy")));
+
+        // Ao entrar em outra worktree, o Claude Code leva a conversa para a pasta do novo projeto.
+        var projects = Path.Combine(_root.FullName, "projects");
+        Directory.Move(Path.Combine(projects, "C--repos-alfa"), Path.Combine(projects, "C--repos-alfa-nova"));
+        WriteSubagent("um", Lines.Tool("Grep"), """{"agentType":"analyst"}""", "C--repos-alfa-nova");
+
+        var agents = Show(Session("busy"));
+        Assert.Equal(AgentState.Running, agents.Single(agent => !agent.IsSubagent).State);
+        Assert.Equal("analyst", agents.Single(agent => agent.IsSubagent).Name);
+    }
+
+    [Fact]
     public void Abandoned_subagent_is_ignored()
     {
         WriteTranscript(Lines.Tool("Agent"));
@@ -232,9 +248,9 @@ public sealed class MonitorTests : IDisposable
         File.WriteAllText(Path.Combine(project.FullName, Id + ".jsonl"), content);
     }
 
-    private string WriteSubagent(string name, string content, string meta)
+    private string WriteSubagent(string name, string content, string meta, string project = "C--repos-alfa")
     {
-        var folder = Path.Combine(_root.FullName, "projects", "C--repos-alfa", Id, "subagents");
+        var folder = Path.Combine(_root.FullName, "projects", project, Id, "subagents");
         var path = Path.Combine(folder, Path.GetDirectoryName(name)!, $"agent-{Path.GetFileName(name)}.jsonl");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content);

@@ -57,7 +57,8 @@ public abstract class AgentSource(TimeProvider timeProvider)
             return null;
         }
 
-        if (_transcriptPaths.TryGetValue(sessionId, out var known))
+        // A sessão pode mudar de pasta, como ao entrar em uma worktree, e a conversa vai junto.
+        if (_transcriptPaths.TryGetValue(sessionId, out var known) && File.Exists(known))
         {
             return known;
         }

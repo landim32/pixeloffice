@@ -51,7 +51,7 @@ internal sealed class OfficeGame : Game
             Window.AllowUserResizing = true;
             _menu = new MainMenu(
                 form, openSettings: () => SettingsWindow.OpenFromOffice(_topMost), _source, exit: Exit);
-            Resize((int)(Scene.InitialWidth * scale), (int)(Scene.InitialHeight * scale) + _menu.Height);
+            Resize((int)(Scene.InitialWidth * scale), (int)(Scene.InitialHeight * scale));
         }
 
         if (_screenSaver || _topMost)
@@ -76,7 +76,7 @@ internal sealed class OfficeGame : Game
             Exit();
         }
 
-        _menu?.UpdateLanguage();
+        _menu?.Update();
         if (_simulation != _source.Simulation)
         {
             _simulation = _source.Simulation;
@@ -95,7 +95,7 @@ internal sealed class OfficeGame : Game
 
     protected override void Draw(GameTime gameTime)
     {
-        // A cena ocupa a área abaixo do menu.
+        // A cena ocupa a área abaixo do menu, quando ele está à vista.
         var screen = GraphicsDevice.PresentationParameters;
         var top = _menu?.Height ?? 0;
         GraphicsDevice.Viewport = new Viewport(0, top, screen.BackBufferWidth, Math.Max(1, screen.BackBufferHeight - top));

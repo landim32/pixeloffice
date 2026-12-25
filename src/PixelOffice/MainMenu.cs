@@ -4,10 +4,12 @@ using PixelOffice.Localization;
 
 namespace PixelOffice;
 
-/// <summary>Menu do modo janela.</summary>
+/// <summary>Menu do modo janela, à vista só com o mouse no topo da janela ou depois da tecla ALT.</summary>
 internal sealed class MainMenu
 {
-    private readonly MenuStrip _strip = new();
+    private readonly Form _form;
+    private readonly Strip _strip = new() { Visible = false };
+    private readonly AltKey _altKey;
     private readonly ToolStripMenuItem _settings;
     private readonly ToolStripMenuItem _test;
     private readonly ToolStripMenuItem _startTest;
@@ -16,9 +18,11 @@ internal sealed class MainMenu
     private readonly ToolStripMenuItem _removeAgent;
     private readonly ToolStripMenuItem _exit;
     private CultureInfo? _language;
+    private bool _inUse;
 
     public MainMenu(Form form, Action openSettings, OfficeSource source, Action exit)
     {
+        _form = form;
         _settings = new ToolStripMenuItem("", null, (_, _) => openSettings()) { ShortcutKeys = Keys.F2 };
         _startTest = new ToolStripMenuItem("", null, (_, _) => source.StartTest());
         _stopTest = new ToolStripMenuItem("", null, (_, _) => source.StopTest());
@@ -38,11 +42,26 @@ internal sealed class MainMenu
         UpdateLanguage();
         form.Controls.Add(_strip);
         form.MainMenuStrip = _strip;
+
+        _strip.MenuActivate += (_, _) => _inUse = true;
+        _strip.MenuDeactivate += (_, _) => _inUse = false;
+        form.MouseMove += (_, e) => _strip.Visible |= e.Y < _strip.Height;
+        _altKey = new AltKey(form, _strip);
     }
 
-    public int Height => _strip.Height;
+    /// <summary>Altura ocupada na janela: zero com o menu escondido.</summary>
+    public int Height => _strip.Visible ? _strip.Height : 0;
 
-    public void UpdateLanguage()
+    public void Update()
+    {
+        UpdateLanguage();
+        if (_strip.Visible && !_inUse && !_strip.Bounds.Contains(_form.PointToClient(Cursor.Position)))
+        {
+            _strip.Visible = false;
+        }
+    }
+
+    private void UpdateLanguage()
     {
         if (_language == Texts.Language)
         {
@@ -57,5 +76,42 @@ internal sealed class MainMenu
         _addAgent.Text = Texts.AddAgent;
         _removeAgent.Text = Texts.RemoveAgent;
         _exit.Text = Texts.Exit;
+    }
+
+    private sealed class Strip : MenuStrip
+    {
+        public void Open(ref Message message)
+        {
+            Visible = true;
+            WndProc(ref message);
+        }
+    }
+
+    /// <summary>Entrega ao menu a tecla ALT, que a janela do MonoGame descarta.</summary>
+    private sealed class AltKey : NativeWindow
+    {
+        private const int WmSysCommand = 0x0112;
+        private const int ScKeyMenu = 0xF100;
+        private const int Space = ' ';
+
+        private readonly Strip _strip;
+
+        public AltKey(Form form, Strip strip)
+        {
+            _strip = strip;
+            AssignHandle(form.Handle);
+        }
+
+        protected override void WndProc(ref Message message)
+        {
+            // ALT+Espaço é o menu do sistema, não o do programa.
+            if (message.Msg == WmSysCommand && (message.WParam & 0xFFF0) == ScKeyMenu && message.LParam != Space)
+            {
+                _strip.Open(ref message);
+                return;
+            }
+
+            base.WndProc(ref message);
+        }
     }
 }
