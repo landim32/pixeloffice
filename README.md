@@ -60,7 +60,9 @@ The program is not digitally signed, so Windows may show a SmartScreen warning t
 ### Settings
 
 Use the **Settings** menu in the window (move the mouse to the top of the window or press **Alt** to show it), or the **Settings** button in the Windows screen saver dialog. You can
-change the language and the scenario, turn the monitoring of each tool on or off, choose each agent's character, and delete agents from the list.
+change the language and the scenario, turn the monitoring of each tool on or off, choose each agent's character, and delete agents from the list. The list also shows the AI model
+of each agent's latest run, and the program version is at the bottom. The version is also in
+the window title.
 
 ## Privacy
 
@@ -70,8 +72,8 @@ change the language and the scenario, turn the monitoring of each tool on or off
 - **It never shows or stores your content.** Prompts, responses, commands and code are neither displayed nor saved.
 - **Project and session names are visible on screen**, including in the screen saver. A session name may hint at
   what the conversation is about.
-- **It saves very little.** Your language, your scenario, the tools you turned off and the list of agents seen (name, type, character and
-  dates) are stored in `%APPDATA%\PixelOffice`.
+- **It saves very little.** Your language, your scenario, the tools you turned off and the list of agents seen (name, type, character,
+  AI model and dates) are stored in `%APPDATA%\PixelOffice`.
 
 ## How it works
 

@@ -209,6 +209,30 @@ public sealed class AgentHistoryTests : IDisposable
     }
 
     [Fact]
+    public void Shows_the_model_of_the_latest_run()
+    {
+        var history = Open();
+        history.Assign([Session("alfa", 1)]);
+        Assert.Null(history.List().Single().Model);
+
+        // A ordem das instâncias não importa, e uma sem modelo não apaga o que já se sabe.
+        history.Assign([Session("alfa", 3) with { Model = "novo" }, Session("alfa", 2) with { Model = "antigo" }]);
+        history.Assign([Session("alfa", 2) with { Model = "antigo" }]);
+        history.Assign([Session("alfa", 4)]);
+        Assert.Equal("novo", Open().List().Single().Model);
+    }
+
+    [Fact]
+    public void Reads_a_file_from_a_version_without_models()
+    {
+        System.IO.File.WriteAllText(
+            File, """[{"Name":"alfa","IsSubagent":false,"Character":5,"LastRun":"2026-12-23T12:00:00+00:00"}]""");
+
+        var record = Open().List().Single();
+        Assert.Equal((5, null), (record.Character, record.Model));
+    }
+
+    [Fact]
     public void File_never_carries_the_session_name()
     {
         Run(Open(), Session("alfa") with { SessionName = "SEGREDO" });

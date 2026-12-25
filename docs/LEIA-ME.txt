@@ -32,4 +32,4 @@ PRIVACIDADE
   O nome do projeto e o nome de cada sessão ficam visíveis na tela, inclusive na proteção de tela.
   O PixelOffice não controla os agentes e não acessa a internet.
   Ele guarda em %APPDATA%\PixelOffice o idioma e o cenário escolhidos e a lista de agentes: nome,
-  personagem e datas.
+  personagem, modelo de IA e datas.

@@ -71,6 +71,15 @@ public sealed class TranscriptTests : IDisposable
     }
 
     [Fact]
+    public void Keeps_the_last_real_model()
+    {
+        const string Message = """{"type":"assistant","message":{"model":"MODELO","content":[]}}""" + "\n";
+        var transcript = Read(Message.Replace("MODELO", "claude-a"), Message.Replace("MODELO", "claude-b"),
+            Message.Replace("MODELO", "<synthetic>"), Lines.Text("end_turn"));
+        Assert.Equal("claude-b", transcript.Activity.Model);
+    }
+
+    [Fact]
     public void Batch_shows_the_tool_in_progress()
     {
         var tail = Read(Lines.Tool("Bash", "a"), Lines.Tool("Read", "b"));

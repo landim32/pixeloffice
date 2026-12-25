@@ -13,6 +13,9 @@ public sealed class AgentActivity
 
     public DateTimeOffset? LastActivity { get; set; }
 
+    /// <summary>Último modelo de IA informado.</summary>
+    public string Model { get; set; } = "";
+
     public bool TurnEnded { get; set; }
 
     public bool HasPending => _pending.Count > 0 || _permissions.Count > 0;

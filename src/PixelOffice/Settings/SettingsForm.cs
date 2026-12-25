@@ -32,6 +32,14 @@ internal sealed class SettingsForm : Form
 
     private readonly Label _agentsLabel = new() { AutoSize = true, Margin = new Padding(3, 12, 3, 3) };
     private readonly Label _empty = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
+    private readonly Label _version = new()
+    {
+        Dock = DockStyle.Fill,
+        TextAlign = ContentAlignment.MiddleCenter,
+        AutoEllipsis = true,
+        ForeColor = SystemColors.GrayText,
+    };
+
     private readonly Button _character = CreateButton();
     private readonly Button _delete = CreateButton();
     private readonly Button _office = CreateButton();
@@ -54,15 +62,15 @@ internal sealed class SettingsForm : Form
         SuspendLayout();
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(620, 460);
-        MinimumSize = new Size(620, 340);
+        ClientSize = new Size(740, 460);
+        MinimumSize = new Size(740, 340);
         MaximizeBox = false;
         MinimizeBox = false;
         ShowIcon = false;
         StartPosition = FormStartPosition.CenterParent;
         CancelButton = _close;
         _office.Visible = offerOffice;
-        _agents.Columns.AddRange([new() { Width = 300 }, new() { Width = 130 }, new() { Width = 150 }]);
+        _agents.Columns.AddRange([new() { Width = 200 }, new() { Width = 120 }, new() { Width = 160 }, new() { Width = 140 }]);
         _agents.SmallImageList = _portraits;
         Controls.Add(CreateLayout());
         ResumeLayout(performLayout: true);
@@ -81,7 +89,14 @@ internal sealed class SettingsForm : Form
         _agents.SelectedIndexChanged += (_, _) => EnableButtons();
         _agents.ItemActivate += (_, _) => ChangeCharacter();
         _character.Click += (_, _) => ChangeCharacter();
-        _agents.ClientSizeChanged += (_, _) => FillWidth();
+        _agents.ClientSizeChanged += (_, _) =>
+        {
+            // Durante o redimensionamento, a lista manteria a barra de rolagem horizontal.
+            if (IsHandleCreated)
+            {
+                BeginInvoke(FillWidth);
+            }
+        };
         _agents.KeyDown += (_, key) =>
         {
             if (key.KeyCode == Keys.Delete)
@@ -163,6 +178,7 @@ internal sealed class SettingsForm : Form
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         buttons.Controls.Add(_character, 0, 0);
         buttons.Controls.Add(_delete, 1, 0);
+        buttons.Controls.Add(_version, 2, 0);
         buttons.Controls.Add(_office, 3, 0);
         buttons.Controls.Add(_close, 4, 0);
 
@@ -181,7 +197,8 @@ internal sealed class SettingsForm : Form
     /// <summary>A coluna do nome ocupa o espaço que sobra, sem barra de rolagem horizontal.</summary>
     private void FillWidth()
     {
-        var width = _agents.ClientSize.Width - _agents.Columns[1].Width - _agents.Columns[2].Width;
+        var width = _agents.ClientSize.Width
+            - _agents.Columns.Cast<ColumnHeader>().Skip(1).Sum(column => column.Width);
         if (width > 0 && width != _agents.Columns[0].Width)
         {
             _agents.Columns[0].Width = width;
@@ -198,8 +215,10 @@ internal sealed class SettingsForm : Form
         _agents.AccessibleName = Texts.Agents.Replace("&", "");
         _agents.Columns[0].Text = Texts.ColumnAgent;
         _agents.Columns[1].Text = Texts.ColumnKind;
-        _agents.Columns[2].Text = Texts.ColumnLastRun;
+        _agents.Columns[2].Text = Texts.ColumnModel;
+        _agents.Columns[3].Text = Texts.ColumnLastRun;
         _empty.Text = Texts.NoAgents;
+        _version.Text = Texts.Version(Application.ProductVersion);
         _character.Text = Texts.ChangeCharacter;
         _delete.Text = Texts.Delete;
         _office.Text = Texts.OpenWindow;
@@ -234,6 +253,7 @@ internal sealed class SettingsForm : Form
                 [
                     name,
                     record.IsSubagent ? Texts.KindSubagent : Texts.KindSession,
+                    record.Model ?? "—",
                     record.LastRun.ToLocalTime().ToString("g", Texts.Language),
                 ],
                 record.Character)

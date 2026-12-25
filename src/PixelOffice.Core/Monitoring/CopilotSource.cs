@@ -34,6 +34,7 @@ public sealed class CopilotSource(string directory, TimeProvider timeProvider) :
                 State = subagent.Activity.State,
                 StartedAt = subagent.StartedAt,
                 Type = subagent.Name,
+                Model = subagent.Activity.Model,
             })
             .Prepend(agent);
     }

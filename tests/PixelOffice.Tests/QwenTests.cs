@@ -123,6 +123,20 @@ public sealed class QwenTests : IDisposable
         Assert.False(Assert.Single(Read()).IsSubagent);
     }
 
+    [Fact]
+    public void Shows_the_model_of_the_session_and_of_the_subagent()
+    {
+        Write(Line("user"), Line("assistant", extra: ",\"model\":\"qwen-a\""));
+        var folder = _root.CreateSubdirectory(Path.Combine("projects", "c--repos-alfa", "subagents", Id)).FullName;
+        File.WriteAllText(Path.Combine(folder, "agent-um.jsonl"), Line("user") + "\n");
+        File.WriteAllText(
+            Path.Combine(folder, "agent-um.meta.json"), """{"agentType":"Explore","status":"running","model":"qwen-b"}""");
+
+        Assert.Equal(
+            [(false, "qwen-a"), (true, "qwen-b")],
+            Read().Select(agent => (agent.IsSubagent, agent.Model)).Order());
+    }
+
     private AgentState State() => Read().Single().State;
 
     private IReadOnlyList<Agent> Read()

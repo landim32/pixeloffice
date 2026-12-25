@@ -122,6 +122,19 @@ public sealed class CopilotTests : IDisposable
         Assert.False(Assert.Single(Read()).IsSubagent);
     }
 
+    [Fact]
+    public void Shows_the_model_of_the_session_and_of_the_subagent()
+    {
+        Write(Event("user.message"), Event("session.model_change", """{"newModel":"modelo-a"}"""));
+        Write(Event("subagent.started", """{"toolCallId":"t","agentName":"explore"}""", agent: "s"));
+        Assert.Equal("", Read().Single(agent => agent.IsSubagent).Model);
+
+        Write(Event("assistant.turn_start", """{"model":"modelo-b"}""", agent: "s"));
+        Assert.Equal(
+            [(false, "modelo-a"), (true, "modelo-b")],
+            Read().Select(agent => (agent.IsSubagent, agent.Model)).Order());
+    }
+
     private AgentState State() => Read().Single().State;
 
     private IReadOnlyList<Agent> Read()

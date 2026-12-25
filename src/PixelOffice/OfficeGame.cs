@@ -11,6 +11,8 @@ internal sealed class OfficeGame : Game
 {
     private const int FramesPerSecond = 12;
 
+    private static readonly string Title = $"PixelOffice - v{System.Windows.Forms.Application.ProductVersion}";
+
     private readonly GraphicsDeviceManager _graphics;
     private readonly OfficeSource _source;
     private readonly bool _screenSaver;
@@ -30,7 +32,7 @@ internal sealed class OfficeGame : Game
         TargetElapsedTime = TimeSpan.FromSeconds(1.0 / FramesPerSecond);
         InactiveSleepTime = TimeSpan.Zero;
         IsMouseVisible = !screenSaver;
-        Window.Title = "PixelOffice";
+        Window.Title = Title;
     }
 
     protected override void Initialize()
@@ -84,7 +86,7 @@ internal sealed class OfficeGame : Game
         }
 
         _simulation?.Update();
-        var title = _simulation is null ? "PixelOffice" : Texts.TestModeTitle;
+        var title = _simulation is null ? Title : Texts.TestModeTitle(Title);
         if (Window.Title != title)
         {
             Window.Title = title;

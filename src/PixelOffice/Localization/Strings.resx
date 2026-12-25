@@ -11,7 +11,7 @@
   <data name="StopTest" xml:space="preserve"><value>S&amp;top test</value></data>
   <data name="AddAgent" xml:space="preserve"><value>&amp;Add agent</value></data>
   <data name="RemoveAgent" xml:space="preserve"><value>&amp;Remove agent</value></data>
-  <data name="TestModeTitle" xml:space="preserve"><value>PixelOffice – Test Mode</value></data>
+  <data name="TestModeTitle" xml:space="preserve"><value>{0} - Test Mode</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>PixelOffice Settings</value></data>
   <data name="LanguageLabel" xml:space="preserve"><value>&amp;Language:</value></data>
   <data name="ScenarioLabel" xml:space="preserve"><value>&amp;Scenario:</value></data>
@@ -21,6 +21,8 @@
   <data name="Agents" xml:space="preserve"><value>&amp;Agents seen so far:</value></data>
   <data name="ColumnAgent" xml:space="preserve"><value>Agent</value></data>
   <data name="ColumnKind" xml:space="preserve"><value>Type</value></data>
+  <data name="ColumnModel" xml:space="preserve"><value>AI model</value></data>
+  <data name="Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="ColumnLastRun" xml:space="preserve"><value>Last run</value></data>
   <data name="KindSession" xml:space="preserve"><value>Main session</value></data>
   <data name="KindSubagent" xml:space="preserve"><value>Subagent</value></data>

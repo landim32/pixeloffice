@@ -21,6 +21,12 @@ public sealed class ClaudeTranscript(string path) : TranscriptTail(path)
         var blocks = message.Items("content");
         if (type == "assistant")
         {
+            // As mensagens criadas pelo próprio Claude Code, como as de erro, trazem "<synthetic>".
+            if (message.Text("model") is { } model && !model.StartsWith('<'))
+            {
+                Activity.Model = model;
+            }
+
             Activity.TurnEnded = message.Text("stop_reason") == "end_turn";
             if (Activity.TurnEnded)
             {

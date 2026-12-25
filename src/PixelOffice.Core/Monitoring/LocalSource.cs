@@ -59,7 +59,10 @@ public abstract class LocalSource(TimeProvider timeProvider) : AgentSource(timeP
             session.Name,
             false,
             isActive ? activity.State : RestingState(last),
-            session.StartedAt);
+            session.StartedAt)
+        {
+            Model = activity.Model,
+        };
     }
 
     /// <summary>
