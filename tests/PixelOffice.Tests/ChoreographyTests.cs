@@ -141,6 +141,15 @@ public class ChoreographyTests
     }
 
     [Fact]
+    public void Agent_leaves_walking_when_every_tool_is_disabled()
+    {
+        Open(3, (0, Principal("a")));
+        Show(Office(3) with { Status = DataStatus.Disabled });
+        Assert.Single(_choreography.Movers);
+        Assert.Empty(SeatedKeys());
+    }
+
+    [Fact]
     public void Read_failure_does_not_animate()
     {
         var office = Office(3, (0, Principal("a")));

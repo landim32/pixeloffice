@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Versão: 1.11.0 → 1.12.0 (MINOR: animação própria de saída; Chapéu de alumínio)
-- Princípios modificados: nenhum
-- Seções modificadas: Agente → personagem; Regras de arte
+- Versão: 1.12.0 → 1.13.0 (MINOR: monitoramento do Qwen Code e do Copilot CLI)
+- Princípios alterados: Visão do Produto; I. Somente observação; II. Privacidade por padrão;
+  IV. Fontes de dados isoladas e tolerantes a mudanças
 - Seções adicionadas: nenhuma
 - Seções removidas: nenhuma
-- Templates: ✅ plan-template.md, spec-template.md e tasks-template.md (sem mudança necessária)
-- Specs: ✅ specs/021-tinfoil-abduction/
+- Templates: ✅ .specify/templates/plan-template.md; ✅ CLAUDE.md; ✅ README.md;
+  spec-template.md e tasks-template.md não precisam de mudança
 - TODOs: nenhum
 -->
 
@@ -18,7 +18,8 @@ Sync Impact Report
 ## Visão do Produto
 
 O PixelOffice é uma **proteção de tela para Windows** que mostra, em um escritório em pixel art, o que
-os agentes do Claude Code estão fazendo na máquina. Cada agente (sessão ou subagente) ocupa um
+os agentes do Claude Code, do Qwen Code e do Copilot CLI estão fazendo na máquina. Cada agente (sessão
+ou subagente) ocupa um
 personagem, e a pose do personagem reflete a ação do agente.
 
 A aparência dos 9 primeiros personagens, do gato e do escritório vem de `docs/pixeloffice-conceito.png`;
@@ -30,8 +31,9 @@ em `docs/design/`. O estilo é o pixel art minimalista aprovado em `docs/design/
 ### I. Somente observação
 
 - O PixelOffice **NUNCA** controla agentes, responde a permissões, envia prompts ou encerra sessões.
-- O PixelOffice **NÃO DEVE** escrever em `~/.claude/` nem alterar o `settings.json` do Claude Code.
-- Hooks do Claude Code só podem ser adotados mediante emenda a esta constitution e com ativação
+- O PixelOffice **NÃO DEVE** escrever em `~/.claude/`, `~/.qwen/` ou `~/.copilot/`, nem alterar as
+  configurações dessas ferramentas.
+- Hooks dessas ferramentas só podem ser adotados mediante emenda a esta constitution e com ativação
   explícita do usuário.
 - Falha, lentidão ou ausência do PixelOffice **NÃO DEVE** afetar os agentes.
 
@@ -43,6 +45,8 @@ em `docs/design/`. O estilo é o pixel art minimalista aprovado em `docs/design/
 - Prompts, respostas, comandos, trechos de código e conteúdo de arquivos **NUNCA** são exibidos,
   gravados em disco ou registrados em log.
 - O leitor de transcripts extrai somente os campos necessários ao estado do agente e descarta o resto.
+- O usuário pode desativar o monitoramento de cada ferramenta. Os dados de uma ferramenta desativada
+  **NÃO DEVEM** ser lidos.
 - O programa grava **apenas** em `%APPDATA%\PixelOffice`: as preferências e o histórico de agentes, com
   tipo do subagente ou nome do projeto, categoria, personagem e datas. Nada mais sobre as sessões.
 - O usuário pode excluir qualquer agente do histórico.
@@ -56,16 +60,23 @@ em `docs/design/`. O estilo é o pixel art minimalista aprovado em `docs/design/
 
 ### IV. Fontes de dados isoladas e tolerantes a mudanças
 
-- Sessões abertas: `claude agents --json`, a forma suportada pela documentação.
-- Espera pelo usuário: `status: waiting` e o motivo em `waitingFor` (ex.: `permission prompt`), na
-  mesma saída. **NUNCA** deduzir esse estado pelo tempo parado.
-- Ação de cada agente: transcripts em `~/.claude/projects/**/*.jsonl`, incluindo os de subagentes.
-  A documentação **não garante** a estabilidade desse formato.
+- Fontes de cada ferramenta:
+
+| Ferramenta | Sessões abertas | Ação de cada agente | Espera pelo usuário |
+|---|---|---|---|
+| Claude Code | `claude agents --json`, a forma documentada | `~/.claude/projects/**/*.jsonl` | `status: waiting` e `waitingFor`, na mesma saída |
+| Qwen Code | `~/.qwen/sessions/<pid>.json` | `~/.qwen/projects/*/chats` e `subagents` | pergunta sem resposta; permissão não é registrada |
+| Copilot CLI | `~/.copilot/session-state/*/inuse.<pid>.lock` | `events.jsonl` da sessão | `permission.requested` e pergunta sem resposta |
+
+- **NUNCA** deduzir a espera pelo usuário pelo tempo parado.
+- Uma sessão do Qwen ou do Copilot só vale se o processo `<pid>` ainda for o que a abriu.
+- A documentação **não garante** a estabilidade dos formatos em disco.
+- A falha de uma ferramenta **NÃO DEVE** esconder os agentes das outras.
 - Todo conhecimento sobre esses formatos fica em `PixelOffice.Core/Monitoring`. O restante do código
   conhece apenas os modelos próprios do PixelOffice.
 - Linha inválida, incompleta, campo ausente ou tipo desconhecido é ignorado, **sem** derrubar o programa.
 - Transcripts são lidos de forma incremental, a partir da última posição, e abertos com
-  `FileShare.ReadWrite | FileShare.Delete`, para não bloquear o Claude Code.
+  `FileShare.ReadWrite | FileShare.Delete`, para não bloquear a ferramenta.
 
 ### V. Proteção de tela bem-comportada
 
@@ -282,4 +293,4 @@ Nenhuma.
 - Todo plano (`/speckit.plan`) e toda revisão de código DEVEM verificar a conformidade com estes
   princípios; desvios precisam de justificativa explícita no plano.
 
-**Version**: 1.12.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
+**Version**: 1.13.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-25

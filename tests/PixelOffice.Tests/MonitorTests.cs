@@ -10,13 +10,18 @@ public sealed class MonitorTests : IDisposable
 
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("pixeloffice-");
     private readonly FakeTime _time = new();
+    private readonly ClaudeSource _claude;
     private readonly AgentMonitor _monitor;
+    private AgentTools _tools = AgentTools.All;
 
     public MonitorTests()
     {
+        _claude = new ClaudeSource(_root.FullName, _ => Task.FromResult<IReadOnlyList<ClaudeSession>?>(null), _time);
         _monitor = new AgentMonitor(
-            _root.FullName,
-            _ => Task.FromResult<IReadOnlyList<ClaudeSession>?>(null),
+            _claude,
+            new QwenSource(Path.Combine(_root.FullName, "qwen"), _time),
+            new CopilotSource(Path.Combine(_root.FullName, "copilot"), _time),
+            () => _tools,
             new AgentHistory(Path.Combine(_root.FullName, "PixelOffice"), _time),
             _time);
     }
@@ -135,6 +140,74 @@ public sealed class MonitorTests : IDisposable
         Assert.DoesNotContain("SEGREDO", agent.ToString());
     }
 
+    [Fact]
+    public void Disabled_tool_leaves_the_office_and_comes_back()
+    {
+        WriteCopilot();
+        Assert.Equal(["alfa", "gama"], Projects(Show(Session("busy"))));
+
+        _tools = AgentTools.Copilot | AgentTools.Qwen;
+        Assert.Equal(["gama"], Projects(Refresh()));
+
+        // Reativado, o Claude não mostra dados antigos nem tira da cena os agentes das outras ferramentas.
+        _tools = AgentTools.All;
+        Assert.Equal(["gama"], Projects(Refresh()));
+        Assert.Equal(DataStatus.Ready, _monitor.Snapshot.Status);
+        Assert.Equal(["alfa", "gama"], Projects(Show(Session("busy"))));
+
+        _tools = AgentTools.None;
+        Assert.Empty(Refresh());
+        Assert.Equal(DataStatus.Disabled, _monitor.Snapshot.Status);
+    }
+
+    [Fact]
+    public void Claude_failure_does_not_hide_the_other_tools()
+    {
+        WriteCopilot();
+        Assert.Empty(Refresh());
+        Assert.Equal(DataStatus.Loading, _monitor.Snapshot.Status);
+
+        Assert.Equal(["gama"], Projects(Show("falha")));
+        Assert.Equal(DataStatus.Ready, _monitor.Snapshot.Status);
+    }
+
+    [Fact]
+    public void Disabled_claude_is_not_queried()
+    {
+        var queries = 0;
+        var claude = new ClaudeSource(
+            _root.FullName,
+            _ =>
+            {
+                queries++;
+                return Task.FromResult(SessionSource.Parse(Session("busy")));
+            },
+            _time);
+
+        claude.Poll(enabled: false, CancellationToken.None);
+        Assert.Equal(0, queries);
+
+        claude.Poll(enabled: true, CancellationToken.None);
+        Assert.Equal(1, queries);
+
+        // O resultado que chega depois de desativar é descartado.
+        claude.Poll(enabled: false, CancellationToken.None);
+        Assert.False(claude.HasAnswered);
+        Assert.Empty(claude.Read());
+    }
+
+    private static IEnumerable<string> Projects(Agent[] agents) => agents.Select(agent => agent.Project).Order();
+
+    private void WriteCopilot()
+    {
+        var folder = _root.CreateSubdirectory(Path.Combine("copilot", "session-state", Id)).FullName;
+        File.WriteAllText(Path.Combine(folder, "workspace.yaml"), "cwd: C:\\repos\\gama\n");
+        File.WriteAllText(Path.Combine(folder, $"inuse.{Environment.ProcessId}.lock"), "");
+        File.WriteAllText(
+            Path.Combine(folder, "events.jsonl"),
+            $$$"""{"type":"user.message","timestamp":"{{{_time.Now.AddSeconds(1):O}}}","data":{}}""" + "\n");
+    }
+
     private string Session(string status, string reason = "") => $$"""
         [{"sessionId":"{{Id}}","pid":1,"cwd":"C:\\repos\\alfa","name":"Sessão","status":"{{status}}","waitingFor":"{{reason}}"}]
         """;
@@ -143,7 +216,12 @@ public sealed class MonitorTests : IDisposable
 
     private Agent[] Show(string json)
     {
-        _monitor.UpdateSessions(SessionSource.Parse(json));
+        _claude.UpdateSessions(SessionSource.Parse(json));
+        return Refresh();
+    }
+
+    private Agent[] Refresh()
+    {
         _monitor.Refresh();
         return _monitor.Snapshot.Seats.OfType<Agent>().ToArray();
     }

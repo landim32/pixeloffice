@@ -3,7 +3,7 @@ using PixelOffice.Core.Office;
 
 namespace PixelOffice;
 
-/// <summary>De onde vêm os agentes da cena: do Claude Code ou, no Modo Teste, da simulação.</summary>
+/// <summary>De onde vêm os agentes da cena: das ferramentas monitoradas ou, no Modo Teste, da simulação.</summary>
 internal sealed class OfficeSource : IDisposable
 {
     private readonly Func<AgentMonitor> _createMonitor;

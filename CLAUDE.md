@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 PixelOffice é uma proteção de tela para Windows que mostra, em um escritório em pixel art, o que os
-agentes do Claude Code estão fazendo na máquina.
+agentes do Claude Code, do Qwen Code e do Copilot CLI estão fazendo na máquina.
 
 ## Constitution
 

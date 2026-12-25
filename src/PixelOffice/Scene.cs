@@ -173,6 +173,7 @@ internal sealed class Scene : IDisposable
         {
             DataStatus.Loading => Texts.Searching + new string('.', 1 + ((int)(seconds * 2) % 3)),
             DataStatus.Unavailable => Texts.NoData,
+            DataStatus.Disabled => Texts.NoTools,
             _ => "",
         };
         if (message.Length == 0)

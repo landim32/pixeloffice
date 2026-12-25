@@ -1,3 +1,4 @@
+using PixelOffice.Core.Office;
 using PixelOffice.Core.Storage;
 
 namespace PixelOffice.Tests;
@@ -33,5 +34,20 @@ public sealed class PreferencesTests : IDisposable
 
         Assert.True(new Preferences(_folder.FullName).TryReadChange(out var choices));
         Assert.Equal(new UserChoices("en"), choices);
+    }
+
+    [Fact]
+    public void Tools_are_turned_off_and_on_one_at_a_time()
+    {
+        var preferences = new Preferences(_folder.FullName);
+        Assert.True(preferences.TrySaveLanguage("en"));
+        Assert.True(preferences.TrySaveTool(AgentTools.Claude, enabled: false));
+        Assert.True(preferences.TrySaveTool(AgentTools.Copilot, enabled: false));
+        Assert.True(new Preferences(_folder.FullName).TryReadChange(out var choices));
+        Assert.Equal(new UserChoices("en", null, AgentTools.Claude | AgentTools.Copilot), choices);
+
+        Assert.True(preferences.TrySaveTool(AgentTools.Claude, enabled: true));
+        Assert.True(new Preferences(_folder.FullName).TryReadChange(out choices));
+        Assert.Equal(AgentTools.Copilot, choices.DisabledTools);
     }
 }

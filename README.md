@@ -3,7 +3,8 @@
 [![Latest release](https://img.shields.io/github/v/release/landim32/pixeloffice)](https://github.com/landim32/pixeloffice/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-See what your [Claude Code](https://claude.com/claude-code) agents are doing, as a pixel art office. PixelOffice
+See what your [Claude Code](https://claude.com/claude-code), [Qwen Code](https://github.com/QwenLM/qwen-code) and
+[GitHub Copilot CLI](https://github.com/github/copilot-cli) agents are doing, as a pixel art office. PixelOffice
 runs on Windows as a **screen saver** or in a **window**. Each session or subagent gets a desk and a character,
 and you can tell at a glance who is editing, who hit an error and who is waiting for you.
 
@@ -36,7 +37,7 @@ and you can tell at a glance who is editing, who hit an error and who is waiting
 
 ## Getting started
 
-You need Windows 11 (x64) and Claude Code installed. You don't need to install .NET.
+You need Windows 11 (x64) and at least one of the three tools installed. You don't need to install .NET.
 
 1. Download the `.zip` from the [latest release](https://github.com/landim32/pixeloffice/releases/latest).
 2. Extract all the files to a permanent folder.
@@ -59,29 +60,35 @@ The program is not digitally signed, so Windows may show a SmartScreen warning t
 ### Settings
 
 Use the **Settings** menu in the window, or the **Settings** button in the Windows screen saver dialog. You can
-change the language and the scenario, choose each agent's character, and delete agents from the list.
+change the language and the scenario, turn the monitoring of each tool on or off, choose each agent's character, and delete agents from the list.
 
 ## Privacy
 
-- **It only watches.** PixelOffice never controls agents, answers permission requests or writes to Claude Code's
+- **It only watches.** PixelOffice never controls agents, answers permission requests or writes to the tools'
   folder.
 - **It stays on your computer.** PixelOffice makes no network calls and has no telemetry.
 - **It never shows or stores your content.** Prompts, responses, commands and code are neither displayed nor saved.
 - **Project and session names are visible on screen**, including in the screen saver. A session name may hint at
   what the conversation is about.
-- **It saves very little.** Your language, your scenario and the list of agents seen (name, type, character and
+- **It saves very little.** Your language, your scenario, the tools you turned off and the list of agents seen (name, type, character and
   dates) are stored in `%APPDATA%\PixelOffice`.
 
 ## How it works
 
 PixelOffice is a single local process, with no service or server:
 
-1. It lists the open sessions with `claude agents --json`, which also tells when a session is waiting for you.
-2. It follows the session transcripts in `~/.claude/projects` (or in `CLAUDE_CONFIG_DIR`, if set) to find out what
-   each agent is doing.
-3. It turns that into a state for each agent, assigns the desks and draws the scene.
+| Tool | Open sessions | What each agent is doing |
+|---|---|---|
+| Claude Code | `claude agents --json` | transcripts in `~/.claude/projects` (or `CLAUDE_CONFIG_DIR`) |
+| Qwen Code | `~/.qwen/sessions` (or `QWEN_HOME`) | transcripts in `~/.qwen/projects` |
+| Copilot CLI | `~/.copilot/session-state` (or `COPILOT_HOME`) | events of each session, in the same folder |
 
-The transcript format is not guaranteed to be stable, so a Claude Code update may affect the details shown.
+A session appears after its first message. Tools you turn off are not read. Two limits to know about:
+
+- Qwen Code does not record permission requests, so the character shows the action that is waiting for approval.
+- Copilot Chat in VS Code is not monitored, only the `copilot` command.
+
+These formats are not guaranteed to be stable, so an update of a tool may affect the details shown.
 PixelOffice skips anything it doesn't recognize.
 
 ## Development

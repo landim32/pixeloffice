@@ -5,6 +5,9 @@ public enum DataStatus
     Loading,
     Ready,
     Unavailable,
+
+    /// <summary>Nenhuma ferramenta está ativada.</summary>
+    Disabled,
 }
 
 /// <summary>Retrato imutável do escritório, lido pela thread de renderização.</summary>

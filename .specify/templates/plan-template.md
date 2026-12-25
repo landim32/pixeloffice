@@ -34,7 +34,7 @@
 - [ ] **Somente observação**: não controla agentes nem escreve em `~/.claude/`
 - [ ] **Privacidade**: não exibe, grava nem registra prompts, comandos ou código; sem rede
 - [ ] **Um processo local**: sem serviço, servidor, API ou banco de dados
-- [ ] **Fontes isoladas**: formatos do Claude Code só em `PixelOffice.Core/Monitoring`, tolerando dados inválidos
+- [ ] **Fontes isoladas**: formatos das ferramentas monitoradas só em `PixelOffice.Core/Monitoring`, tolerando dados inválidos
 - [ ] **Proteção de tela**: respeita `/s`, `/c`, `/p` e `/w`; nenhuma leitura na thread de renderização
 - [ ] **Simplicidade**: sem abstração especulativa; dependência nova justificada
 - [ ] **Stack e estrutura**: .NET 10 + MonoGame; `PixelOffice.Core` não depende de MonoGame
