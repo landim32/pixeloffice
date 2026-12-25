@@ -43,13 +43,15 @@ internal sealed class Choreography
     /// <param name="elapsed">Segundos desde a chamada anterior.</param>
     public void Update(OfficeSnapshot office, double elapsed)
     {
-        if (office.Status != DataStatus.Ready)
+        // Quem é desativado nas configurações vai embora andando; sem dados, todos somem.
+        var hasData = office.Status is DataStatus.Ready or DataStatus.Disabled;
+        if (!hasData)
         {
             Clear(animateNext: false);
         }
 
         Follow(office);
-        _animateArrivals = office.Status == DataStatus.Ready;
+        _animateArrivals = hasData;
 
         foreach (var person in _people.Where(person => person.IsLeaving))
         {

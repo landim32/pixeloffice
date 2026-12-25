@@ -1,6 +1,7 @@
 using System.Windows.Forms;
 using PixelOffice.Art.Scenarios;
 using PixelOffice.Core.Monitoring;
+using PixelOffice.Core.Office;
 using PixelOffice.Core.Storage;
 using PixelOffice.Localization;
 using PixelOffice.Settings;
@@ -10,6 +11,8 @@ namespace PixelOffice;
 internal static class Program
 {
     private static readonly TimeSpan ChoicesInterval = TimeSpan.FromSeconds(1);
+
+    private static volatile AgentTools s_enabledTools = AgentTools.All;
 
     [STAThread]
     private static int Main(string[] args)
@@ -62,6 +65,7 @@ internal static class Program
         {
             Texts.Use(choices.Language);
             Scenario.Use(choices.Scenario);
+            s_enabledTools = AgentTools.All & ~choices.DisabledTools;
         }
     }
 
@@ -73,7 +77,12 @@ internal static class Program
 
         var history = new AgentHistory(DataFolder.Default, TimeProvider.System);
         using var source = new OfficeSource(() => new AgentMonitor(
-            AgentMonitor.DefaultClaudeDirectory, SessionSource.ReadAsync, history, TimeProvider.System));
+            new ClaudeSource(ClaudeSource.DefaultDirectory, SessionSource.ReadAsync, TimeProvider.System),
+            new QwenSource(QwenSource.DefaultDirectory, TimeProvider.System),
+            new CopilotSource(CopilotSource.DefaultDirectory, TimeProvider.System),
+            () => s_enabledTools,
+            history,
+            TimeProvider.System));
         using var game = new OfficeGame(source, screenSaver, topMost);
         game.Run();
     }

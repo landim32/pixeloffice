@@ -15,6 +15,7 @@
   <data name="SettingsTitle" xml:space="preserve"><value>PixelOffice Settings</value></data>
   <data name="LanguageLabel" xml:space="preserve"><value>&amp;Language:</value></data>
   <data name="ScenarioLabel" xml:space="preserve"><value>&amp;Scenario:</value></data>
+  <data name="ToolsLabel" xml:space="preserve"><value>Monitor:</value></data>
   <data name="ScenarioCommon" xml:space="preserve"><value>Regular office</value></data>
   <data name="ScenarioChristmas" xml:space="preserve"><value>Christmas</value></data>
   <data name="Agents" xml:space="preserve"><value>&amp;Agents seen so far:</value></data>
@@ -38,6 +39,7 @@
   <data name="UnnamedSubagent" xml:space="preserve"><value>subagent</value></data>
   <data name="Searching" xml:space="preserve"><value>Looking for agents</value></data>
   <data name="NoData" xml:space="preserve"><value>No data from Claude Code</value></data>
+  <data name="NoTools" xml:space="preserve"><value>No tool is being monitored</value></data>
   <data name="StateEditing" xml:space="preserve"><value>Editing</value></data>
   <data name="StateReading" xml:space="preserve"><value>Reading</value></data>
   <data name="StatePlanning" xml:space="preserve"><value>Planning</value></data>

@@ -1,7 +1,13 @@
+using System.Text.Json.Serialization;
+using PixelOffice.Core.Office;
+
 namespace PixelOffice.Core.Storage;
 
 /// <summary>Escolhas do usuário. Nulo é o que ele ainda não escolheu.</summary>
-public sealed record UserChoices(string? Language = null, string? Scenario = null);
+public sealed record UserChoices(
+    string? Language = null,
+    string? Scenario = null,
+    [property: JsonConverter(typeof(JsonStringEnumConverter<AgentTools>))] AgentTools DisabledTools = AgentTools.None);
 
 /// <summary>Guarda as escolhas do usuário em <c>settings.json</c>.</summary>
 public sealed class Preferences(string folder)
@@ -21,4 +27,13 @@ public sealed class Preferences(string folder)
 
     public bool TrySaveScenario(string scenario) =>
         _file.TryUpdate(saved => (saved ?? new UserChoices()) with { Scenario = scenario });
+
+    public bool TrySaveTool(AgentTools tool, bool enabled) => _file.TryUpdate(saved =>
+    {
+        var choices = saved ?? new UserChoices();
+        return choices with
+        {
+            DisabledTools = enabled ? choices.DisabledTools & ~tool : choices.DisabledTools | tool,
+        };
+    });
 }

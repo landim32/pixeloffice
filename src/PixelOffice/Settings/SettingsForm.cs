@@ -9,7 +9,7 @@ using PixelOffice.Localization;
 
 namespace PixelOffice.Settings;
 
-/// <summary>Tela de configurações: idioma, cenário e agentes registrados.</summary>
+/// <summary>Tela de configurações: idioma, cenário, ferramentas monitoradas e agentes registrados.</summary>
 internal sealed class SettingsForm : Form
 {
     private const int PortraitSize = 48;
@@ -22,6 +22,14 @@ internal sealed class SettingsForm : Form
     private readonly ComboBox _language = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
     private readonly Label _scenarioLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left };
     private readonly ComboBox _scenario = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 220 };
+    private readonly Label _toolsLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left };
+    private readonly CheckBox[] _tools =
+    [
+        CreateTool("Claude Code", AgentTools.Claude),
+        CreateTool("Qwen Code", AgentTools.Qwen),
+        CreateTool("Copilot CLI", AgentTools.Copilot),
+    ];
+
     private readonly Label _agentsLabel = new() { AutoSize = true, Margin = new Padding(3, 12, 3, 3) };
     private readonly Label _empty = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
     private readonly Button _character = CreateButton();
@@ -63,6 +71,13 @@ internal sealed class SettingsForm : Form
         _language.SelectedIndex = Texts.Languages.ToList().IndexOf(Texts.Language);
         _language.SelectionChangeCommitted += (_, _) => ChangeLanguage();
         _scenario.SelectionChangeCommitted += (_, _) => ChangeScenario();
+        _preferences.TryReadChange(out var saved);
+        foreach (var tool in _tools)
+        {
+            tool.Checked = !saved.DisabledTools.HasFlag((AgentTools)tool.Tag!);
+            tool.Click += (_, _) => ChangeTool(tool);
+        }
+
         _agents.SelectedIndexChanged += (_, _) => EnableButtons();
         _agents.ItemActivate += (_, _) => ChangeCharacter();
         _character.Click += (_, _) => ChangeCharacter();
@@ -115,6 +130,14 @@ internal sealed class SettingsForm : Form
         Padding = new Padding(6, 0, 6, 0),
     };
 
+    private static CheckBox CreateTool(string name, AgentTools tool) => new()
+    {
+        Text = name,
+        Tag = tool,
+        AutoSize = true,
+        Margin = new Padding(3, 3, 12, 3),
+    };
+
     private static string NameOf(AgentRecord agent) =>
         agent.Name.Length > 0 ? agent.Name : agent.IsSubagent ? Texts.GenericAgent : Texts.NoProject;
 
@@ -125,6 +148,11 @@ internal sealed class SettingsForm : Form
         choices.Controls.Add(_language, 1, 0);
         choices.Controls.Add(_scenarioLabel, 0, 1);
         choices.Controls.Add(_scenario, 1, 1);
+
+        var tools = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        tools.Controls.AddRange(_tools);
+        choices.Controls.Add(_toolsLabel, 0, 2);
+        choices.Controls.Add(tools, 1, 2);
 
         var agents = new Panel { Dock = DockStyle.Fill };
         agents.Controls.AddRange([_agents, _empty]);
@@ -165,6 +193,7 @@ internal sealed class SettingsForm : Form
         Text = Texts.SettingsTitle;
         _languageLabel.Text = Texts.LanguageLabel;
         _scenarioLabel.Text = Texts.ScenarioLabel;
+        _toolsLabel.Text = Texts.ToolsLabel;
         _agentsLabel.Text = Texts.Agents;
         _agents.AccessibleName = Texts.Agents.Replace("&", "");
         _agents.Columns[0].Text = Texts.ColumnAgent;
@@ -250,6 +279,15 @@ internal sealed class SettingsForm : Form
 
         ShowScenarios();
         ShowSaveError();
+    }
+
+    private void ChangeTool(CheckBox tool)
+    {
+        if (!_preferences.TrySaveTool((AgentTools)tool.Tag!, tool.Checked))
+        {
+            tool.Checked = !tool.Checked;
+            ShowSaveError();
+        }
     }
 
     private void ChangeCharacter()

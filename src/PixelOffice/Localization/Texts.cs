@@ -46,6 +46,8 @@ internal static class Texts
 
     public static string ScenarioLabel => Get();
 
+    public static string ToolsLabel => Get();
+
     public static string ScenarioCommon => Get();
 
     public static string ScenarioChristmas => Get();
@@ -83,6 +85,8 @@ internal static class Texts
     public static string Searching => Get();
 
     public static string NoData => Get();
+
+    public static string NoTools => Get();
 
     public static string StateEditing => Get();
 

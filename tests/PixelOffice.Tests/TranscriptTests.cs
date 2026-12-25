@@ -15,6 +15,15 @@ public sealed class TranscriptTests : IDisposable
     [InlineData("Agent", AgentState.Planning)]
     [InlineData("PowerShell", AgentState.Running)]
     [InlineData("mcp__exemplo__acao", AgentState.Working)]
+    [InlineData("write_file", AgentState.Editing)]
+    [InlineData("apply_patch", AgentState.Editing)]
+    [InlineData("grep_search", AgentState.Reading)]
+    [InlineData("view", AgentState.Reading)]
+    [InlineData("task", AgentState.Planning)]
+    [InlineData("run_shell_command", AgentState.Running)]
+    [InlineData("powershell", AgentState.Running)]
+    [InlineData("ask_user_question", AgentState.WaitingAnswer)]
+    [InlineData("ask_user", AgentState.WaitingAnswer)]
     [InlineData(null, AgentState.Working)]
     public void Classifies_tools(string? tool, AgentState expected) =>
         Assert.Equal(expected, ToolClassifier.Classify(tool));
@@ -22,15 +31,15 @@ public sealed class TranscriptTests : IDisposable
     [Fact]
     public void Waits_for_the_line_to_be_complete()
     {
-        var tail = new TranscriptTail(_path);
+        var tail = new ClaudeTranscript(_path);
         var line = Lines.Tool("Edit");
         File.AppendAllText(_path, line[..40]);
         tail.ReadNew();
-        Assert.Equal(AgentState.Working, tail.State);
+        Assert.Equal(AgentState.Working, tail.Activity.State);
 
         File.AppendAllText(_path, line[40..]);
         tail.ReadNew();
-        Assert.Equal(AgentState.Editing, tail.State);
+        Assert.Equal(AgentState.Editing, tail.Activity.State);
     }
 
     [Fact]
@@ -46,37 +55,37 @@ public sealed class TranscriptTests : IDisposable
             "{\"type\":\"api-request-blob\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"name\":\"Bash\"}]}}\n",
             "{\"type\":\"futuro\",\"role\":\"user\"}\n");
 
-        Assert.Equal(AgentState.Reading, tail.State);
-        Assert.Equal(Lines.Time, tail.LastActivity);
+        Assert.Equal(AgentState.Reading, tail.Activity.State);
+        Assert.Equal(Lines.Time, tail.Activity.LastActivity);
     }
 
     [Fact]
     public void Error_lasts_until_the_next_action()
     {
         var tail = Read(Lines.Tool("Bash"), Lines.Result(isError: true), Lines.Text("tool_use"));
-        Assert.Equal(AgentState.Error, tail.State);
+        Assert.Equal(AgentState.Error, tail.Activity.State);
 
         File.AppendAllText(_path, Lines.Tool("Edit"));
         tail.ReadNew();
-        Assert.Equal(AgentState.Editing, tail.State);
+        Assert.Equal(AgentState.Editing, tail.Activity.State);
     }
 
     [Fact]
     public void Batch_shows_the_tool_in_progress()
     {
         var tail = Read(Lines.Tool("Bash", "a"), Lines.Tool("Read", "b"));
-        Assert.Equal(AgentState.Running, tail.State);
+        Assert.Equal(AgentState.Running, tail.Activity.State);
 
         File.AppendAllText(_path, Lines.Result(isError: false, id: "a"));
         tail.ReadNew();
-        Assert.Equal(AgentState.Reading, tail.State);
+        Assert.Equal(AgentState.Reading, tail.Activity.State);
     }
 
     [Fact]
     public void Permission_denied_is_not_an_error()
     {
         var tail = Read(Lines.Tool("Bash"), Lines.Result(isError: true, denied: true));
-        Assert.Equal(AgentState.Running, tail.State);
+        Assert.Equal(AgentState.Running, tail.Activity.State);
     }
 
     [Fact]
@@ -85,7 +94,7 @@ public sealed class TranscriptTests : IDisposable
         var tail = Read(Lines.Tool("Bash"), Lines.Tool("Bash"));
         File.WriteAllText(_path, Lines.Tool("Read"));
         tail.ReadNew();
-        Assert.Equal(AgentState.Reading, tail.State);
+        Assert.Equal(AgentState.Reading, tail.Activity.State);
     }
 
     [Fact]
@@ -93,7 +102,7 @@ public sealed class TranscriptTests : IDisposable
     {
         var filler = "{\"type\":\"attachment\",\"x\":\"" + new string('a', TranscriptTail.MaxReadBytes) + "\"}\n";
         var tail = Read(Lines.Tool("Edit"), filler, Lines.Tool("Bash"));
-        Assert.Equal(AgentState.Running, tail.State);
+        Assert.Equal(AgentState.Running, tail.Activity.State);
     }
 
     [Fact]
@@ -104,15 +113,15 @@ public sealed class TranscriptTests : IDisposable
         writer.Write(System.Text.Encoding.UTF8.GetBytes(Lines.Tool("Edit")));
         writer.Flush();
 
-        var tail = new TranscriptTail(_path);
+        var tail = new ClaudeTranscript(_path);
         tail.ReadNew();
-        Assert.Equal(AgentState.Editing, tail.State);
+        Assert.Equal(AgentState.Editing, tail.Activity.State);
     }
 
-    private TranscriptTail Read(params string[] lines)
+    private ClaudeTranscript Read(params string[] lines)
     {
         File.WriteAllText(_path, string.Concat(lines));
-        var tail = new TranscriptTail(_path);
+        var tail = new ClaudeTranscript(_path);
         tail.ReadNew();
         return tail;
     }
