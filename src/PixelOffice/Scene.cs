@@ -36,6 +36,7 @@ internal sealed class Scene : IDisposable
     private Scenario _scenario = Scenario.Current;
     private (OfficeSnapshot Office, int Frame, CatPose Pose, int Stage, Point Cat, bool FacesLeft)? _painted;
     private bool _moving;
+    private bool _departing;
     private double _lastDraw;
     private float _scale = 1;
     private Vector2 _origin;
@@ -90,15 +91,19 @@ internal sealed class Scene : IDisposable
         _cat.Update(_choreography.Seated, _size, office.Status == DataStatus.Ready, seconds - _lastDraw);
         _lastDraw = seconds;
 
-        // Quem se move avança a cada quadro; as poses mudam mais devagar, e o gato, a cada pixel.
+        // Quem se move e os fogos avançam a cada quadro; as poses mudam mais devagar, e o gato, a cada pixel.
         var wasMoving = _moving;
         _moving = _choreography.Movers.Count > 0;
+        var wasDeparting = _departing;
+        _departing = _choreography.Departures.Count > 0;
         var frame = (int)(seconds * OfficePainter.AnimationsPerSecond);
         var cat = _cat.Current;
         var current = (office, frame, cat.Pose, cat.BristlingStage, _painter.Locate(cat), cat.FacesLeft);
-        if (_moving || wasMoving || _painted != current)
+        if (_moving || wasMoving || _departing || wasDeparting || _painted != current)
         {
-            _painter.Paint(_choreography.Seated, _choreography.PoseSeconds, frame, _choreography.Movers, cat);
+            _painter.Paint(
+                _choreography.Seated, _choreography.PoseSeconds, frame, _choreography.Movers, cat,
+                _choreography.Departures);
             _picture.SetData(_painter.Pixels);
             _painted = current;
         }

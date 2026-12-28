@@ -8,6 +8,9 @@ internal static class Background
     private const int FloorTop = 33;
     private const int ExtraWall = 48;
 
+    // Do lugar até o vão entre o monitor e a cadeira seguinte.
+    private const int GapOffset = 40;
+
     private static readonly Color Metal = Canvas.Hex(0x4a4260);
     private static readonly Color LightMetal = Canvas.Hex(0x5a5272);
     private static readonly Color Wood = Canvas.Hex(0x8a5a44);
@@ -28,6 +31,29 @@ internal static class Background
         for (var x = 112; x + ExtraWall <= BoardLeft(canvas); x += ExtraWall)
         {
             yield return x;
+        }
+    }
+
+    /// <summary>Canto esquerdo das janelas: a primeira e, nos trechos que surgem, uma sim e outra não.</summary>
+    public static IEnumerable<int> Windows(Canvas canvas) =>
+        ExtraWalls(canvas).Where((_, i) => i % 2 == 0).Select(x => x + 2).Prepend(0);
+
+    /// <summary>
+    /// Alguns dos vãos entre uma mesa e a seguinte, de 13 pixels de largura, para enfeites atrás das mesas. Só a
+    /// primeira fileira tem a parede livre para os altos.
+    /// </summary>
+    public static IEnumerable<(int X, int Desk, bool Tall)> Gaps(IReadOnlyList<Point[]> rows)
+    {
+        for (var row = 0; row < rows.Count; row++)
+        {
+            for (var column = 0; column < rows[row].Length - 1; column++)
+            {
+                if ((row + column) % 3 == 1)
+                {
+                    var (x, desk) = rows[row][column];
+                    yield return (x + GapOffset, desk, row == 0);
+                }
+            }
         }
     }
 

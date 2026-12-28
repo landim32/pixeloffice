@@ -20,6 +20,7 @@ internal sealed class Choreography
     private const double RightMargin = 0.25;
 
     private readonly List<Person> _people = [];
+    private readonly List<Departure> _departures = [];
 
     // Os agentes que já estavam em execução na primeira leitura aparecem sentados.
     private bool _animateArrivals;
@@ -39,11 +40,18 @@ internal sealed class Choreography
     /// <summary>Quem está entrando ou saindo.</summary>
     public IReadOnlyList<Mover> Movers { get; private set; } = [];
 
+    /// <summary>
+    /// Quem começou a sair há pouco. Cada saída dura o tempo dos fogos, mesmo que a pessoa já tenha sumido ou voltado.
+    /// </summary>
+    public IReadOnlyList<Departure> Departures { get; private set; } = [];
+
     /// <summary>Tira todos da cena sem animação.</summary>
     /// <param name="animateNext">Se os próximos a chegar entram animados, em vez de já sentados.</param>
     public void Clear(bool animateNext)
     {
         _people.Clear();
+        _departures.Clear();
+        Departures = [];
         _animateArrivals = animateNext;
     }
 
@@ -57,6 +65,7 @@ internal sealed class Choreography
             Clear(animateNext: false);
         }
 
+        AgeDepartures(office.Size, elapsed);
         Follow(office);
         _animateArrivals = hasData;
 
@@ -94,6 +103,20 @@ internal sealed class Choreography
         Seated = seated;
         PoseSeconds = poseSeconds;
         Movers = movers;
+        Departures = [.. _departures];
+    }
+
+    private void AgeDepartures(int size, double elapsed)
+    {
+        for (var i = 0; i < _departures.Count; i++)
+        {
+            // O escritório pode ter encolhido durante os fogos.
+            var departure = _departures[i];
+            _departures[i] = new Departure(
+                Math.Min(departure.Row, size - 1), Math.Min(departure.Column, size - 1), departure.Seconds + elapsed);
+        }
+
+        _departures.RemoveAll(departure => departure.Seconds >= Fireworks.Duration);
     }
 
     private static void Leave(Person person, double elapsed)
@@ -187,6 +210,11 @@ internal sealed class Choreography
             if (person is { IsLeaving: false, Sitting: >= 1 })
             {
                 person.FromBelow = ComesFromBelow(person.Agent);
+            }
+
+            if (!person.IsLeaving)
+            {
+                _departures.Add(new Departure(person.Row, person.Column, Seconds: 0));
             }
 
             person.IsLeaving = true;

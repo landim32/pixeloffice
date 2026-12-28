@@ -54,6 +54,8 @@ internal static class Texts
 
     public static string ScenarioChristmas => Get();
 
+    public static string ScenarioNewYear => Get();
+
     public static string Agents => Get();
 
     public static string ColumnAgent => Get();

@@ -17,7 +17,7 @@ and you can tell at a glance who is editing, who hit an error and who is waiting
 - **An office that grows**: it starts with 9 desks and expands as more agents show up.
 - **13 characters**: each has three color variations. They are drawn at random, or you can choose one per agent.
 - **An office cat**: it wanders over the desks, naps, gets petted by idle agents and runs away from errors.
-- **Two scenarios**: a regular office and a Christmas one.
+- **Three scenarios**: a regular office, a Christmas one and a New Year one, with fireworks whenever an agent leaves.
 - **Two languages**: English and Brazilian Portuguese.
 - **Test Mode**: a simulation with up to 25 agents, so you can try it without running any.
 

@@ -10,9 +10,6 @@ internal sealed class ChristmasOffice : Scenario
     private const int WindowHeight = 22;
     private const int WindowTop = 7;
 
-    // Do lugar até o meio da árvore, que fica entre o monitor e a cadeira seguinte.
-    private const int TreeOffset = 46;
-
     private static readonly Color Snow = Canvas.Hex(0xe8f0fa);
     private static readonly Color Red = Canvas.Hex(0xd23c40);
     private static readonly Color DarkRed = Canvas.Hex(0x962830);
@@ -82,7 +79,7 @@ internal sealed class ChristmasOffice : Scenario
     public override void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows)
     {
         Background.DrawWall(canvas);
-        foreach (var x in Windows(canvas))
+        foreach (var x in Background.Windows(canvas))
         {
             DrawWindow(canvas, x);
         }
@@ -94,7 +91,7 @@ internal sealed class ChristmasOffice : Scenario
         DrawSnowflake(canvas, 104, 11);
         foreach (var x in Background.ExtraWalls(canvas))
         {
-            if (Windows(canvas).Contains(x + 2))
+            if (Background.Windows(canvas).Contains(x + 2))
             {
                 Background.DrawBooks(canvas, x + 31);
                 DrawStockings(canvas, x + 32);
@@ -109,7 +106,7 @@ internal sealed class ChristmasOffice : Scenario
 
         Background.DrawWhiteboard(canvas);
         Background.DrawLamps(canvas);
-        foreach (var (x, desk, tall) in Trees(rows))
+        foreach (var (x, desk, tall) in Background.Gaps(rows))
         {
             var tree = tall ? TallTree : ShortTree;
             canvas.Map(x, desk - tree.Length, Palette, tree);
@@ -127,7 +124,7 @@ internal sealed class ChristmasOffice : Scenario
     public override void DrawMoving(Canvas canvas, IReadOnlyList<Point[]> rows, int frame, bool commandsRunning)
     {
         base.DrawMoving(canvas, rows, frame, commandsRunning);
-        foreach (var left in Windows(canvas))
+        foreach (var left in Background.Windows(canvas))
         {
             DrawSnowfall(canvas, left, frame);
         }
@@ -138,7 +135,7 @@ internal sealed class ChristmasOffice : Scenario
         }
 
         var tree = 0;
-        foreach (var (x, desk, _) in Trees(rows))
+        foreach (var (x, desk, _) in Background.Gaps(rows))
         {
             for (var i = 0; i < Balls.Length; i++)
             {
@@ -162,24 +159,6 @@ internal sealed class ChristmasOffice : Scenario
 
     // O fio faz uma barriga entre um prego e outro.
     private static int WireAt(int x) => (x % 20) switch { 0 => 3, < 4 or > 16 => 4, _ => 5 };
-
-    private static IEnumerable<int> Windows(Canvas canvas) =>
-        Background.ExtraWalls(canvas).Where((_, i) => i % 2 == 0).Select(x => x + 2).Prepend(0);
-
-    private static IEnumerable<(int X, int Desk, bool Tall)> Trees(IReadOnlyList<Point[]> rows)
-    {
-        for (var row = 0; row < rows.Count; row++)
-        {
-            for (var column = 0; column < rows[row].Length - 1; column++)
-            {
-                if ((row + column) % 3 == 1)
-                {
-                    var (x, desk) = rows[row][column];
-                    yield return (x + TreeOffset - 6, desk, row == 0);
-                }
-            }
-        }
-    }
 
     private static void DrawWindow(Canvas canvas, int left)
     {

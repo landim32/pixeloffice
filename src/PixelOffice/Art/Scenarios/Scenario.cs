@@ -4,13 +4,15 @@ namespace PixelOffice.Art.Scenarios;
 
 /// <summary>
 /// Decoração do escritório. Tudo é desenhado antes das fileiras, e por isso fica atrás de móveis, pessoas
-/// e textos. Lugares, móveis e pessoas não dependem do cenário.
+/// e textos, exceto <see cref="DrawDeparture"/>, que fica sobre os móveis do lugar vago e atrás de quem está
+/// sentado. Lugares, móveis e pessoas não dependem do cenário.
 /// </summary>
 internal abstract class Scenario
 {
     private static volatile Scenario _current = new CommonOffice();
 
-    public static IReadOnlyList<Scenario> All { get; } = [_current, new ChristmasOffice()];
+    public static IReadOnlyList<Scenario> All { get; } =
+        [_current, new ChristmasOffice(), new NewYearOffice(TimeProvider.System)];
 
     /// <summary>Cenário em vigor.</summary>
     public static Scenario Current => _current;
@@ -35,6 +37,12 @@ internal abstract class Scenario
     {
         Background.DrawLavaLamp(canvas, frame);
         Background.DrawServers(canvas, frame, commandsRunning);
+    }
+
+    /// <summary>Marca a saída de quem foi embora há pouco, sobre os móveis do lugar que ficou vago.</summary>
+    /// <param name="seat">Canto esquerdo do lugar e altura da mesa.</param>
+    public virtual void DrawDeparture(Canvas canvas, Point seat, Departure departure)
+    {
     }
 
     /// <summary>Enfeita o gato.</summary>
