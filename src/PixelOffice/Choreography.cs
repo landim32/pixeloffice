@@ -15,6 +15,9 @@ internal sealed class Choreography
     private const double SecondsToSit = 0.4;
     private const double SecondsToAbduct = 3;
 
+    // A coreografia não conhece o cenário: guarda cada saída pelo efeito mais longo.
+    private static readonly double SecondsOfDeparture = Math.Max(Fireworks.Duration, Confetti.Duration);
+
     // Do primeiro lugar de cada lado até a pessoa ficar toda fora da cena, em lugares.
     private const double LeftMargin = 0.7;
     private const double RightMargin = 0.25;
@@ -41,7 +44,8 @@ internal sealed class Choreography
     public IReadOnlyList<Mover> Movers { get; private set; } = [];
 
     /// <summary>
-    /// Quem começou a sair há pouco. Cada saída dura o tempo dos fogos, mesmo que a pessoa já tenha sumido ou voltado.
+    /// Quem começou a sair há pouco. Cada saída dura o tempo dos fogos ou do confete, mesmo que a pessoa já tenha
+    /// sumido ou voltado.
     /// </summary>
     public IReadOnlyList<Departure> Departures { get; private set; } = [];
 
@@ -110,13 +114,13 @@ internal sealed class Choreography
     {
         for (var i = 0; i < _departures.Count; i++)
         {
-            // O escritório pode ter encolhido durante os fogos.
+            // O escritório pode ter encolhido durante os fogos ou o confete.
             var departure = _departures[i];
             _departures[i] = new Departure(
                 Math.Min(departure.Row, size - 1), Math.Min(departure.Column, size - 1), departure.Seconds + elapsed);
         }
 
-        _departures.RemoveAll(departure => departure.Seconds >= Fireworks.Duration);
+        _departures.RemoveAll(departure => departure.Seconds >= SecondsOfDeparture);
     }
 
     private static void Leave(Person person, double elapsed)

@@ -34,7 +34,7 @@ internal sealed class Scene : IDisposable
     private OfficePainter _painter;
     private Texture2D _picture;
     private int _size = SeatMap.MinSize;
-    private Scenario _scenario = Scenario.Current;
+    private Scenario _scenario;
     private (OfficeSnapshot Office, TimeOnly Time, int Frame, CatPose Pose, int Stage, Point Cat, bool FacesLeft)? _painted;
     private bool _moving;
     private bool _departing;
@@ -47,6 +47,7 @@ internal sealed class Scene : IDisposable
         _device = device;
         _batch = batch;
         _timeProvider = timeProvider;
+        _scenario = Scenario.On(DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime));
         _painter = new OfficePainter(_size, _scenario);
         _picture = new Texture2D(device, _painter.Width, _painter.Height);
         _pixel = new Texture2D(device, 1, 1);
@@ -69,7 +70,9 @@ internal sealed class Scene : IDisposable
     /// <param name="quickEntry">Se os subagentes sobem e descem por baixo da mesa, em vez de caminhar.</param>
     public void Draw(OfficeSnapshot office, bool quickEntry, double seconds)
     {
-        var scenario = Scenario.Current;
+        // Uma leitura só, para a data do cenário e a hora das janelas serem do mesmo instante.
+        var now = _timeProvider.GetLocalNow();
+        var scenario = Scenario.On(DateOnly.FromDateTime(now.DateTime));
         if (office.Size != _size || scenario != _scenario)
         {
             _size = office.Size;
@@ -93,10 +96,9 @@ internal sealed class Scene : IDisposable
         _cat.Update(_choreography.Seated, _size, office.Status == DataStatus.Ready, seconds - _lastDraw);
         _lastDraw = seconds;
 
-        var now = _timeProvider.GetLocalNow();
         _painter.Time = new TimeOnly(now.Hour, now.Minute);
 
-        // Quem se move e os fogos avançam a cada quadro; as poses mudam mais devagar, e o gato, a cada pixel.
+        // Quem se move, os fogos e o confete avançam a cada quadro; as poses mudam mais devagar, e o gato, a cada pixel.
         var wasMoving = _moving;
         _moving = _choreography.Movers.Count > 0;
         var wasDeparting = _departing;

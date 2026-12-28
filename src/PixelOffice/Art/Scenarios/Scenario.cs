@@ -9,13 +9,17 @@ namespace PixelOffice.Art.Scenarios;
 /// </summary>
 internal abstract class Scenario
 {
-    private static volatile Scenario _current = new CommonOffice();
+    /// <summary>Escolha que segue as datas comemorativas, em vez de um cenário só.</summary>
+    public const string Automatic = "automatic";
+
+    // Trocada também pela thread que relê as preferências.
+    private static volatile string _choice = "common";
 
     public static IReadOnlyList<Scenario> All { get; } =
-        [_current, new ChristmasOffice(), new NewYearOffice(TimeProvider.System)];
+        [new CommonOffice(), new ChristmasOffice(), new NewYearOffice(TimeProvider.System), new CarnivalOffice()];
 
-    /// <summary>Cenário em vigor.</summary>
-    public static Scenario Current => _current;
+    /// <summary>O identificador do cenário escolhido, ou <see cref="Automatic"/>.</summary>
+    public static string Choice => _choice;
 
     /// <summary>Identificador gravado nas preferências.</summary>
     public abstract string Id { get; }
@@ -23,7 +27,14 @@ internal abstract class Scenario
     /// <summary>Nome no idioma em vigor.</summary>
     public abstract string Name { get; }
 
-    public static void Use(string? id) => _current = Find(id);
+    public static void Use(string? choice) => _choice = choice == Automatic ? Automatic : Find(choice).Id;
+
+    /// <summary>O cenário escolhido, ou o da data, se a troca for automática.</summary>
+    public static Scenario On(DateOnly today)
+    {
+        var choice = _choice;
+        return Find(choice == Automatic ? Holidays.ScenarioOn(today) : choice);
+    }
 
     /// <summary>O cenário pedido, ou o escritório comum se ele não existir.</summary>
     public static Scenario Find(string? id) => All.FirstOrDefault(scenario => scenario.Id == id) ?? All[0];

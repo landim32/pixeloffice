@@ -17,7 +17,8 @@ and you can tell at a glance who is editing, who hit an error and who is waiting
 - **An office that grows**: it starts with 9 desks and expands as more agents show up.
 - **13 characters**: each has three color variations. They are drawn at random, or you can choose one per agent.
 - **An office cat**: it wanders over the desks, naps, gets petted by idle agents and runs away from errors.
-- **Three scenarios**: a regular office, a Christmas one and a New Year one, with fireworks whenever an agent leaves.
+- **Four scenarios**: a regular office, a Christmas one, a New Year one, with fireworks whenever an agent leaves, and a Carnival one, with a confetti shower instead.
+- **Automatic scenario**: optionally, the office decorates itself for the whole week, Sunday to Saturday, of Carnival, Christmas and New Year.
 - **Windows that follow the clock**: in every scenario, they show your local time of day, with sunrise at 6 am and sunset at 6 pm.
 - **Two languages**: English and Brazilian Portuguese.
 - **Test Mode**: a simulation with up to 25 agents, so you can try it without running any.
@@ -64,6 +65,10 @@ Use the **Settings** menu in the window (move the mouse to the top of the window
 change the language and the scenario, turn the monitoring of each tool on or off, turn off the quick entry and exit of subagents (they then walk in and out like main sessions), choose each agent's character, and delete agents from the list. The list also shows the AI model
 of each agent's latest run, and the program version is at the bottom. The version is also in
 the window title.
+
+To have the scenario follow the calendar, choose **Automatic** in the scenario list. It uses the scenario of each
+holiday (Carnival, Christmas and New Year) during the whole week of that day, from Sunday to Saturday, and the
+regular office for the rest of the year. Any other choice stays the same all year.
 
 ## Privacy
 

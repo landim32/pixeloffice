@@ -11,8 +11,12 @@ public class ScenarioTests
     private static readonly Scenario Christmas = Scenario.Find("christmas");
     private static readonly Scenario NewYear = Scenario.Find("new-year");
 
-    // Do começo ao fim dos fogos.
-    private static readonly double[] Instants = [.. Enumerable.Range(0, 16).Select(i => i * Fireworks.Duration / 16)];
+    // Quanto dura o efeito de quem sai, nos cenários que têm um.
+    private static readonly Dictionary<string, double> Effects = new()
+    {
+        ["new-year"] = Fireworks.Duration,
+        ["carnival"] = Confetti.Duration,
+    };
 
     public static TheoryData<int> Sizes => [3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -25,6 +29,24 @@ public class ScenarioTests
             {
                 data.Add("christmas", size);
                 data.Add("new-year", size);
+                data.Add("carnival", size);
+            }
+
+            return data;
+        }
+    }
+
+    public static TheoryData<string, int> EffectSizes
+    {
+        get
+        {
+            var data = new TheoryData<string, int>();
+            foreach (var scenario in Effects.Keys)
+            {
+                for (var size = 3; size <= 10; size++)
+                {
+                    data.Add(scenario, size);
+                }
             }
 
             return data;
@@ -36,6 +58,7 @@ public class ScenarioTests
     [InlineData("")]
     [InlineData("from-the-future")]
     [InlineData("common")]
+    [InlineData(Scenario.Automatic)]
     public void Regular_office_is_the_default(string? saved) => Assert.IsType<CommonOffice>(Scenario.Find(saved));
 
     [Fact]
@@ -43,7 +66,8 @@ public class ScenarioTests
     {
         Assert.IsType<ChristmasOffice>(Christmas);
         Assert.IsType<NewYearOffice>(NewYear);
-        Assert.Equal(["common", "christmas", "new-year"], Scenario.All.Select(scenario => scenario.Id));
+        Assert.IsType<CarnivalOffice>(Scenario.Find("carnival"));
+        Assert.Equal(["common", "christmas", "new-year", "carnival"], Scenario.All.Select(scenario => scenario.Id));
         Assert.Equal(Scenario.All.Count, Scenario.All.Select(scenario => scenario.Id).Distinct().Count());
         Assert.Equal(Scenario.All.Count, Scenario.All.Select(scenario => scenario.Name).Distinct().Count());
         Assert.All(Scenario.All, scenario => Assert.Same(scenario, Scenario.Find(scenario.Id)));
@@ -140,53 +164,57 @@ public class ScenarioTests
     }
 
     [Theory]
-    [InlineData("common", false)]
-    [InlineData("christmas", false)]
-    [InlineData("new-year", true)]
-    public void Only_the_new_year_has_fireworks(string scenario, bool hasFireworks)
+    [InlineData("common", 0.0)]
+    [InlineData("christmas", 0.0)]
+    [InlineData("new-year", Fireworks.Duration)]
+    [InlineData("carnival", Confetti.Duration)]
+    public void Only_the_new_year_and_the_carnival_mark_who_left(string scenario, double duration)
     {
         var painter = new OfficePainter(3, Scenario.Find(scenario));
         var calm = PaintEmpty(painter);
-        if (hasFireworks)
+        if (duration > 0)
         {
             Assert.All(
-                new[] { 1, 1.5, 2 },
-                seconds => Assert.NotEqual(calm, PaintEmpty(painter, new Departure(1, 1, seconds))));
-        }
-        else
-        {
-            Assert.All(Instants, seconds => Assert.Equal(calm, PaintEmpty(painter, new Departure(1, 1, seconds))));
+                InstantsOf(duration),
+                seconds => Assert.NotEmpty(Changes(calm, PaintEmpty(painter, new Departure(1, 1, seconds)))));
         }
 
-        Assert.Equal(calm, PaintEmpty(painter, new Departure(1, 1, Fireworks.Duration)));
+        // Cada efeito tem a sua duração, e depois dela não sobra nada.
+        Assert.All(
+            Enumerable.Range(0, 17).Select(i => duration + (i * 0.25)),
+            seconds => Assert.Empty(Changes(calm, PaintEmpty(painter, new Departure(1, 1, seconds)))));
     }
 
     [Theory]
-    [MemberData(nameof(Sizes))]
-    public void Fireworks_burst_above_the_seat_of_who_left(int size)
+    [MemberData(nameof(EffectSizes))]
+    public void Effect_stays_above_the_seat_of_who_left(string scenario, int size)
     {
-        var painter = new OfficePainter(size, NewYear);
+        var painter = new OfficePainter(size, Scenario.Find(scenario));
         var seats = new Agent?[size * size];
         var calm = Paint(painter, seats);
         for (var seat = 0; seat < seats.Length; seat++)
         {
-            foreach (var seconds in new[] { 0.4, 1.2, 2, 2.8 })
+            foreach (var seconds in InstantsOf(Effects[scenario]))
             {
-                var scene = Paint(painter, seats, new Departure(seat / size, seat % size, seconds));
-                AssertOnlyAbove(painter, seat, calm, scene);
-                Assert.NotEqual(calm, scene);
+                var changes = Changes(calm, Paint(painter, seats, new Departure(seat / size, seat % size, seconds)));
+                Assert.NotEmpty(changes);
+                AssertOnlyAbove(painter, seat, changes);
             }
         }
     }
 
     [Theory]
-    [InlineData(3, false)]
-    [InlineData(3, true)]
-    [InlineData(5, false)]
-    [InlineData(5, true)]
-    public void Fireworks_never_cover_people(int size, bool isSeatTaken)
+    [InlineData("new-year", 3, false)]
+    [InlineData("new-year", 3, true)]
+    [InlineData("new-year", 5, false)]
+    [InlineData("new-year", 5, true)]
+    [InlineData("carnival", 3, false)]
+    [InlineData("carnival", 3, true)]
+    [InlineData("carnival", 5, false)]
+    [InlineData("carnival", 5, true)]
+    public void Effect_never_covers_people(string scenario, int size, bool isSeatTaken)
     {
-        var painter = new OfficePainter(size, NewYear);
+        var painter = new OfficePainter(size, Scenario.Find(scenario));
         for (var seat = 0; seat < size * size; seat++)
         {
             var seats = Enumerable.Range(0, size * size)
@@ -208,28 +236,46 @@ public class ScenarioTests
             }
 
             var calm = Paint(painter, seats);
-            foreach (var seconds in new[] { 0.4, 1.2, 2, 2.8 })
+            foreach (var seconds in InstantsOf(Effects[scenario]))
             {
-                var scene = Paint(painter, seats, new Departure(seat / size, seat % size, seconds));
-                AssertOnlyAbove(painter, seat, calm, scene);
-                Assert.DoesNotContain(
-                    Enumerable.Range(0, scene.Length), i => people.Pixels[i].A > 0 && scene[i] != calm[i]);
+                var changes = Changes(calm, Paint(painter, seats, new Departure(seat / size, seat % size, seconds)));
+                AssertOnlyAbove(painter, seat, changes);
+                Assert.DoesNotContain(changes, i => people.Pixels[i].A > 0);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("new-year")]
+    [InlineData("carnival")]
+    public void Effect_never_flashes_the_screen(string scenario)
+    {
+        var painter = new OfficePainter(3, Scenario.Find(scenario));
+        var calm = PaintEmpty(painter);
+        for (var seat = 0; seat < 9; seat++)
+        {
+            for (var i = 0; i < 16; i++)
+            {
+                var departure = new Departure(seat / 3, seat % 3, i * Effects[scenario] / 16);
+                Assert.InRange(Changes(calm, PaintEmpty(painter, departure)).Count, 0, calm.Length / 10);
             }
         }
     }
 
     [Fact]
-    public void Fireworks_never_flash_the_screen()
+    public void Confetti_has_many_colors()
     {
-        var painter = new OfficePainter(3, NewYear);
-        var calm = PaintEmpty(painter);
-        for (var seat = 0; seat < 9; seat++)
+        for (var palette = 0; palette < 6; palette++)
         {
-            foreach (var seconds in Instants)
-            {
-                var scene = PaintEmpty(painter, new Departure(seat / 3, seat % 3, seconds));
-                Assert.InRange(scene.Zip(calm).Count(pair => pair.First != pair.Second), 0, calm.Length / 10);
-            }
+            // Sobre o preto, um papel que se apaga escurece, mas não muda de matiz.
+            var canvas = new Canvas(80, 60);
+            canvas.Rect(0, 0, canvas.Width, canvas.Height, Color.Black);
+            Confetti.Draw(canvas, new Point(20, 40), palette, Confetti.Duration / 2);
+            var hues = canvas.Pixels
+                .Where(color => Math.Max(color.R, Math.Max(color.G, color.B)) > 60)
+                .Select(HueOf)
+                .Distinct();
+            Assert.InRange(hues.Count(), 3, 7);
         }
     }
 
@@ -263,6 +309,8 @@ public class ScenarioTests
     [InlineData("christmas", 6)]
     [InlineData("new-year", 3)]
     [InlineData("new-year", 6)]
+    [InlineData("carnival", 3)]
+    [InlineData("carnival", 6)]
     public void Time_of_day_only_changes_the_windows(string id, int size)
     {
         var scenario = Scenario.Find(id);
@@ -315,15 +363,48 @@ public class ScenarioTests
         return [.. painter.Pixels];
     }
 
-    private static void AssertOnlyAbove(OfficePainter painter, int seat, Color[] calm, Color[] scene)
+    // Do começo ao fim do efeito, sem os extremos, em que ele pode ainda não aparecer.
+    private static double[] InstantsOf(double duration) =>
+        [duration / 8, duration * 3 / 8, duration * 5 / 8, duration * 7 / 8];
+
+    private static List<int> Changes(Color[] calm, Color[] scene)
+    {
+        var changes = new List<int>();
+        for (var i = 0; i < scene.Length; i++)
+        {
+            if (scene[i] != calm[i])
+            {
+                changes.Add(i);
+            }
+        }
+
+        return changes;
+    }
+
+    private static void AssertOnlyAbove(OfficePainter painter, int seat, List<int> changes)
     {
         var (left, desk) = painter.SeatAt(seat);
-        Assert.DoesNotContain(Enumerable.Range(0, scene.Length), i =>
+        Assert.DoesNotContain(changes, i =>
         {
             var (y, x) = Math.DivRem(i, painter.Width);
-            return scene[i] != calm[i]
-                && (x < left - 8 || x > left + 39 || y < desk - 24 || y > desk + 2);
+            return x < left - 8 || x > left + 39 || y < desk - 24 || y > desk + 2;
         });
+    }
+
+    // Um dos seis matizes principais, ou -1 para branco e cinza.
+    private static int HueOf(Color color)
+    {
+        int max = Math.Max(color.R, Math.Max(color.G, color.B));
+        var range = max - Math.Min(color.R, Math.Min(color.G, color.B));
+        if (range * 4 < max)
+        {
+            return -1;
+        }
+
+        var hue = max == color.R ? (double)(color.G - color.B) / range
+            : max == color.G ? 2 + ((double)(color.B - color.R) / range)
+            : 4 + ((double)(color.R - color.G) / range);
+        return ((int)Math.Round(hue) + 6) % 6;
     }
 
     private sealed class Plain(Color wall) : Scenario

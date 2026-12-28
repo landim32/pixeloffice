@@ -19,6 +19,8 @@
   <data name="ScenarioCommon" xml:space="preserve"><value>Escritório comum</value></data>
   <data name="ScenarioChristmas" xml:space="preserve"><value>Natal</value></data>
   <data name="ScenarioNewYear" xml:space="preserve"><value>Ano Novo</value></data>
+  <data name="ScenarioCarnival" xml:space="preserve"><value>Carnaval</value></data>
+  <data name="ScenarioAutomatic" xml:space="preserve"><value>Automático</value></data>
   <data name="QuickEntry" xml:space="preserve"><value>Entrada e saída &amp;rápida dos subagentes</value></data>
   <data name="Agents" xml:space="preserve"><value>&amp;Agentes já vistos:</value></data>
   <data name="ColumnAgent" xml:space="preserve"><value>Agente</value></data>

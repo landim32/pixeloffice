@@ -88,6 +88,7 @@ public class CatPaintingTests
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(3)]
     public void Whole_cat_is_visible_wherever_it_goes(int scenario)
     {
         foreach (var size in new[] { 3, 5 })
