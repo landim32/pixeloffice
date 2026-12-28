@@ -256,6 +256,56 @@ public class ScenarioTests
         }
     }
 
+    [Theory]
+    [InlineData("common", 3)]
+    [InlineData("common", 6)]
+    [InlineData("christmas", 3)]
+    [InlineData("christmas", 6)]
+    [InlineData("new-year", 3)]
+    [InlineData("new-year", 6)]
+    public void Time_of_day_only_changes_the_windows(string id, int size)
+    {
+        var scenario = Scenario.Find(id);
+        var painter = new OfficePainter(size, scenario);
+        var seats = new Agent?[size * size];
+        var windows = Background.Windows(new Canvas(painter.Width, painter.Height)).ToArray();
+        var scenes = new List<Color[]>();
+        foreach (var time in SkyTests.Phases)
+        {
+            painter.Time = time;
+            var scene = Paint(painter, seats);
+            Assert.Equal(Paint(new OfficePainter(size, scenario) { Time = time }, seats), scene);
+            foreach (var other in scenes)
+            {
+                Assert.NotEqual(other, scene);
+                Assert.DoesNotContain(Enumerable.Range(0, scene.Length), i =>
+                {
+                    var (y, x) = Math.DivRem(i, painter.Width);
+                    return scene[i] != other[i]
+                        && (y is < 6 or > 29 || !windows.Any(left => x >= left - 2 && x <= left + 21));
+                });
+            }
+
+            scenes.Add(scene);
+        }
+    }
+
+    [Fact]
+    public void Christmas_snow_also_falls_at_noon()
+    {
+        var painter = new OfficePainter(3, Christmas) { Time = new TimeOnly(12, 0) };
+        int[] SnowAt(int frame)
+        {
+            // O vidro da primeira janela, abaixo do fio de luzes.
+            painter.Paint(new Agent?[9], frame);
+            return [.. Enumerable.Range(0, painter.Pixels.Length).Where(i =>
+                i % painter.Width < 20 && i / painter.Width is > 7 and < 29 && painter.Pixels[i] == Canvas.Hex(0xe8f0fa))];
+        }
+
+        // A cada dois quadros, os flocos descem um pixel.
+        Assert.NotEmpty(SnowAt(2).Except(SnowAt(0)));
+    }
+
     private static Color[] PaintEmpty(OfficePainter painter, params Departure[] departures) =>
         Paint(painter, new Agent?[9], departures);
 
@@ -282,7 +332,7 @@ public class ScenarioTests
 
         public override string Name => "";
 
-        public override void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows) =>
+        public override void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows, TimeOnly time) =>
             canvas.Rect(0, 0, canvas.Width, canvas.Height, wall);
 
         public override void DrawMoving(Canvas canvas, IReadOnlyList<Point[]> rows, int frame, bool commandsRunning)

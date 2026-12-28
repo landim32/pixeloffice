@@ -20,7 +20,6 @@ internal sealed class NewYearOffice(TimeProvider timeProvider) : Scenario
     private static readonly Color Pink = Canvas.Hex(0xe8609c);
     private static readonly Color Wire = Canvas.Hex(0x5a5272);
     private static readonly Color Thread = Canvas.Hex(0x8c86a8);
-    private static readonly Color Star = Canvas.Hex(0xc8d4f4);
 
     private static readonly Color[] Flags = [Gold, Silver, Blue, Pink];
     private static readonly Color[] Lights = [LightGold, Canvas.Hex(0xff8cc0), Canvas.Hex(0x80e0ff)];
@@ -58,7 +57,7 @@ internal sealed class NewYearOffice(TimeProvider timeProvider) : Scenario
     /// <summary>O ano que chega, de julho em diante, ou o que acabou de chegar.</summary>
     internal static int YearFor(DateTimeOffset now) => now.Month >= 7 ? now.Year + 1 : now.Year;
 
-    public override void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows)
+    public override void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows, TimeOnly time)
     {
         var year = YearFor(timeProvider.GetLocalNow());
         Background.DrawWall(canvas);
@@ -67,7 +66,7 @@ internal sealed class NewYearOffice(TimeProvider timeProvider) : Scenario
         DrawSparkling(canvas, 98);
         foreach (var x in Background.Windows(canvas))
         {
-            DrawWindow(canvas, x);
+            Background.DrawWindow(canvas, x, time);
         }
 
         DrawClock(canvas, 28);
@@ -134,17 +133,6 @@ internal sealed class NewYearOffice(TimeProvider timeProvider) : Scenario
                 canvas.Rect(middle - 2 + row, top + row, FlagWidth - (2 * row), 1, Flags[i % Flags.Length]);
             }
         }
-    }
-
-    private static void DrawWindow(Canvas canvas, int left)
-    {
-        Background.DrawWindow(canvas, left, 0x0e1434, 0x141c44, 0x1c2654, 0x263264);
-        foreach (var (x, y) in new[] { (2, 10), (6, 13), (8, 9), (4, 17), (12, 15), (18, 12), (17, 17) })
-        {
-            canvas.Set(left + x, y, Star);
-        }
-
-        canvas.Map(left + 13, 9, LightGold, ".##", "##.", "##.", ".##");
     }
 
     /// <summary>Relógio com os ponteiros em cinco para a meia-noite.</summary>

@@ -29,6 +29,7 @@ internal sealed class OfficePainter
     private readonly Canvas _background;
     private readonly Scenario _scenario;
     private readonly Point[][] _rows;
+    private (int Hour, int Minute)? _backgroundTime;
 
     // Quem está em movimento é desenhado aqui e depois copiado, espelhado ou cortado pela mesa.
     private readonly Canvas _person = new(PersonWidth, 48);
@@ -43,7 +44,6 @@ internal sealed class OfficePainter
         _background = new Canvas(Width, Height);
         _scenario = scenario;
         _rows = [.. Enumerable.Range(0, size * size).Select(SeatAt).Chunk(size)];
-        _scenario.DrawFixed(_background, _rows);
     }
 
     public int Width => _canvas.Width;
@@ -54,6 +54,9 @@ internal sealed class OfficePainter
     public int SeatWidth => (Width - 13) / _size;
 
     public Color[] Pixels => _canvas.Pixels;
+
+    /// <summary>Hora vista pelas janelas.</summary>
+    public TimeOnly Time { get; set; }
 
     /// <summary>Canto esquerdo do lugar e altura do tampo da mesa.</summary>
     public Point SeatAt(int seat)
@@ -81,6 +84,7 @@ internal sealed class OfficePainter
     {
         // Quem faz carinho está na mesa em que o gato parou.
         int? pettingSeat = cat is { Pose: CatPose.Petted, From: var spot } ? (spot.Row * _size) + spot.Column : null;
+        DrawBackground();
         _canvas.CopyFrom(_background);
         _scenario.DrawMoving(_canvas, _rows, frame, seats.Any(agent => agent?.State == AgentState.Running));
         for (var seat = 0; seat < seats.Count; seat++)
@@ -131,6 +135,17 @@ internal sealed class OfficePainter
         return new Point(
             (int)Math.Round(left + ((right - left) * cat.Progress)),
             (int)Math.Round(from.Y + ((to.Y - from.Y) * cat.Progress) - lift));
+    }
+
+    /// <summary>Refaz o fundo só quando o minuto muda.</summary>
+    private void DrawBackground()
+    {
+        var time = (Time.Hour, Time.Minute);
+        if (_backgroundTime != time)
+        {
+            _backgroundTime = time;
+            _scenario.DrawFixed(_background, _rows, new TimeOnly(Time.Hour, Time.Minute));
+        }
     }
 
     private void DrawCat(Cat cat, int frame)

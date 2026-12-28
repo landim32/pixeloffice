@@ -10,10 +10,10 @@ internal sealed class CommonOffice : Scenario
 
     public override string Name => Texts.ScenarioCommon;
 
-    public override void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows)
+    public override void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows, TimeOnly time)
     {
         Background.DrawWall(canvas);
-        DrawWindow(canvas, 0);
+        Background.DrawWindow(canvas, 0, time);
         Background.DrawDartboard(canvas, 29);
         Background.DrawNotes(canvas, 38);
         Background.DrawBooks(canvas, 43);
@@ -26,7 +26,7 @@ internal sealed class CommonOffice : Scenario
         {
             if (hasWindow)
             {
-                DrawWindow(canvas, x + 2);
+                Background.DrawWindow(canvas, x + 2, time);
                 Background.DrawBooks(canvas, x + 31);
             }
             else
@@ -42,7 +42,4 @@ internal sealed class CommonOffice : Scenario
         Background.DrawWhiteboard(canvas);
         Background.DrawLamps(canvas);
     }
-
-    private static void DrawWindow(Canvas canvas, int left) =>
-        Background.DrawWindow(canvas, left, 0x5a3a6c, 0x8a4a6c, 0xc0645c, 0xe08a58);
 }

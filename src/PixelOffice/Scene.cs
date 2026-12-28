@@ -26,6 +26,7 @@ internal sealed class Scene : IDisposable
 
     private readonly GraphicsDevice _device;
     private readonly SpriteBatch _batch;
+    private readonly TimeProvider _timeProvider;
     private readonly Texture2D _pixel;
     private readonly TextCache _text;
     private readonly Choreography _choreography = new();
@@ -34,17 +35,18 @@ internal sealed class Scene : IDisposable
     private Texture2D _picture;
     private int _size = SeatMap.MinSize;
     private Scenario _scenario = Scenario.Current;
-    private (OfficeSnapshot Office, int Frame, CatPose Pose, int Stage, Point Cat, bool FacesLeft)? _painted;
+    private (OfficeSnapshot Office, TimeOnly Time, int Frame, CatPose Pose, int Stage, Point Cat, bool FacesLeft)? _painted;
     private bool _moving;
     private bool _departing;
     private double _lastDraw;
     private float _scale = 1;
     private Vector2 _origin;
 
-    public Scene(GraphicsDevice device, SpriteBatch batch)
+    public Scene(GraphicsDevice device, SpriteBatch batch, TimeProvider timeProvider)
     {
         _device = device;
         _batch = batch;
+        _timeProvider = timeProvider;
         _painter = new OfficePainter(_size, _scenario);
         _picture = new Texture2D(device, _painter.Width, _painter.Height);
         _pixel = new Texture2D(device, 1, 1);
@@ -91,6 +93,9 @@ internal sealed class Scene : IDisposable
         _cat.Update(_choreography.Seated, _size, office.Status == DataStatus.Ready, seconds - _lastDraw);
         _lastDraw = seconds;
 
+        var now = _timeProvider.GetLocalNow();
+        _painter.Time = new TimeOnly(now.Hour, now.Minute);
+
         // Quem se move e os fogos avançam a cada quadro; as poses mudam mais devagar, e o gato, a cada pixel.
         var wasMoving = _moving;
         _moving = _choreography.Movers.Count > 0;
@@ -98,7 +103,8 @@ internal sealed class Scene : IDisposable
         _departing = _choreography.Departures.Count > 0;
         var frame = (int)(seconds * OfficePainter.AnimationsPerSecond);
         var cat = _cat.Current;
-        var current = (office, frame, cat.Pose, cat.BristlingStage, _painter.Locate(cat), cat.FacesLeft);
+        var current = (
+            office, _painter.Time, frame, cat.Pose, cat.BristlingStage, _painter.Locate(cat), cat.FacesLeft);
         if (_moving || wasMoving || _departing || wasDeparting || _painted != current)
         {
             _painter.Paint(
