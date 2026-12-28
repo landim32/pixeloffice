@@ -232,12 +232,18 @@ internal sealed class SettingsForm : Form
         ShowScenarios();
     }
 
-    /// <summary>Lista os cenários no idioma em vigor, com o atual selecionado.</summary>
+    /// <summary>Lista a troca automática e os cenários no idioma em vigor, com a escolha atual selecionada.</summary>
     private void ShowScenarios()
     {
+        ScenarioItem[] items =
+        [
+            new(Scenario.Automatic, Texts.ScenarioAutomatic),
+            .. Scenario.All.Select(scenario => new ScenarioItem(scenario.Id, scenario.Name)),
+        ];
         _scenario.Items.Clear();
-        _scenario.Items.AddRange([.. Scenario.All.Select(scenario => new ScenarioItem(scenario))]);
-        _scenario.SelectedItem = new ScenarioItem(Scenario.Current);
+        _scenario.Items.AddRange(items);
+        var choice = Scenario.Choice;
+        _scenario.SelectedItem = items.First(item => item.Choice == choice);
     }
 
     private void ShowAgents(bool force)
@@ -296,10 +302,10 @@ internal sealed class SettingsForm : Form
 
     private void ChangeScenario()
     {
-        var scenario = ((ScenarioItem)_scenario.SelectedItem!).Scenario;
-        if (_preferences.TrySaveScenario(scenario.Id))
+        var choice = ((ScenarioItem)_scenario.SelectedItem!).Choice;
+        if (_preferences.TrySaveScenario(choice))
         {
-            Scenario.Use(scenario.Id);
+            Scenario.Use(choice);
             return;
         }
 
@@ -393,9 +399,9 @@ internal sealed class SettingsForm : Form
         Close();
     }
 
-    private sealed record ScenarioItem(Scenario Scenario)
+    private sealed record ScenarioItem(string Choice, string Name)
     {
-        public override string ToString() => Scenario.Name;
+        public override string ToString() => Name;
     }
 
     /// <summary>Idioma com o nome escrito nele mesmo.</summary>
