@@ -28,6 +28,7 @@ internal sealed class OfficePainter
     private readonly Canvas _canvas;
     private readonly Canvas _background;
     private readonly Scenario _scenario;
+    private readonly DeskObjects? _objects;
     private readonly Point[][] _rows;
     private (int Hour, int Minute)? _backgroundTime;
 
@@ -36,13 +37,15 @@ internal sealed class OfficePainter
     private readonly Canvas _catPicture = new(Cat.PictureSize, Cat.PictureSize);
 
     /// <param name="size">Quantidade de fileiras e de colunas.</param>
-    public OfficePainter(int size, Scenario scenario)
+    /// <param name="objects">O que há em cima das mesas, ou nulo para deixá-las livres.</param>
+    public OfficePainter(int size, Scenario scenario, DeskObjects? objects = null)
     {
         // Mantém a cena em 16:9, com 160×90 para 3 fileiras, e quase um lugar a mais por passo.
         _size = size;
         _canvas = new Canvas((48 * size) + 16, (27 * size) + 9);
         _background = new Canvas(Width, Height);
         _scenario = scenario;
+        _objects = objects;
         _rows = [.. Enumerable.Range(0, size * size).Select(SeatAt).Chunk(size)];
     }
 
@@ -101,7 +104,8 @@ internal sealed class OfficePainter
             // Cada lugar tem o próprio ritmo, para as pessoas não se mexerem todas juntas.
             var poseFrame = (int)Math.Min(poseSeconds[seat] * AnimationsPerSecond, int.MaxValue);
             DrawSeat(
-                SeatAt(seat), seats[seat], frame + (seat * 5), poseFrame, seat == pettingSeat,
+                SeatAt(seat), _objects?.At(seat / _size, seat % _size), seats[seat], frame + (seat * 5),
+                poseFrame, seat == pettingSeat,
                 (departures ?? []).Where(departure => (departure.Row * _size) + departure.Column == seat));
             foreach (var mover in movers.Where(mover => mover.Seated > 0 && mover.Seat == seat))
             {
@@ -241,9 +245,16 @@ internal sealed class OfficePainter
     }
 
     private void DrawSeat(
-        Point seat, Agent? agent, int frame, int poseFrame, bool isPetting, IEnumerable<Departure> departures)
+        Point seat, DeskObject? deskObject, Agent? agent, int frame, int poseFrame, bool isPetting,
+        IEnumerable<Departure> departures)
     {
         var (x, desk) = (seat.X + 6, seat.Y);
+        if (deskObject is { } kind)
+        {
+            // Antes de tudo, para ficar atrás do monitor empurrado e das pessoas.
+            DeskObjects.Draw(_canvas, kind, seat);
+        }
+
         var shift = agent is null ? 0 : Character.Of(agent).MonitorShift(agent.State, frame);
         Furniture.DrawMonitor(_canvas, x + 17 + shift, desk, agent?.State switch
         {

@@ -31,6 +31,9 @@ internal sealed class Scene : IDisposable
     private readonly TextCache _text;
     private readonly Choreography _choreography = new();
     private readonly OfficeCat _cat = new(new Random());
+
+    // Um sorteio por abertura: mudar o tamanho ou o cenário não mexe nas mesas.
+    private readonly DeskObjects _objects = new(new Random());
     private OfficePainter _painter;
     private Texture2D _picture;
     private int _size = SeatMap.MinSize;
@@ -48,7 +51,7 @@ internal sealed class Scene : IDisposable
         _batch = batch;
         _timeProvider = timeProvider;
         _scenario = Scenario.On(DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime));
-        _painter = new OfficePainter(_size, _scenario);
+        _painter = new OfficePainter(_size, _scenario, _objects);
         _picture = new Texture2D(device, _painter.Width, _painter.Height);
         _pixel = new Texture2D(device, 1, 1);
         _pixel.SetData([Color.White]);
@@ -78,7 +81,7 @@ internal sealed class Scene : IDisposable
             _size = office.Size;
             _scenario = scenario;
             _painted = null;
-            _painter = new OfficePainter(_size, _scenario);
+            _painter = new OfficePainter(_size, _scenario, _objects);
             _picture.Dispose();
             _picture = new Texture2D(_device, _painter.Width, _painter.Height);
         }

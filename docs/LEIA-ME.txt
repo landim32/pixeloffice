@@ -24,7 +24,8 @@ CONFIGURAÇÕES
   comemorativa (Carnaval, Natal ou Ano Novo) na semana inteira dela, de domingo a sábado, e o
   escritório comum no resto do ano. Qualquer outra escolha vale o ano todo.
   Em todos os cenários, as janelas do escritório mostram a hora local do dia: o sol nasce às 6h e se
-  põe às 18h, com entardecer, anoitecer, noite e madrugada.
+  põe às 18h, com entardecer, anoitecer, noite e madrugada. Cerca de metade das mesas tem um pequeno
+  objeto, como um pato de borracha ou um cacto, sorteado a cada abertura do programa e fixo até fechá-lo.
   Um agente excluído recebe um personagem sorteado na próxima execução.
 
 MODO TESTE
