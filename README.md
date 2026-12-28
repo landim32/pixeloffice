@@ -20,6 +20,7 @@ and you can tell at a glance who is editing, who hit an error and who is waiting
 - **Four scenarios**: a regular office, a Christmas one, a New Year one, with fireworks whenever an agent leaves, and a Carnival one, with a confetti shower instead.
 - **Automatic scenario**: optionally, the office decorates itself for the whole week, Sunday to Saturday, of Carnival, Christmas and New Year.
 - **Windows that follow the clock**: in every scenario, they show your local time of day, with sunrise at 6 am and sunset at 6 pm.
+- **Desks with personality**: in every scenario, about half of them hold a small object, such as a rubber duck, a cactus or a picture frame, drawn at random each time you open the program and fixed while it runs.
 - **Two languages**: English and Brazilian Portuguese.
 - **Test Mode**: a simulation with up to 25 agents, so you can try it without running any.
 
