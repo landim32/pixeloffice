@@ -7,6 +7,7 @@ internal static class Background
 {
     private const int FloorTop = 33;
     private const int ExtraWall = 48;
+    private const int GlassTop = 7;
 
     // Do lugar até o vão entre o monitor e a cadeira seguinte.
     private const int GapOffset = 40;
@@ -17,8 +18,20 @@ internal static class Background
     private static readonly Color Ink = Canvas.Hex(0x4a4478);
     private static readonly Color FadedInk = Canvas.Hex(0x7a74a4);
 
+    private static readonly Color Starlight = Canvas.Hex(0xc8d4f4);
+
     private static readonly Color[] Leds =
         [Canvas.Hex(0x5ad878), Canvas.Hex(0xf0b048), Canvas.Hex(0x60b0f0), Canvas.Hex(0xe06058)];
+
+    private static readonly (int X, int Y)[] Stars =
+    [
+        (2, 10), (6, 13), (8, 9), (4, 17), (12, 15), (18, 12), (17, 17),
+        (1, 14), (14, 11), (9, 17), (13, 20), (6, 22),
+    ];
+
+    // Cada janela dos prédios acende quando as luzes da cidade passam do limiar dela; duas varam a madrugada.
+    private static readonly (int X, int Y, double Threshold)[] CityLights =
+        [(1, 23, 0.6), (9, 21, 0.1), (10, 24, 0.45), (17, 22, 0.75), (5, 26, 0.2), (18, 25, 0.9)];
 
     /// <summary>Posição do alto dos prédios vistos pela janela.</summary>
     public static IReadOnlyList<(int X, int Y)> Roofs { get; } = [(0, 21), (4, 24), (8, 19), (12, 23), (16, 20)];
@@ -131,27 +144,66 @@ internal static class Background
         }
     }
 
-    /// <param name="sky">Quatro cores, de cima para baixo.</param>
-    public static void DrawWindow(Canvas canvas, int left, params ReadOnlySpan<int> sky)
+    /// <summary>Desenha a janela com a vista da hora pedida.</summary>
+    public static void DrawWindow(Canvas canvas, int left, TimeOnly time)
     {
+        var sky = new Sky(time);
         canvas.Rect(left - 1, 6, 22, 24, Metal);
-        for (var band = 0; band < sky.Length; band++)
+        for (var band = 0; band < sky.Bands.Count; band++)
         {
-            canvas.Rect(left, 7 + (band * 5), 20, 5, Canvas.Hex(sky[band]));
+            canvas.Rect(left, GlassTop + (band * 5), 20, 5, sky.Bands[band]);
         }
 
+        foreach (var (x, y) in Stars)
+        {
+            canvas.Light(left + x, y, 1, Starlight, sky.Stars);
+        }
+
+        // O percurso dos astros não passa das bordas do vidro; embaixo, os prédios os encobrem.
+        if (sky.Moon is { } moon)
+        {
+            DrawMoon(canvas, left + moon.X, GlassTop + moon.Y, sky.Stars);
+        }
+
+        if (sky.Sun is { } sun)
+        {
+            DrawSun(canvas, left + sun.X, GlassTop + sun.Y);
+        }
+
+        var building = Color.Lerp(Canvas.Hex(0x3a2a4c), Canvas.Hex(0x62688c), (float)sky.Daylight);
         foreach (var (x, y) in Roofs)
         {
-            canvas.Rect(left + x, y, 4, 29 - y, Canvas.Hex(0x3a2a4c));
+            canvas.Rect(left + x, y, 4, 29 - y, building);
         }
 
-        foreach (var (x, y) in new[] { (1, 23), (9, 21), (10, 24), (17, 22), (5, 26), (18, 25) })
+        foreach (var (x, y, threshold) in CityLights)
         {
-            canvas.Set(left + x, y, Canvas.Hex(0xf0b060));
+            if (sky.CityLights > threshold)
+            {
+                canvas.Set(left + x, y, Canvas.Hex(0xf0b060));
+            }
         }
 
-        canvas.Rect(left + 10, 7, 1, 22, Metal);
+        canvas.Rect(left + 10, GlassTop, 1, 22, Metal);
         canvas.Rect(left - 2, 29, 24, 1, LightMetal);
+    }
+
+    private static void DrawMoon(Canvas canvas, int x, int y, double strength)
+    {
+        var moonlight = Canvas.Hex(0xfff0b0);
+        canvas.Light(x, y - 1, 2, moonlight, strength);
+        canvas.Light(x - 1, y, 2, moonlight, strength);
+        canvas.Light(x - 1, y + 1, 2, moonlight, strength);
+        canvas.Light(x, y + 2, 2, moonlight, strength);
+    }
+
+    private static void DrawSun(Canvas canvas, int x, int y)
+    {
+        // Alaranjado junto ao horizonte, clareia ao subir.
+        var height = Math.Clamp((Sky.Horizon + GlassTop - y) / (float)(Sky.Horizon - Sky.ArcTop), 0, 1);
+        var color = Color.Lerp(Canvas.Hex(0xffae3c), Canvas.Hex(0xfff2a4), height);
+        canvas.Rect(x - 1, y - 2, 3, 5, color);
+        canvas.Rect(x - 2, y - 1, 5, 3, color);
     }
 
     public static void DrawDartboard(Canvas canvas, int x)

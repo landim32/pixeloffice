@@ -19,6 +19,8 @@ CONFIGURAÇÕES
   Na janela, use o menu Configurações. Na proteção de tela, use o botão Configurações do Windows.
   Escolha o idioma (português ou inglês), o cenário (escritório comum, Natal ou Ano Novo) e o
   personagem de cada agente. No Ano Novo, há fogos de artifício sempre que um agente vai embora.
+  Em todos os cenários, as janelas do escritório mostram a hora local do dia: o sol nasce às 6h e se
+  põe às 18h, com entardecer, anoitecer, noite e madrugada.
   Um agente excluído recebe um personagem sorteado na próxima execução.
 
 MODO TESTE

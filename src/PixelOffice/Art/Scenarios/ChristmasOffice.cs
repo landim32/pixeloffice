@@ -76,12 +76,12 @@ internal sealed class ChristmasOffice : Scenario
 
     public override string Name => Texts.ScenarioChristmas;
 
-    public override void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows)
+    public override void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows, TimeOnly time)
     {
         Background.DrawWall(canvas);
         foreach (var x in Background.Windows(canvas))
         {
-            DrawWindow(canvas, x);
+            DrawWindow(canvas, x, time);
         }
 
         DrawWreath(canvas, 28);
@@ -160,9 +160,9 @@ internal sealed class ChristmasOffice : Scenario
     // O fio faz uma barriga entre um prego e outro.
     private static int WireAt(int x) => (x % 20) switch { 0 => 3, < 4 or > 16 => 4, _ => 5 };
 
-    private static void DrawWindow(Canvas canvas, int left)
+    private static void DrawWindow(Canvas canvas, int left, TimeOnly time)
     {
-        Background.DrawWindow(canvas, left, 0x1c2448, 0x26305c, 0x344070, 0x445284);
+        Background.DrawWindow(canvas, left, time);
         foreach (var (x, y) in Background.Roofs)
         {
             canvas.Rect(left + x, y, 4, 1, Snow);

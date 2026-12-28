@@ -18,18 +18,21 @@ internal sealed class OfficeGame : Game
     private readonly Func<bool> _quickEntry;
     private readonly bool _screenSaver;
     private readonly bool _topMost;
+    private readonly TimeProvider _timeProvider;
     private ScreenSaverExit? _exit;
     private MainMenu? _menu;
     private SpriteBatch? _batch;
     private Scene? _scene;
     private AgentSimulation? _simulation;
 
-    public OfficeGame(OfficeSource source, Func<bool> quickEntry, bool screenSaver, bool topMost)
+    public OfficeGame(
+        OfficeSource source, Func<bool> quickEntry, bool screenSaver, bool topMost, TimeProvider timeProvider)
     {
         _source = source;
         _quickEntry = quickEntry;
         _screenSaver = screenSaver;
         _topMost = topMost;
+        _timeProvider = timeProvider;
         _graphics = new GraphicsDeviceManager(this) { HardwareModeSwitch = false };
         TargetElapsedTime = TimeSpan.FromSeconds(1.0 / FramesPerSecond);
         InactiveSleepTime = TimeSpan.Zero;
@@ -70,7 +73,7 @@ internal sealed class OfficeGame : Game
     protected override void LoadContent()
     {
         _batch = new SpriteBatch(GraphicsDevice);
-        _scene = new Scene(GraphicsDevice, _batch);
+        _scene = new Scene(GraphicsDevice, _batch, _timeProvider);
     }
 
     protected override void Update(GameTime gameTime)

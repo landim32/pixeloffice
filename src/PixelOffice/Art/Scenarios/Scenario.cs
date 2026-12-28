@@ -28,9 +28,10 @@ internal abstract class Scenario
     /// <summary>O cenário pedido, ou o escritório comum se ele não existir.</summary>
     public static Scenario Find(string? id) => All.FirstOrDefault(scenario => scenario.Id == id) ?? All[0];
 
-    /// <summary>Desenha o que não muda.</summary>
+    /// <summary>Desenha o que só muda com a hora, vista pelas janelas.</summary>
     /// <param name="rows">Canto esquerdo e altura da mesa de cada lugar, por fileira.</param>
-    public abstract void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows);
+    /// <param name="time">Hora local, em minutos inteiros.</param>
+    public abstract void DrawFixed(Canvas canvas, IReadOnlyList<Point[]> rows, TimeOnly time);
 
     /// <summary>Desenha o que se mexe. Os servidores piscam com comandos em execução.</summary>
     public virtual void DrawMoving(Canvas canvas, IReadOnlyList<Point[]> rows, int frame, bool commandsRunning)

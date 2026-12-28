@@ -85,7 +85,7 @@ internal static class Program
             () => s_enabledTools,
             history,
             TimeProvider.System));
-        using var game = new OfficeGame(source, () => s_quickEntry, screenSaver, topMost);
+        using var game = new OfficeGame(source, () => s_quickEntry, screenSaver, topMost, TimeProvider.System);
         game.Run();
     }
 }

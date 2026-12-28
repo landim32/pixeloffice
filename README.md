@@ -18,6 +18,7 @@ and you can tell at a glance who is editing, who hit an error and who is waiting
 - **13 characters**: each has three color variations. They are drawn at random, or you can choose one per agent.
 - **An office cat**: it wanders over the desks, naps, gets petted by idle agents and runs away from errors.
 - **Three scenarios**: a regular office, a Christmas one and a New Year one, with fireworks whenever an agent leaves.
+- **Windows that follow the clock**: in every scenario, they show your local time of day, with sunrise at 6 am and sunset at 6 pm.
 - **Two languages**: English and Brazilian Portuguese.
 - **Test Mode**: a simulation with up to 25 agents, so you can try it without running any.
 
