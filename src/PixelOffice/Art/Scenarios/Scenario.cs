@@ -10,7 +10,8 @@ internal abstract class Scenario
 {
     private static volatile Scenario _current = new CommonOffice();
 
-    public static IReadOnlyList<Scenario> All { get; } = [_current, new ChristmasOffice()];
+    public static IReadOnlyList<Scenario> All { get; } =
+        [_current, new ChristmasOffice(), new NewYearOffice(TimeProvider.System)];
 
     /// <summary>Cenário em vigor.</summary>
     public static Scenario Current => _current;
@@ -35,6 +36,12 @@ internal abstract class Scenario
     {
         Background.DrawLavaLamp(canvas, frame);
         Background.DrawServers(canvas, frame, commandsRunning);
+    }
+
+    /// <summary>Marca a saída de quem foi embora há pouco, atrás das fileiras.</summary>
+    public virtual void DrawDepartures(
+        Canvas canvas, IReadOnlyList<Point[]> rows, IReadOnlyList<Departure> departures)
+    {
     }
 
     /// <summary>Enfeita o gato.</summary>

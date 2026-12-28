@@ -291,6 +291,121 @@ public class ChoreographyTests
         Assert.InRange(_choreography.PoseSeconds[4], 0, 2 * Step);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Every_exit_is_one_departure_from_the_seat(bool subagent)
+    {
+        // Caminhando, por baixo da mesa ou abduzido, conforme o personagem.
+        for (var character = 0; character < Core.Office.Agent.CharacterCount; character++)
+        {
+            var choreography = new Choreography();
+            choreography.Update(Office(3, (5, Agent("a", subagent) with { Character = character })), Step);
+            Assert.Empty(choreography.Departures);
+
+            // Mais tempo do que os fogos duram, para notar uma saída repetida.
+            var seconds = new List<double>();
+            for (var i = 0; i < 60; i++)
+            {
+                choreography.Update(Office(3), Step);
+                if (choreography.Departures.Count > 0)
+                {
+                    var departure = Assert.Single(choreography.Departures);
+                    Assert.Equal((1, 2), (departure.Row, departure.Column));
+                    Assert.Equal(i * Step, departure.Seconds, 6);
+                    seconds.Add(departure.Seconds);
+                }
+            }
+
+            Assert.InRange(seconds.Count * Step, Fireworks.Duration - Step, Fireworks.Duration + Step);
+            Assert.Empty(choreography.Movers);
+        }
+    }
+
+    [Fact]
+    public void Everyone_leaving_together_has_a_departure()
+    {
+        Open(3, (0, Principal("a")), (4, Sub("b")), (8, Principal("c") with { Character = 2 }));
+        Show(Office(3));
+
+        Assert.Equal(
+            [new Departure(0, 0, 0), new Departure(1, 1, 0), new Departure(2, 2, 0)],
+            _choreography.Departures.OrderBy(departure => departure.Row));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Arriving_is_not_a_departure(bool subagent)
+    {
+        Open(3);
+        var office = Office(3, (4, Agent("a", subagent)));
+        do
+        {
+            Show(office);
+            Assert.Empty(_choreography.Departures);
+        }
+        while (_choreography.Movers.Count > 0);
+    }
+
+    [Fact]
+    public void Coming_back_keeps_the_departure_and_leaving_again_adds_another()
+    {
+        var present = Office(3, (4, Principal("a")));
+        Show(present);
+        Show(Office(3));
+        Show(present);
+        Assert.Equal(Step, Assert.Single(_choreography.Departures).Seconds, 6);
+
+        Show(Office(3));
+        var seconds = _choreography.Departures.Select(departure => departure.Seconds).Order().ToArray();
+        Assert.Equal(2, seconds.Length);
+        Assert.Equal(0, seconds[0]);
+        Assert.Equal(2 * Step, seconds[1], 6);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Emptying_the_scene_discards_the_departures(bool clear)
+    {
+        Open(3, (0, Principal("a")), (1, Principal("b")));
+        Show(Office(3, (1, Principal("b"))));
+        Assert.Single(_choreography.Departures);
+
+        if (clear)
+        {
+            _choreography.Clear(animateNext: true);
+        }
+        else
+        {
+            Show(Office(3) with { Status = DataStatus.Unavailable });
+            Assert.Empty(_choreography.Departures);
+        }
+
+        // Quem ainda estava sentado também some sem fogos.
+        Show(Office(3));
+        Assert.Empty(_choreography.Departures);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Shrinking_office_keeps_the_departure_inside(bool alreadyLeaving)
+    {
+        Open(4, (15, Principal("a")));
+        if (alreadyLeaving)
+        {
+            Show(Office(4));
+            Assert.Equal(new Departure(3, 3, 0), Assert.Single(_choreography.Departures));
+        }
+
+        Show(Office(3));
+        var departure = Assert.Single(_choreography.Departures);
+        Assert.Equal((2, 2), (departure.Row, departure.Column));
+        Assert.Equal(alreadyLeaving ? Step : 0, departure.Seconds, 6);
+    }
+
     private static Agent Agent(string key, bool subagent) => new(key, "", "", subagent, AgentState.Working, default);
 
     private static Agent Principal(string key) => Agent(key, false);

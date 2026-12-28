@@ -74,14 +74,16 @@ internal sealed class OfficePainter
     /// <param name="poseSeconds">Há quantos segundos cada um deles está na pose atual.</param>
     /// <param name="movers">Quem está entrando ou saindo.</param>
     /// <param name="cat">O gato, ou nulo para uma cena sem ele.</param>
+    /// <param name="departures">Quem foi embora há pouco.</param>
     public void Paint(
         IReadOnlyList<Agent?> seats, IReadOnlyList<double> poseSeconds, int frame, IReadOnlyList<Mover> movers,
-        Cat? cat)
+        Cat? cat, IReadOnlyList<Departure>? departures = null)
     {
         // Quem faz carinho está na mesa em que o gato parou.
         int? pettingSeat = cat is { Pose: CatPose.Petted, From: var spot } ? (spot.Row * _size) + spot.Column : null;
         _canvas.CopyFrom(_background);
         _scenario.DrawMoving(_canvas, _rows, frame, seats.Any(agent => agent?.State == AgentState.Running));
+        _scenario.DrawDepartures(_canvas, _rows, departures ?? []);
         for (var seat = 0; seat < seats.Count; seat++)
         {
             if (seat % _size == 0)

@@ -8,8 +8,27 @@ namespace PixelOffice.Tests;
 public class ScenarioTests
 {
     private static readonly Scenario Christmas = Scenario.Find("christmas");
+    private static readonly Scenario NewYear = Scenario.Find("new-year");
+
+    // Do começo ao fim dos fogos.
+    private static readonly double[] Instants = [.. Enumerable.Range(0, 16).Select(i => i * Fireworks.Duration / 16)];
 
     public static TheoryData<int> Sizes => [3, 4, 5, 6, 7, 8, 9, 10];
+
+    public static TheoryData<string, int> FestiveSizes
+    {
+        get
+        {
+            var data = new TheoryData<string, int>();
+            for (var size = 3; size <= 10; size++)
+            {
+                data.Add("christmas", size);
+                data.Add("new-year", size);
+            }
+
+            return data;
+        }
+    }
 
     [Theory]
     [InlineData(null)]
@@ -22,6 +41,8 @@ public class ScenarioTests
     public void Scenarios_have_their_own_id_and_name()
     {
         Assert.IsType<ChristmasOffice>(Christmas);
+        Assert.IsType<NewYearOffice>(NewYear);
+        Assert.Equal(["common", "christmas", "new-year"], Scenario.All.Select(scenario => scenario.Id));
         Assert.Equal(Scenario.All.Count, Scenario.All.Select(scenario => scenario.Id).Distinct().Count());
         Assert.Equal(Scenario.All.Count, Scenario.All.Select(scenario => scenario.Name).Distinct().Count());
         Assert.All(Scenario.All, scenario => Assert.Same(scenario, Scenario.Find(scenario.Id)));
@@ -50,7 +71,16 @@ public class ScenarioTests
                 Mover[] movers = [new Mover(seats[1]!, 3, -0.02 * frame, 0, false)];
                 white.Paint(seats, frame, movers);
                 black.Paint(seats, frame, movers);
-                painter.Paint(seats, frame, movers);
+
+                // Só o cenário recebe as saídas: os fogos também ficam atrás de tudo.
+                Departure[] departures =
+                [
+                    new Departure(0, 0, Instants[frame % Instants.Length]),
+                    new Departure(frame % size, frame / 2 % size, Instants[(frame + 5) % Instants.Length]),
+                    new Departure(size - 1, size - 1, Instants[(frame + 10) % Instants.Length]),
+                ];
+                painter.Paint(
+                    seats, [.. seats.Select(_ => double.PositiveInfinity)], frame, movers, cat: null, departures);
                 for (var i = 0; i < painter.Pixels.Length; i++)
                 {
                     if (white.Pixels[i] == black.Pixels[i])
@@ -63,12 +93,12 @@ public class ScenarioTests
     }
 
     [Theory]
-    [MemberData(nameof(Sizes))]
-    public void Christmas_lights_cover_the_whole_top_and_blink_slowly(int size)
+    [MemberData(nameof(FestiveSizes))]
+    public void Festive_lights_cover_the_whole_top_and_blink_slowly(string scenario, int size)
     {
-        var painter = new OfficePainter(size, Christmas);
-        var changed = new HashSet<int>();
-        var changes = new int[painter.Width * 9];
+        // Só a faixa do fio, acima das janelas.
+        var painter = new OfficePainter(size, Scenario.Find(scenario));
+        var changes = new int[painter.Width * 7];
         Color[]? previous = null;
         for (var frame = 0; frame <= OfficePainter.AnimationsPerSecond * 4; frame++)
         {
@@ -76,25 +106,99 @@ public class ScenarioTests
             var top = painter.Pixels[..changes.Length];
             for (var i = 0; previous is not null && i < top.Length; i++)
             {
-                if (top[i] != previous[i])
-                {
-                    changed.Add(i % painter.Width);
-
-                    // A neve das janelas também passa por aqui, abaixo do fio.
-                    changes[i] += i / painter.Width < 7 ? 1 : 0;
-                }
+                changes[i] += top[i] != previous[i] ? 1 : 0;
             }
 
             previous = top;
         }
 
-        var columns = changed.Order().ToArray();
+        var columns = Enumerable.Range(0, changes.Length).Where(i => changes[i] > 0)
+            .Select(i => i % painter.Width).Distinct().Order().ToArray();
+        Assert.NotEmpty(columns);
         Assert.InRange(columns[0], 0, 5);
         Assert.InRange(columns[^1], painter.Width - 6, painter.Width - 1);
         Assert.All(columns.Zip(columns.Skip(1)), pair => Assert.InRange(pair.Second - pair.First, 1, 5));
 
         // Cada piscada são duas mudanças; o limite é de 3 piscadas por segundo, e foram 4 segundos.
         Assert.InRange(changes.Max(), 1, 3 * 2 * 4);
+    }
+
+    [Theory]
+    [InlineData(2026, 6, 30, 2026)]
+    [InlineData(2026, 7, 1, 2027)]
+    [InlineData(2026, 12, 31, 2027)]
+    [InlineData(2027, 1, 1, 2027)]
+    public void New_year_is_the_next_one_from_july_on(int year, int month, int day, int expected) =>
+        Assert.Equal(expected, NewYearOffice.YearFor(new DateTimeOffset(year, month, day, 12, 0, 0, TimeSpan.Zero)));
+
+    [Fact]
+    public void New_year_balloons_show_the_year()
+    {
+        static Color[] PaintAt(int year, int month)
+        {
+            var time = new FakeTime { Now = new DateTimeOffset(year, month, 15, 12, 0, 0, TimeSpan.Zero) };
+            var painter = new OfficePainter(3, new NewYearOffice(time));
+            painter.Paint(new Agent?[9], 0);
+            return painter.Pixels;
+        }
+
+        var shown = PaintAt(2026, 10);
+        Assert.Equal(shown, PaintAt(2027, 3));
+        Assert.NotEqual(shown, PaintAt(2027, 10));
+    }
+
+    [Theory]
+    [InlineData("common", false)]
+    [InlineData("christmas", false)]
+    [InlineData("new-year", true)]
+    public void Only_the_new_year_has_fireworks(string scenario, bool hasFireworks)
+    {
+        var painter = new OfficePainter(3, Scenario.Find(scenario));
+        var calm = PaintEmpty(painter);
+        if (hasFireworks)
+        {
+            Assert.All(
+                new[] { 1, 1.5, 2 },
+                seconds => Assert.NotEqual(calm, PaintEmpty(painter, new Departure(1, 1, seconds))));
+        }
+        else
+        {
+            Assert.All(Instants, seconds => Assert.Equal(calm, PaintEmpty(painter, new Departure(1, 1, seconds))));
+        }
+
+        Assert.Equal(calm, PaintEmpty(painter, new Departure(1, 1, Fireworks.Duration)));
+    }
+
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void Fireworks_burst_at_the_top_from_every_seat(int size)
+    {
+        var painter = new OfficePainter(size, NewYear);
+        var top = painter.Width * 26;
+        var calm = PaintEmpty(painter)[..top];
+        for (var seat = 0; seat < size * size; seat++)
+        {
+            // Do meio para o fim, quando os foguetes já subiram.
+            var (row, column) = Math.DivRem(seat, size);
+            Assert.Contains(
+                Instants.Where(seconds => seconds >= Fireworks.Duration / 2),
+                seconds => !PaintEmpty(painter, new Departure(row, column, seconds)).AsSpan(0, top).SequenceEqual(calm));
+        }
+    }
+
+    [Fact]
+    public void Fireworks_never_flash_the_screen()
+    {
+        var painter = new OfficePainter(3, NewYear);
+        var calm = PaintEmpty(painter);
+        for (var seat = 0; seat < 9; seat++)
+        {
+            foreach (var seconds in Instants)
+            {
+                var scene = PaintEmpty(painter, new Departure(seat / 3, seat % 3, seconds));
+                Assert.InRange(scene.Zip(calm).Count(pair => pair.First != pair.Second), 0, calm.Length / 10);
+            }
+        }
     }
 
     [Fact]
@@ -118,6 +222,15 @@ public class ScenarioTests
             Assert.InRange(trees, size == 3 ? 2 : previous + 1, size * size / 2);
             previous = trees;
         }
+    }
+
+    private static Color[] PaintEmpty(OfficePainter painter, params Departure[] departures)
+    {
+        // A cena tem 48 pixels por coluna, mais 16.
+        var size = (painter.Width - 16) / 48;
+        var seats = new Agent?[size * size];
+        painter.Paint(seats, [.. seats.Select(_ => double.PositiveInfinity)], 0, [], cat: null, departures);
+        return [.. painter.Pixels];
     }
 
     private sealed class Plain(Color wall) : Scenario
