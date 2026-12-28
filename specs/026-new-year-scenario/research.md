@@ -8,9 +8,9 @@
 
 ## Onde os fogos aparecem
 
-- **Decision**: atrás das fileiras, com os estouros na faixa livre do alto da parede.
-- **Rationale**: mantém a regra dos cenários, e avisos, rostos e nomes continuam legíveis.
-- **Alternatives considered**: por cima de tudo (encobriria os avisos de espera).
+- **Decision**: acima do lugar vago, sobre a cadeira e o monitor dele e atrás de quem está sentado.
+- **Rationale**: pedido do usuário: fica claro quem saiu. O estouro cabe no espaço do lugar, sem alcançar vizinhos nem a fileira de trás.
+- **Alternatives considered**: no alto da parede (primeira versão; longe de quem saiu); por cima de tudo (encobriria os avisos de espera).
 
 ## Flashes
 

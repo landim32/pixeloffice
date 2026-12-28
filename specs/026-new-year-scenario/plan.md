@@ -16,7 +16,7 @@ saídas recentes; a pintura as entrega ao cenário, e só o de Ano Novo as desen
 **Target Platform**: Windows x64
 **Project Type**: app desktop
 **Performance Goals**: mesma fluidez dos outros cenários
-**Constraints**: arte por código, atrás das fileiras; cenários atuais idênticos
+**Constraints**: arte por código, enfeites atrás das fileiras; cenários atuais idênticos
 **Scale/Scope**: três tipos novos; pintura, coreografia, cena e textos alterados
 
 ## Constitution Check
@@ -38,7 +38,7 @@ src/PixelOffice/
 ├── Art/Fireworks.cs                  # foguetes e estouros
 ├── Art/Background.cs                 # janelas e vãos entre mesas, antes só do Natal
 ├── Art/OfficePainter.cs              # entrega as saídas ao cenário
-├── Art/Scenarios/Scenario.cs         # DrawDepartures, vazio por padrão
+├── Art/Scenarios/Scenario.cs         # DrawDeparture, vazio por padrão
 ├── Art/Scenarios/NewYearOffice.cs    # o cenário
 ├── Art/Scenarios/ChristmasOffice.cs  # usa as peças movidas para Background
 ├── Choreography.cs, Scene.cs         # informam as saídas

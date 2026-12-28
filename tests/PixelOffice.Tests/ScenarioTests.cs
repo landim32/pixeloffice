@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using PixelOffice.Art;
+using PixelOffice.Art.Characters;
 using PixelOffice.Art.Scenarios;
 using PixelOffice.Core.Office;
 
@@ -71,16 +72,7 @@ public class ScenarioTests
                 Mover[] movers = [new Mover(seats[1]!, 3, -0.02 * frame, 0, false)];
                 white.Paint(seats, frame, movers);
                 black.Paint(seats, frame, movers);
-
-                // Só o cenário recebe as saídas: os fogos também ficam atrás de tudo.
-                Departure[] departures =
-                [
-                    new Departure(0, 0, Instants[frame % Instants.Length]),
-                    new Departure(frame % size, frame / 2 % size, Instants[(frame + 5) % Instants.Length]),
-                    new Departure(size - 1, size - 1, Instants[(frame + 10) % Instants.Length]),
-                ];
-                painter.Paint(
-                    seats, [.. seats.Select(_ => double.PositiveInfinity)], frame, movers, cat: null, departures);
+                painter.Paint(seats, frame, movers);
                 for (var i = 0; i < painter.Pixels.Length; i++)
                 {
                     if (white.Pixels[i] == black.Pixels[i])
@@ -171,18 +163,58 @@ public class ScenarioTests
 
     [Theory]
     [MemberData(nameof(Sizes))]
-    public void Fireworks_burst_at_the_top_from_every_seat(int size)
+    public void Fireworks_burst_above_the_seat_of_who_left(int size)
     {
         var painter = new OfficePainter(size, NewYear);
-        var top = painter.Width * 26;
-        var calm = PaintEmpty(painter)[..top];
+        var seats = new Agent?[size * size];
+        var calm = Paint(painter, seats);
+        for (var seat = 0; seat < seats.Length; seat++)
+        {
+            foreach (var seconds in new[] { 0.4, 1.2, 2, 2.8 })
+            {
+                var scene = Paint(painter, seats, new Departure(seat / size, seat % size, seconds));
+                AssertOnlyAbove(painter, seat, calm, scene);
+                Assert.NotEqual(calm, scene);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(3, false)]
+    [InlineData(3, true)]
+    [InlineData(5, false)]
+    [InlineData(5, true)]
+    public void Fireworks_never_cover_people(int size, bool isSeatTaken)
+    {
+        var painter = new OfficePainter(size, NewYear);
         for (var seat = 0; seat < size * size; seat++)
         {
-            // Do meio para o fim, quando os foguetes já subiram.
-            var (row, column) = Math.DivRem(seat, size);
-            Assert.Contains(
-                Instants.Where(seconds => seconds >= Fireworks.Duration / 2),
-                seconds => !PaintEmpty(painter, new Departure(row, column, seconds)).AsSpan(0, top).SequenceEqual(calm));
+            var seats = Enumerable.Range(0, size * size)
+                .Select(i => i == seat && !isSeatTaken ? null : new Agent($"{i}", "", "", false, AgentState.Working, default)
+                {
+                    Character = i % Agent.CharacterCount,
+                })
+                .ToArray();
+
+            // Só as pessoas, sem móveis, para saber quais pixels são delas.
+            var people = new Canvas(painter.Width, painter.Height);
+            for (var i = 0; i < seats.Length; i++)
+            {
+                if (seats[i] is { } agent)
+                {
+                    var place = painter.SeatAt(i);
+                    Character.Of(agent).Draw(people, place.X + 6, place.Y, agent.State, i * 5);
+                }
+            }
+
+            var calm = Paint(painter, seats);
+            foreach (var seconds in new[] { 0.4, 1.2, 2, 2.8 })
+            {
+                var scene = Paint(painter, seats, new Departure(seat / size, seat % size, seconds));
+                AssertOnlyAbove(painter, seat, calm, scene);
+                Assert.DoesNotContain(
+                    Enumerable.Range(0, scene.Length), i => people.Pixels[i].A > 0 && scene[i] != calm[i]);
+            }
         }
     }
 
@@ -224,13 +256,24 @@ public class ScenarioTests
         }
     }
 
-    private static Color[] PaintEmpty(OfficePainter painter, params Departure[] departures)
+    private static Color[] PaintEmpty(OfficePainter painter, params Departure[] departures) =>
+        Paint(painter, new Agent?[9], departures);
+
+    private static Color[] Paint(OfficePainter painter, Agent?[] seats, params Departure[] departures)
     {
-        // A cena tem 48 pixels por coluna, mais 16.
-        var size = (painter.Width - 16) / 48;
-        var seats = new Agent?[size * size];
         painter.Paint(seats, [.. seats.Select(_ => double.PositiveInfinity)], 0, [], cat: null, departures);
         return [.. painter.Pixels];
+    }
+
+    private static void AssertOnlyAbove(OfficePainter painter, int seat, Color[] calm, Color[] scene)
+    {
+        var (left, desk) = painter.SeatAt(seat);
+        Assert.DoesNotContain(Enumerable.Range(0, scene.Length), i =>
+        {
+            var (y, x) = Math.DivRem(i, painter.Width);
+            return scene[i] != calm[i]
+                && (x < left - 8 || x > left + 39 || y < desk - 24 || y > desk + 2);
+        });
     }
 
     private sealed class Plain(Color wall) : Scenario

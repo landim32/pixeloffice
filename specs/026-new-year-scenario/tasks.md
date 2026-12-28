@@ -34,6 +34,10 @@
 - [X] T011 Gerar `docs/design/ano-novo-proposta.png` com o desenho real
 - [X] T012 Executar o `quickstart.md` no modo `/w`; a troca pelo formulário de configurações fica para a aprovação do usuário, para não alterar as preferências dele
 
+## Phase 6: Ajuste pedido na aprovação
+
+- [X] T013 [US2] Estourar os fogos no lugar de quem saiu, em `src/PixelOffice/Art/` e `tests/PixelOffice.Tests/ScenarioTests.cs`
+
 ## Dependencies
 
 T001 → T002 → T004 → T007 → T010 → T011 → T012; T006 → T007.

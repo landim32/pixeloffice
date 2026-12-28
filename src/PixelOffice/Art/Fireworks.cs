@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework;
 
 namespace PixelOffice.Art;
 
-/// <summary>Fogos de uma saída: três foguetes que sobem do lugar e estouram no alto da parede.</summary>
+/// <summary>Fogos de uma saída: três foguetes que sobem da mesa e estouram logo acima do lugar.</summary>
 internal static class Fireworks
 {
     /// <summary>Segundos do primeiro foguete até o último estouro se apagar.</summary>
@@ -12,11 +12,11 @@ internal static class Fireworks
     private const double SecondsToRise = 0.8;
     private const double SecondsToBurst = 1.4;
 
-    private const int Radius = 14;
+    private const int Radius = 11;
     private const double InnerRing = 0.5;
     private const int OuterRays = 16;
     private const int InnerRays = 8;
-    private const int OuterStreak = 5;
+    private const int OuterStreak = 4;
     private const int InnerStreak = 3;
     private const int RocketTrail = 6;
 
@@ -35,9 +35,10 @@ internal static class Fireworks
     private static readonly (Color Outer, Color Inner)[] Colors =
         [(Gold, Cyan), (Pink, Color.White), (Cyan, Pink), (Green, Violet), (Violet, Gold)];
 
-    // Atraso, desvio para o lado e altura do estouro de cada foguete.
-    private static readonly (double Delay, int Shift, int Top)[] Rockets =
-        [(0, -26, 13), (LastDelay / 2, 26, 11), (LastDelay, 0, 14)];
+    // Atraso, desvio para o lado e altura do estouro acima da mesa, de cada foguete. O estouro cabe no espaço do
+    // lugar, sem alcançar quem está na fileira de trás.
+    private static readonly (double Delay, int Shift, int Up)[] Rockets =
+        [(0, -8, 13), (LastDelay / 2, 14, 12), (LastDelay, 2, 13)];
 
     /// <param name="seat">Canto esquerdo do lugar e altura da mesa.</param>
     /// <param name="palette">Varia as cores de um lugar para outro.</param>
@@ -47,7 +48,8 @@ internal static class Fireworks
         var startX = seat.X + 13;
         for (var i = 0; i < Rockets.Length; i++)
         {
-            var (delay, shift, top) = Rockets[i];
+            var (delay, shift, up) = Rockets[i];
+            var top = seat.Y - up;
 
             // Longe das laterais, para o estouro não ser cortado.
             var x = Math.Clamp(startX + shift, Radius + 1, canvas.Width - Radius - 2);
@@ -71,8 +73,14 @@ internal static class Fireworks
         var x = (int)Math.Round(from.X + ((to.X - from.X) * risen));
         var y = (int)Math.Round(from.Y + ((to.Y - from.Y) * risen));
         canvas.Light(x, y, 1, Spark, 1);
-        canvas.Light(x, y + 1, 1, Spark, 1);
-        for (var i = 0; i < RocketTrail; i++)
+
+        // O percurso é curto: o que ainda não saiu da mesa não aparece.
+        if (y + 1 <= from.Y)
+        {
+            canvas.Light(x, y + 1, 1, Spark, 1);
+        }
+
+        for (var i = 0; i < RocketTrail && y + 2 + i <= from.Y; i++)
         {
             canvas.Light(x, y + 2 + i, 1, Gold, 0.9 * (RocketTrail - i) / RocketTrail);
         }

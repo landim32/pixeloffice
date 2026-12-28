@@ -27,8 +27,8 @@ meia-noite e espumante.
 
 ### User Story 2 - Fogos quando um personagem sai (Priority: P1)
 
-No cenário de Ano Novo, sempre que um personagem vai embora, foguetes sobem do lugar dele e estouram no
-alto da sala.
+No cenário de Ano Novo, sempre que um personagem vai embora, foguetes sobem do lugar dele e estouram
+ali mesmo, na fileira dele.
 
 **Why this priority**: É a segunda metade do pedido.
 
@@ -36,7 +36,7 @@ alto da sala.
 
 **Acceptance Scenarios**:
 
-1. **Given** um agente sentado, **When** ele começa a sair, **Then** três foguetes sobem do lugar dele e estouram em cores no alto.
+1. **Given** um agente sentado, **When** ele começa a sair, **Then** três foguetes sobem do lugar dele e estouram em cores logo acima, na mesma fileira.
 2. **Given** um personagem que sai caminhando, por baixo da mesa ou abduzido, **When** ele sai, **Then** há fogos do mesmo jeito.
 3. **Given** vários agentes que saem juntos, **When** eles saem, **Then** cada um tem os seus fogos.
 4. **Given** o escritório comum ou o de Natal, **When** alguém sai, **Then** não há fogos.
@@ -56,10 +56,10 @@ alto da sala.
 - **FR-001**: O sistema MUST oferecer o cenário "Ano Novo" ("New Year" em inglês) junto dos atuais, com a mesma forma de escolha e gravação.
 - **FR-002**: O cenário MUST ter bandeirinhas com luzes em toda a largura do alto, balões atrás de algumas mesas, o ano em balões, relógio perto da meia-noite, espumante com taças e chapéu de festa no gato.
 - **FR-003**: O ano MUST ser o seguinte de julho a dezembro, e o atual de janeiro a junho.
-- **FR-004**: Toda saída de personagem MUST soltar três foguetes, que partem do lugar dele, estouram no alto e somem em até 4 segundos.
+- **FR-004**: Toda saída de personagem MUST soltar três foguetes, que partem do lugar dele, estouram logo acima, na mesma fileira, e somem em até 4 segundos.
 - **FR-005**: Os fogos MUST começar junto com a saída e terminar mesmo que o personagem já tenha sumido.
 - **FR-006**: Os fogos MUST aparecer só no cenário de Ano Novo.
-- **FR-007**: Enfeites e fogos MUST ficar atrás de personagens, móveis e textos.
+- **FR-007**: Enfeites MUST ficar atrás de personagens, móveis e textos. Fogos MUST ficar atrás de textos e de quem está sentado, e só podem passar na frente dos móveis do lugar vago, da mesa da fileira de trás e de quem caminha por trás da fileira.
 - **FR-008**: Os fogos MUST NOT clarear a tela inteira, e nenhuma luz MUST piscar mais de 3 vezes por segundo.
 - **FR-009**: Os cenários comum e de Natal MUST continuar idênticos.
 - **FR-010**: O cenário MUST funcionar de 9 a 100 lugares, na janela, na proteção de tela e no Modo Teste.
@@ -74,7 +74,7 @@ alto da sala.
 ### Measurable Outcomes
 
 - **SC-001**: 100% das saídas animadas soltam fogos, qualquer que seja o personagem.
-- **SC-002**: Em 100% dos tamanhos de 9 a 100 lugares, nenhum enfeite ou fogo encobre personagem, móvel ou texto.
+- **SC-002**: Em 100% dos tamanhos de 9 a 100 lugares, nenhum enfeite encobre personagem, móvel ou texto, e nenhum fogo encobre texto ou alguém sentado.
 - **SC-003**: Os cenários anteriores ficam idênticos, pixel a pixel.
 - **SC-004**: O usuário escolhe o cenário em menos de 30 segundos.
 

@@ -110,14 +110,8 @@ internal sealed class NewYearOffice(TimeProvider timeProvider) : Scenario
         }
     }
 
-    public override void DrawDepartures(
-        Canvas canvas, IReadOnlyList<Point[]> rows, IReadOnlyList<Departure> departures)
-    {
-        foreach (var (row, column, seconds) in departures)
-        {
-            Fireworks.Draw(canvas, rows[row][column], row + column, seconds);
-        }
-    }
+    public override void DrawDeparture(Canvas canvas, Point seat, Departure departure) =>
+        Fireworks.Draw(canvas, seat, departure.Row + departure.Column, departure.Seconds);
 
     public override void DrawOnCat(Canvas canvas, Point head) =>
         canvas.Map(head.X, head.Y - 3, Palette, "..Y..", "..p..", ".pbp.", ".bpb.");

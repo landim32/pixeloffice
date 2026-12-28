@@ -83,7 +83,6 @@ internal sealed class OfficePainter
         int? pettingSeat = cat is { Pose: CatPose.Petted, From: var spot } ? (spot.Row * _size) + spot.Column : null;
         _canvas.CopyFrom(_background);
         _scenario.DrawMoving(_canvas, _rows, frame, seats.Any(agent => agent?.State == AgentState.Running));
-        _scenario.DrawDepartures(_canvas, _rows, departures ?? []);
         for (var seat = 0; seat < seats.Count; seat++)
         {
             if (seat % _size == 0)
@@ -97,7 +96,9 @@ internal sealed class OfficePainter
 
             // Cada lugar tem o próprio ritmo, para as pessoas não se mexerem todas juntas.
             var poseFrame = (int)Math.Min(poseSeconds[seat] * AnimationsPerSecond, int.MaxValue);
-            DrawSeat(SeatAt(seat), seats[seat], frame + (seat * 5), poseFrame, seat == pettingSeat);
+            DrawSeat(
+                SeatAt(seat), seats[seat], frame + (seat * 5), poseFrame, seat == pettingSeat,
+                (departures ?? []).Where(departure => (departure.Row * _size) + departure.Column == seat));
             foreach (var mover in movers.Where(mover => mover.Seated > 0 && mover.Seat == seat))
             {
                 DrawSitting(mover, frame);
@@ -224,7 +225,8 @@ internal sealed class OfficePainter
         _canvas.Draw(_person, x - PersonMargin, floor - _person.Height, bottom, mover.FacesLeft);
     }
 
-    private void DrawSeat(Point seat, Agent? agent, int frame, int poseFrame, bool isPetting)
+    private void DrawSeat(
+        Point seat, Agent? agent, int frame, int poseFrame, bool isPetting, IEnumerable<Departure> departures)
     {
         var (x, desk) = (seat.X + 6, seat.Y);
         var shift = agent is null ? 0 : Character.Of(agent).MonitorShift(agent.State, frame);
@@ -238,10 +240,23 @@ internal sealed class OfficePainter
         if (agent is null)
         {
             Furniture.DrawEmptyChair(_canvas, x, desk);
+        }
+        else
+        {
+            Furniture.DrawChair(_canvas, x - 1, desk);
+        }
+
+        // Sobre os móveis e atrás de quem já tiver ocupado o lugar.
+        foreach (var departure in departures)
+        {
+            _scenario.DrawDeparture(_canvas, seat, departure);
+        }
+
+        if (agent is null)
+        {
             return;
         }
 
-        Furniture.DrawChair(_canvas, x - 1, desk);
         if (isPetting)
         {
             Character.Of(agent).DrawPetting(_canvas, x, desk, agent.State, frame);
